@@ -591,45 +591,8 @@ INDEX CTString::VPrintF(const char *strFormat, va_list arg)
   return iLen;
 }
 
-// [Cecil] Prioritize old compiler
-#if SE1_OLD_COMPILER || SE1_USE_ASM
-
-static void *psscanf = &sscanf;
-
 // Scan formatted from a string
-__declspec(naked) INDEX CTString::ScanF(const char *strFormat, ...) const
-{
-  __asm {
-    push    eax
-    mov     eax,dword ptr [esp+8]
-    mov     eax,dword ptr [eax]
-    mov     dword ptr [esp+8], eax
-    pop     eax
-    jmp     dword ptr [psscanf]
-  }
-}
-
-#else
-
-// [Cecil] Workaround for supporting x64 compilers before VS2013
-#if SE1_INCOMPLETE_CPP11
-  static __forceinline int vsscanf(const char *str, const char *format, va_list ap)
-  {
-    const int maxArgs = 20;
-    void *a[maxArgs];
-
-    for (int i = 0; i < maxArgs; i++) {
-      a[i] = va_arg(ap, void *);
-    }
-
-    return sscanf(str, format, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9],
-                  a[10], a[11], a[12], a[13], a[14], a[15], a[16], a[17], a[18], a[19]);
-  }
-#endif
-
-// Scan formatted from a string
-INDEX CTString::ScanF(const char *strFormat, ...) const
-{
+INDEX CTString::ScanF(const char *strFormat, ...) const {
   va_list arg;
   va_start(arg, strFormat);
 
@@ -637,12 +600,9 @@ INDEX CTString::ScanF(const char *strFormat, ...) const
   va_end(arg);
 
   return iResult;
-}
+};
 
-#endif
-
-
-  // split string in two strings at specified position (char AT splitting position goes to str2)
+// split string in two strings at specified position (char AT splitting position goes to str2)
 void CTString::Split( INDEX iPos, CTString &str1, CTString &str2) const
 {
   str1 = str_String;

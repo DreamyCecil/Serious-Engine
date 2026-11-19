@@ -153,7 +153,7 @@ inline FLOAT NormByteToFloat( const ULONG ul)
 // fast float to int conversion
 inline SLONG FloatToInt( FLOAT f)
 {
-#if SE1_OLD_COMPILER || SE1_USE_ASM
+#if SE1_USE_ASM
   SLONG slRet;
 
   __asm {
@@ -179,29 +179,13 @@ inline SLONG DoubleToInt(DOUBLE f) {
 
 // log base 2 of any float numero
 inline FLOAT Log2( FLOAT f) {
-// [Cecil] No log2f
-#if SE1_INCOMPLETE_CPP11
-  return FLOAT(log10(f) * 3.321928094887); // log10(f) / log10(2)
-
-#else
   return log2f(f);
-#endif
 }
 
 // returns accurate values only for integers that are power of 2
 inline SLONG FastLog2( SLONG x)
 {
-#if SE1_OLD_COMPILER
-  for (SLONG l = 31; l > 0; --l)
-  {
-    if (x & (1 << l)) {
-      return l;
-    }
-  }
-
-  return 0;
-
-#elif SE1_WIN
+#if SE1_WIN
   ULONG r = 0;
   _BitScanReverse(&r, x);
   return r;
@@ -211,32 +195,6 @@ inline SLONG FastLog2( SLONG x)
   return 31 - (SLONG)__builtin_clz(x);
 #endif
 }
-
-// [Cecil] NOTE: Unused
-/*
-// returns log2 of first larger value that is a power of 2
-inline SLONG FastMaxLog2( SLONG x)
-{ 
-#if (defined USE_PORTABLE_C)
-  #error write me.
-
-#elif SE1_OLD_COMPILER || SE1_USE_ASM
-  SLONG slRet;
-  __asm {
-    bsr   eax,D [x]
-    bsf   edx,D [x]
-    cmp   edx,eax
-    adc   eax,0
-    mov   D [slRet],eax
-  }
-  return slRet;
-
-#else
-  #error Fill this in for your platform.
-#endif
-}
-*/
-
 
 // square root (works with negative numbers)
 inline FLOAT Sqrt( FLOAT x) { return (FLOAT)sqrt( ClampDn( x, 0.0f)); }

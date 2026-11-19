@@ -35,23 +35,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 // [Cecil] TODO: Get rid of __rdtsc(), which is only used in a fallback scenario in DetermineCPUSpeedHz() in the entire codebase
 // Read the Pentium TimeStampCounter
-static inline SQUAD ReadTSC(void)
-{
-// [Cecil] Prioritize old compiler
-#if SE1_OLD_COMPILER || SE1_USE_ASM
-  SQUAD mmRet;
-  __asm {
-    rdtsc
-    mov   dword ptr [mmRet+0],eax
-    mov   dword ptr [mmRet+4],edx
-  }
-  return mmRet;
-
-#else
+static inline SQUAD ReadTSC(void) {
   return __rdtsc();
-#endif
-}
-
+};
 
 // link with Win-MultiMedia
 #pragma comment(lib, "winmm.lib")
@@ -109,7 +95,7 @@ void CTimer::TimerFunc_internal(void)
     static CTimerValue tvTickQuantum(tmQuantum);
 
     CTimerValue tvUpkeepDiff = _pTimer->GetHighPrecisionTimer() - _pTimer->tm_tvInitialUpkeep;
-    const SECOND tmDiff = tvUpkeepDiff.GetSeconds();
+    SECOND tmDiff = tvUpkeepDiff.GetSeconds();
 
     // No need to update timers yet
     if (tmDiff < tmQuantum) return;

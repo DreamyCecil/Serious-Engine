@@ -20,9 +20,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #endif
 
 // [Cecil] C++11 multithreading
-#if !SE1_INCOMPLETE_CPP11
-  #include <mutex>
-#endif
+#include <mutex>
 
 // [Cecil] Thread mutex types for specific classes
 enum EThreadMutexType {
@@ -39,49 +37,33 @@ enum EThreadMutexType {
 
 // intra-process mutex (only used by thread of same process)
 // NOTE: mutex has no interface - it is locked using CTSingleLock
-class CTCriticalSection {
+class ENGINE_API CTCriticalSection {
 public:
   EThreadMutexType cs_eIndex; // Mutex type (index) used to prevent deadlock with assertions
 
   // use numbers from 1 and above for deadlock control, or -1 for no deadlock control
-  ENGINE_API CTCriticalSection(void);
-  ENGINE_API ~CTCriticalSection(void);
+  CTCriticalSection(void);
+  ~CTCriticalSection(void);
 
 private:
-#if SE1_INCOMPLETE_CPP11
-  void *cs_pvObject; // Object is internal to implementation
-
-  INDEX Lock(void);
-  INDEX TryToLock(void);
-  INDEX Unlock(void);
-
-#else
   std::recursive_mutex *cs_pMutex; // [Cecil] Mutex object with recursive locking mechanism
-#endif
 
   // [Cecil] Give access to private methods
   friend class CTSingleLock;
 };
 
 // lock object for locking a mutex with automatic unlocking
-class CTSingleLock {
+class ENGINE_API CTSingleLock {
 private:
-#if SE1_INCOMPLETE_CPP11
-  CTCriticalSection &sl_cs;   // the mutex this object refers to
-  BOOL sl_bLocked;            // set while locked
-  EThreadMutexType sl_eLastLockedIndex; // index of mutex that was locked before this lock
-
-#else
   std::unique_lock<std::recursive_mutex> sl_lock; // [Cecil] Mutex lock
-#endif
 
 public:
-  ENGINE_API CTSingleLock(CTCriticalSection *pcs, BOOL bLock);
-  ENGINE_API ~CTSingleLock(void);
-  ENGINE_API void Lock(void);
-  ENGINE_API BOOL TryToLock(void);
-  ENGINE_API BOOL IsLocked(void);
-  ENGINE_API void Unlock(void);
+  CTSingleLock(CTCriticalSection *pcs, BOOL bLock);
+  ~CTSingleLock(void);
+  void Lock(void);
+  BOOL TryToLock(void);
+  BOOL IsLocked(void);
+  void Unlock(void);
 };
 
 #endif  /* include-once check. */

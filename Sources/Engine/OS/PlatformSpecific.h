@@ -30,13 +30,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
   #endif
 #endif // SE1_THREADLOCAL
 
-// 'noexcept' doesn't work in MSVC 12.0 and prior
-#if defined(_MSC_VER) && _MSC_VER <= 1800
-  #define SE1_NOEXCEPT
-#else
-  #define SE1_NOEXCEPT noexcept
-#endif
-
 // Formatting function attribute (NOTE: add 1 to argument numbers if using this on class methods to skip 'this' argument)
 #define SE1_FORMAT_FUNC(_FormatArg, _VariadicArgs) __attribute__((format(printf, _FormatArg, _VariadicArgs)))
 

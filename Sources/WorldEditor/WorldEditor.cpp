@@ -443,7 +443,9 @@ BOOL CWorldEditorApp::SubInitInstance()
   {
     // [Cecil] Borrow the command line
     CTString strCmdCopy = MfcStringToCT(m_lpCmdLine);
-    m_lpCmdLine = _T("");
+
+    static TCHAR _strDummy[] = _T("");
+    m_lpCmdLine = _strDummy;
 
     // [Cecil] Parse command line arguments
     CommandLineSetup cmd(strCmdCopy.ConstData());

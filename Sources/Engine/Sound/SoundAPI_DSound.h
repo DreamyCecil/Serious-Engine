@@ -21,9 +21,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #if SE1_WIN && SE1_SND_DSOUND
 
-#if !SE1_OLD_COMPILER
-  #include <initguid.h>
-#endif
+#include <initguid.h>
 
 #include <Engine/Sound/DSound.h>
 

@@ -60,20 +60,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #define SE1_WIN  (SE1_SYSTEM == OS_WINDOWS) // Is building under Windows OS?
 #define SE1_UNIX (SE1_SYSTEM == OS_UNIX)    // Is building under Unix OS?
 
-// Automatic compiler switches
-
-#if defined(_MSC_VER) && _MSC_VER < 1800
-  #define SE1_INCOMPLETE_CPP11 1 // Using a compiler with incomplete/no support of C++11
-#else
-  #define SE1_INCOMPLETE_CPP11 0 // Using a compiler with complete support of C++11
-#endif
-
-#if defined(_MSC_VER) && _MSC_VER < 1600
-  #define SE1_OLD_COMPILER 1 // Using an old compiler from Visual C++ 6.0
-#else
-  #define SE1_OLD_COMPILER 0 // Using some new compiler
-#endif
-
 // **************************************************************************
 // FEATURE SWITCHES ----- CAN BE TOGGLED OR REDEFINED FOR BUILD CUSTOMIZATION
 // **************************************************************************

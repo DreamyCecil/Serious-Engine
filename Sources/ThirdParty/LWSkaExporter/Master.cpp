@@ -298,14 +298,14 @@ int ui_set( MCData *inst, unsigned long vid, void *value )
    return 1;
 }
 
-char *astrFaceForward[] = {
+const char *astrFaceForward[] = {
   "not",
   "half-faceforward",
   "full-faceforward",
 	NULL
 };
 
-char *astrAnimOrder[] = {
+const char *astrAnimOrder[] = {
   "Normal",
   "Reversed",
 	NULL

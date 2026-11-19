@@ -386,7 +386,7 @@ public:
     return RootNameLength() != 0;
   };
 
-  // Check if the path starts with a root directory (e.g. "C:/" or "//abc/")
+  // Check if the path starts with a root directory (e.g. "C:/" or "//abc/" or "/")
   inline bool HasRootDirectory() const {
     const size_t ctRoot = RootNameLength();
     return (size_t)Length() > ctRoot && PathSeparatorAt(ctRoot);
@@ -445,7 +445,7 @@ namespace std {
   template<class Key> struct hash;
 
   template<> struct hash<CTString> {
-    inline size_t operator()(const CTString &str) const SE1_NOEXCEPT {
+    inline size_t operator()(const CTString &str) const noexcept {
       return str.GetHash();
     };
   };

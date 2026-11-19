@@ -18,14 +18,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #define SE_INCL_SOUNDAPI_SDL_H
 
 #include <Engine/Sound/SoundAPI.h>
-
-// [Cecil] FIXME: You probably don't need SDL features that much if you're using VS2010 but this still sucks
-#if SE1_INCOMPLETE_CPP11
-  #define SE1_ATOMIC(_Type) _Type
-#else
-  #include <atomic>
-  #define SE1_ATOMIC(_Type) std::atomic< _Type >
-#endif
+#include <atomic>
 
 #if SE1_SND_SDLAUDIO
 
@@ -33,9 +26,9 @@ class CSoundAPI_SDL : public CAbstractSoundAPI {
   public:
     Uint8 m_ubSilence;
     size_t m_ctBackBufferAlloc;
-    SE1_ATOMIC(Uint8 *) m_pBackBuffer;
-    SE1_ATOMIC(size_t) m_ctBackBufferPos;
-    SE1_ATOMIC(size_t) m_ctBackBufferRemain;
+    std::atomic<Uint8 *> m_pBackBuffer;
+    std::atomic<size_t> m_ctBackBufferPos;
+    std::atomic<size_t> m_ctBackBufferRemain;
     SDL_AudioStream *m_pAudioStream;
 
   public:

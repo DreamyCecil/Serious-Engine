@@ -288,11 +288,6 @@ const CTString GetWindowsError(DWORD dwWindowsErrorCode)
 // must be in separate function to disable stupid optimizer
 void Breakpoint(void)
 {
-// [Cecil] Prioritize old compiler
-#if SE1_OLD_COMPILER || SE1_USE_ASM
-  __asm int 0x03;
-#else
   // [Cecil] SDL: Trigger breakpoint universally
   SDL_TriggerBreakpoint();
-#endif
 }

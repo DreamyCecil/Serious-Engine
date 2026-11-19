@@ -439,7 +439,7 @@ static void RSBinToGroups( ScenePolygon *pspoFirst)
   // determine maximum used groups
   ASSERT( _ctGroupsCount);
 
-#if SE1_OLD_COMPILER || SE1_USE_ASM
+#if SE1_USE_ASM
   __asm {
     mov     eax,2
     bsr     ecx,D [_ctGroupsCount]

@@ -34,15 +34,10 @@ typedef signed int   SINT;
 
 typedef int BOOL; // This is for TRUE/FALSE
 
-// [Cecil] 64-bit integers for the old compiler
-#if SE1_OLD_COMPILER
-  typedef unsigned __int64 UQUAD;
-  typedef   signed __int64 SQUAD;
-#else
-  #include <cstdint>
-  typedef uint64_t UQUAD;
-  typedef  int64_t SQUAD;
-#endif
+#include <cstdint>
+
+typedef uint64_t UQUAD;
+typedef  int64_t SQUAD;
 
 // [Cecil] Platform-specific types
 #include <Engine/OS/PlatformTypes.h>
@@ -383,11 +378,9 @@ typedef BSPCutter          DOUBLEbspcutter3D;
 template<class cType>
 inline void Clear(cType &t) { t.Clear(); };
 
-#if !SE1_OLD_COMPILER
-  // [Cecil] Clear pointer of any type
-  template<class cType>
-  inline void Clear(cType *pt) {};
-#endif
+// [Cecil] Clear pointer of any type
+template<class cType>
+inline void Clear(cType *pt) {};
 
 // specific clearing functions for built-in types
 inline void Clear(signed long int sli) {};

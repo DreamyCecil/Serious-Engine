@@ -48,29 +48,6 @@ inline ValType ByteSwapT(ValType s)
 };
 
 #if SE1_WIN
-  // [Cecil] Define byte-swapping methods for older compilers
-  #if SE1_OLD_COMPILER
-    __forceinline UWORD _byteswap_ushort(UWORD x) {
-      return ((x >> 8) & 0xFFu) | ((x & 0xFFu) << 8);
-    };
-
-    __forceinline ULONG _byteswap_ulong(ULONG x) {
-      ULONG ulRet;
-
-      __asm {
-        mov   eax, dword ptr [x]
-        bswap eax
-        mov   dword ptr [ulRet], eax
-      }
-
-      return ulRet;
-    };
-
-    __forceinline UQUAD _byteswap_uint64(UQUAD x) {
-      return ByteSwapT<UQUAD>(x);
-    };
-  #endif // SE1_OLD_COMPILER
-
   #define ByteSwap16(x) _byteswap_ushort((x))
   #define ByteSwap32(x) _byteswap_ulong((x))
   #define ByteSwap64(x) _byteswap_uint64((x))

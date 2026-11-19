@@ -20,9 +20,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <errno.h>
 
 // [Cecil] C++11 multithreading
-#if !SE1_INCOMPLETE_CPP11
-  #include <thread>
-#endif
+#include <thread>
 
 extern unsigned char *gsseckey(u_char *secure, u_char *key, int enctype);
 extern u_int resolv(const char *host); // [Cecil] 'char *' -> 'const char *'
@@ -813,7 +811,6 @@ void ILegacy::EnumTrigger(BOOL bInternet)
 };
 
 void ILegacy::EnumUpdate(void) {
-#if !SE1_INCOMPLETE_CPP11
   // [Cecil] Use cross-platform threads
   if (_bActivated) {
     std::thread thread(MasterServerThread);
@@ -828,14 +825,4 @@ void ILegacy::EnumUpdate(void) {
 
     _bActivatedLocal = FALSE;
   }
-
-#else
-  #pragma message(">> Implement server enumeration for compilers before C++11")
-
-  if (_bActivated || _bActivatedLocal) {
-    ASSERTALWAYS("Server enumeration isn't implemented on this platform!");
-    _bActivated = FALSE;
-    _bActivatedLocal = FALSE;
-  }
-#endif
 };

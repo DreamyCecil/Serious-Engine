@@ -115,7 +115,7 @@ static void DetectCPU(void)
   ULONG ulFeatures = 0;
 
   // test MMX presence and update flag
-#if SE1_OLD_COMPILER || SE1_USE_ASM
+#if SE1_USE_ASM
   __asm {
     xor     eax,eax           ;// request for basic id
     cpuid
@@ -713,8 +713,6 @@ void SE_UpdateWindowHandle(OS::Window hwndMain)
 }
 
 // [Cecil] Don't care about pretouching
-#if !SE1_OLD_COMPILER
-
 BOOL _bNeedPretouch = FALSE;
 
 void SE_PretouchIfNeeded(void)
@@ -723,116 +721,3 @@ void SE_PretouchIfNeeded(void)
   gam_bPretouch = FALSE;
   _bNeedPretouch = FALSE;
 };
-
-#else
-
-static BOOL TouchBlock(UBYTE *pubMemoryBlock, INDEX ctBlockSize)
-{
-  // cannot pretouch block that are smaller than 64KB :(
-  ctBlockSize -= 16*0x1000;
-  if( ctBlockSize<4) return FALSE; 
-
-  __try {
-    // 4 times should be just enough
-    for( INDEX i=0; i<4; i++) {
-      // must do it in asm - don't know what VC will try to optimize
-      __asm {
-        // The 16-page skip is to keep Win 95 from thinking we're trying to page ourselves in
-        // (we are doing that, of course, but there's no reason we shouldn't) - THANX JOHN! :)
-        mov   esi,dword ptr [pubMemoryBlock]
-        mov   ecx,dword ptr [ctBlockSize]
-        shr   ecx,2
-touchLoop:
-        mov   eax,dword ptr [esi]
-        mov   ebx,dword ptr [esi+16*0x1000]
-        add   eax,ebx     // BLA, BLA, TROOCH, TRUCH
-        add   esi,4
-        dec   ecx
-        jnz   touchLoop
-      }
-    }
-  }
-  __except(EXCEPTION_EXECUTE_HANDLER) { 
-    return FALSE;
-  }
-  return TRUE;
-}
-
-
-// pretouch all memory commited by process
-BOOL _bNeedPretouch = FALSE;
-void SE_PretouchIfNeeded(void)
-{
-  // only if pretouching is needed?
-  extern INDEX gam_bPretouch;
-  if( !_bNeedPretouch || !gam_bPretouch) return;
-  _bNeedPretouch = FALSE;
-
-  // set progress bar
-  SetProgressDescription( TRANS("pretouching"));
-  CallProgressHook_t(0.0f);
-
-  // need to do this two times - 1st for numerations, and 2nd for real (progress bar and that shit)
-  BOOL bPretouched = TRUE;
-  INDEX ctFails, ctBytes, ctBlocks;
-  INDEX ctPassBytes, ctTotalBlocks;
-  for( INDEX iPass=1; iPass<=2; iPass++)
-  { 
-    // flush variables
-    ctFails=0; ctBytes=0; ctBlocks=0; ctTotalBlocks=0;
-    void *pvNextBlock = NULL;
-    MEMORY_BASIC_INFORMATION mbi;
-    // lets walk thru memory blocks
-    while( VirtualQuery( pvNextBlock, &mbi, sizeof(mbi)))
-    { 
-      // don't mess with kernel's memory and zero-sized blocks    
-      if( ((ULONG)pvNextBlock)>0x7FFF0000UL || mbi.RegionSize<1) break;
-
-      // if this region of memory belongs to our process
-      BOOL bCanAccess = (mbi.Protect==PAGE_READWRITE); // || (mbi.Protect==PAGE_EXECUTE_READWRITE);
-      if( mbi.State==MEM_COMMIT && bCanAccess && mbi.Type==MEM_PRIVATE) // && !IsBadReadPtr( mbi.BaseAddress, 1)
-      { 
-        // increase counters
-        ctBlocks++;
-        ctBytes += mbi.RegionSize;
-        // in first pass we only count
-        if( iPass==1) goto nextRegion;
-        // update progress bar
-        CallProgressHook_t( (FLOAT)ctBytes/ctPassBytes);
-        // pretouch
-        ASSERT( mbi.RegionSize>0);
-        BOOL bOK = TouchBlock((UBYTE *)mbi.BaseAddress, mbi.RegionSize);
-        if( !bOK) { 
-          // whoops!
-          ctFails++;
-        }
-        // for easier debugging (didn't help much, though)
-        //_pTimer->Suspend(5);
-      }
-nextRegion:
-      // advance to next region
-      pvNextBlock = ((UBYTE*)mbi.BaseAddress) + mbi.RegionSize;
-      ctTotalBlocks++;
-    }
-    // done with one pass
-    ctPassBytes = ctBytes;
-    if( (ctPassBytes/1024/1024)>sys_iRAMPhys) {
-      // not enough RAM, sorry :(
-      bPretouched = FALSE;
-      break;
-    }
-  }
-
-  // report
-  if( bPretouched) {
-    // success
-    CPrintF( TRANS("Pretouched %d KB of memory in %d blocks.\n"), ctBytes/1024, ctBlocks); //, ctTotalBlocks);
-  } else {
-    // fail
-    CPrintF( TRANS("Cannot pretouch due to lack of physical memory (%d KB of overflow).\n"), ctPassBytes/1024-sys_iRAMPhys*1024);
-  }
-  // some blocks failed?
-  if( ctFails>1) CPrintF( TRANS("(%d blocks were skipped)\n"), ctFails);
-  //_pShell->Execute("StockDump();");
-}
-#endif
