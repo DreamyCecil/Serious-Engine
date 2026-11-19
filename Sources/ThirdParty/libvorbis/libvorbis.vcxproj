@@ -209,6 +209,8 @@
       <CompileAs>CompileAsC</CompileAs>
       <DisableSpecificWarnings>4996;4706;4456;4457;4305;4267;4244;4100;4189;4127;4706</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>
       <AdditionalDependencies>libogg.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -239,6 +241,8 @@
       <CompileAs>CompileAsC</CompileAs>
       <DisableSpecificWarnings>4996;4706;4456;4457;4305;4267;4244;4100;4189;4127;4706</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>
       <AdditionalDependencies>libogg.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -271,6 +275,8 @@
       <CallingConvention>Cdecl</CallingConvention>
       <DisableSpecificWarnings>4996;4706;4456;4457;4305;4267;4244;4100;4189;4127;4706</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>
       <AdditionalDependencies>libogg.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -304,6 +310,8 @@
       <CallingConvention>Cdecl</CallingConvention>
       <DisableSpecificWarnings>4996;4706;4456;4457;4305;4267;4244;4100;4189;4127;4706</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>
       <AdditionalDependencies>libogg.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -337,6 +345,8 @@
       <CompileAs>CompileAsC</CompileAs>
       <DisableSpecificWarnings>4996;4706;4456;4457;4305;4267;4244;4100;4189;4127;4706</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>
       <AdditionalDependencies>libogg.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -375,6 +385,8 @@
       <CompileAs>CompileAsC</CompileAs>
       <DisableSpecificWarnings>4996;4706;4456;4457;4305;4267;4244;4100;4189;4127;4706</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>
       <AdditionalDependencies>libogg.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -414,6 +426,8 @@
       <CompileAs>CompileAsC</CompileAs>
       <DisableSpecificWarnings>4996;4706;4456;4457;4305;4267;4244;4100;4189;4127;4706</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>
       <AdditionalDependencies>libogg.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -454,6 +468,8 @@
       <CompileAs>CompileAsC</CompileAs>
       <DisableSpecificWarnings>4996;4706;4456;4457;4305;4267;4244;4100;4189;4127;4706</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>
       <AdditionalDependencies>libogg.lib;%(AdditionalDependencies)</AdditionalDependencies>

@@ -199,6 +199,8 @@
       <DisableSpecificWarnings>4603;4996;4812;4333</DisableSpecificWarnings>
       <AdditionalIncludeDirectories>$(SolutionDir)ThirdParty\libvorbis\include\;$(SolutionDir)ThirdParty\libogg\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -253,6 +255,8 @@ powershell.exe -ExecutionPolicy Bypass -File "$(ProjectDir)GenerateCommitHash.ps
       <DisableSpecificWarnings>4603;4996;4812;4333</DisableSpecificWarnings>
       <AdditionalIncludeDirectories>$(SolutionDir)ThirdParty\libvorbis\include\;$(SolutionDir)ThirdParty\libogg\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -306,6 +310,8 @@ powershell.exe -ExecutionPolicy Bypass -File "$(ProjectDir)GenerateCommitHash.ps
       <DisableSpecificWarnings>4603;4996;4812;4333</DisableSpecificWarnings>
       <AdditionalIncludeDirectories>$(SolutionDir)ThirdParty\libvorbis\include\;$(SolutionDir)ThirdParty\libogg\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -358,6 +364,8 @@ powershell.exe -ExecutionPolicy Bypass -File "$(ProjectDir)GenerateCommitHash.ps
       <DisableSpecificWarnings>4603;4996;4812;4333</DisableSpecificWarnings>
       <AdditionalIncludeDirectories>$(SolutionDir)ThirdParty\libvorbis\include\;$(SolutionDir)ThirdParty\libogg\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -411,6 +419,8 @@ powershell.exe -ExecutionPolicy Bypass -File "$(ProjectDir)GenerateCommitHash.ps
       <DisableSpecificWarnings>4603;4996;4812;4333</DisableSpecificWarnings>
       <AdditionalIncludeDirectories>$(SolutionDir)ThirdParty\libvorbis\include\;$(SolutionDir)ThirdParty\libogg\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -467,6 +477,8 @@ powershell.exe -ExecutionPolicy Bypass -File "$(ProjectDir)GenerateCommitHash.ps
       <DisableSpecificWarnings>4603;4996;4812;4333</DisableSpecificWarnings>
       <AdditionalIncludeDirectories>$(SolutionDir)ThirdParty\libvorbis\include\;$(SolutionDir)ThirdParty\libogg\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -522,6 +534,8 @@ powershell.exe -ExecutionPolicy Bypass -File "$(ProjectDir)GenerateCommitHash.ps
       <DisableSpecificWarnings>4603;4996;4812;4333</DisableSpecificWarnings>
       <AdditionalIncludeDirectories>$(SolutionDir)ThirdParty\libvorbis\include\;$(SolutionDir)ThirdParty\libogg\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -576,6 +590,8 @@ powershell.exe -ExecutionPolicy Bypass -File "$(ProjectDir)GenerateCommitHash.ps
       <DisableSpecificWarnings>4603;4996;4812;4333</DisableSpecificWarnings>
       <AdditionalIncludeDirectories>$(SolutionDir)ThirdParty\libvorbis\include\;$(SolutionDir)ThirdParty\libogg\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Midl>
       <SuppressStartupBanner>true</SuppressStartupBanner>
