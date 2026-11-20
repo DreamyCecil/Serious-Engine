@@ -19,6 +19,11 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #if SE1_WIN
 
+// Get platform-appropriate path to the library based on the original path to a Windows DLL
+void OS::ConvertLibPath(CTString &fnm) {
+  (void)fnm; // Leave as is
+};
+
 // Load library
 HMODULE OS::LoadLib(const char *strLibrary) {
   return ::LoadLibraryA(strLibrary);
@@ -38,10 +43,8 @@ void *OS::GetLibSymbol(HMODULE hLib, const char *strSymbol) {
 
 #include <dlfcn.h>
 
-// Load library
-HMODULE OS::LoadLib(const char *strLibrary) {
-  CTFileName fnmPath = CTString(strLibrary);
-
+// Get platform-appropriate path to the library based on the original path to a Windows DLL
+void OS::ConvertLibPath(CTString &fnmPath) {
   // Prepend "lib"
   const CTString strFileName = fnmPath.FileName();
 
@@ -55,7 +58,12 @@ HMODULE OS::LoadLib(const char *strLibrary) {
 
   // Fix path slashes
   fnmPath.ReplaceChar('\\', '/'); // [Cecil] NOTE: For dlopen()
+};
 
+// Load library
+HMODULE OS::LoadLib(const char *strLibrary) {
+  CTString fnmPath = strLibrary;
+  ConvertLibPath(fnmPath);
   return (HMODULE)dlopen(fnmPath.ConstData(), RTLD_LAZY | RTLD_GLOBAL);
 };
 

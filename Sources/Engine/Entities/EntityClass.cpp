@@ -296,8 +296,13 @@ void CEntityClass::AddToCRCTable(void)
 
   // add the file itself
   ICRCTable::AddFile_t(fnm);
-  // add its DLL
-  ICRCTable::AddFile_t(ec_fnmClassDLL);
+
+  // [Cecil] Add platform-appropriate library and only for dynamic builds
+#if !defined(SE1_STATIC_BUILD)
+  CTString fnmLib = ec_fnmClassDLL;
+  OS::ConvertLibPath(fnmLib);
+  ICRCTable::AddFile_t(fnmLib);
+#endif
 }
 
 /* Get pointer to entity property from its name. */

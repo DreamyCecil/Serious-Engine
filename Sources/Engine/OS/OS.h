@@ -140,6 +140,9 @@ class ENGINE_API OS {
   // Dynamic library methods
   public:
 
+    // Get platform-appropriate path to the library based on the original path to a Windows DLL
+    static void ConvertLibPath(CTString &fnmPath);
+
     // Load library
     static HMODULE LoadLib(const char *strLibrary);
 
