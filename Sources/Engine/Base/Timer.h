@@ -193,14 +193,18 @@ inline TICK SecToTicks(TIME tm) {
 // It cuts off any remaining fraction after multiplying seconds by the tickrate if the time didn't match any tick
 // Use SecToTicks() to eliminate any potential float imprecision that would result in one less tick than intended
 inline TICK SecToTicksDn(TIME tm) {
-  return static_cast<TICK>(floor(tm * (TIME)CTimer::TickRate));
+  // Round down regardless of the sign (up towards 0, if negative)
+  const TIME tmTicks = tm * (TIME)CTimer::TickRate;
+  return static_cast<TICK>(tmTicks < 0 ? ceil(tmTicks) : floor(tmTicks));
 };
 
 // [Cecil] Convert seconds to in-game ticks, rounded up to the nearest integer
 // It is rounded up in order to preserve the smallest possible amount of extra delay that there may be,
 // otherwise the time might end up being the same and cause inconsistencies during specific comparisons
 inline TICK SecToTicksUp(TIME tm) {
-  return static_cast<TICK>(ceil(tm * (TIME)CTimer::TickRate));
+  // Round up regardless of the sign (down towards -INF, if negative)
+  const TIME tmTicks = tm * (TIME)CTimer::TickRate;
+  return static_cast<TICK>(tmTicks < 0 ? floor(tmTicks) : ceil(tmTicks));
 };
 
 // [Cecil] Convert in-game ticks to seconds
