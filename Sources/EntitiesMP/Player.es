@@ -4876,14 +4876,25 @@ functions:
 
     // render crosshair if sniper zoom not active
     CPlacement3D plView;
+
     if (m_iViewState == PVT_PLAYEREYES) {
       // player view
       plView = en_plViewpoint;
       plView.RelativeToAbsolute(GetPlacement());
+
     } else if (m_iViewState == PVT_3RDPERSONVIEW) {
       // camera view
-      plView = ((CPlayerView&)*m_pen3rdPersonView).GetPlacement();
+      plView = m_pen3rdPersonView->GetPlacement();
+
+    // [Cecil] Use death camera's placement
+    } else if (m_iViewState == PVT_PLAYERAUTOVIEW) {
+      plView = m_penView->GetPlacement();
+
+    // [Cecil] Otherwise default to player placement to avoid garbage values
+    } else {
+      plView = GetPlacement();
     }
+
     if (!bSniping) {
       ((CPlayerWeapons&)*m_penWeapons).RenderCrosshair(prProjection, pdp, plView);
     }
