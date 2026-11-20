@@ -10,8 +10,8 @@
     <BinDir>$(SolutionDir)Bin\$(FullConfigurationName)\</BinDir>
     <ObjDir>$(SolutionDir)Obj\$(FullConfigurationName)\$(ProjectName)\</ObjDir>
 
-    <DX8InclPath>$(SolutionDir)..\Tools.Win32\Libraries\DX8SDK\Include\</DX8InclPath>
-    <DX8LibPath>$(SolutionDir)..\Tools.Win32\Libraries\DX8SDK\Lib\</DX8LibPath>
+    <DX8InclPath>$(SolutionDir)ThirdParty\DX8SDK\Include\</DX8InclPath>
+    <DX8LibPath>$(SolutionDir)ThirdParty\DX8SDK\Lib\</DX8LibPath>
     <SDLInclPath>$(SolutionDir)ThirdParty\SDL\include\</SDLInclPath>
     <GLEWInclPath>$(SolutionDir)ThirdParty\glew\include\GL\</GLEWInclPath>
     <GLEWLibPath>$(SolutionDir)ThirdParty\glew\lib\Release\$(PlatformName)\</GLEWLibPath>
