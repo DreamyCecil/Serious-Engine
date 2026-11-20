@@ -845,7 +845,8 @@ public:
   };
 
   __forceinline void SetTimerAfter(TIME tm) {
-    SetTickAfter(SecToTicks(tm));
+    // [Cecil] Should be at least one tick ahead
+    SetTickAfter(ClampDn(SecToTicks(tm), TICK(1)));
   };
 
   /* Called after creating and setting its properties. */
