@@ -78,7 +78,7 @@ static ma_result DecoderOpen(ma_vfs *pVFS, const char *pFilePath, ma_uint32 iOpe
   if (pData->iDataSize == -1) {
     ASSERT(pData->iDataOffset == 0);
     fseek(fHandle, 0, SEEK_END);
-    pData->iDataSize = ftell(fHandle);
+    pData->iDataSize = (size_t)ftell(fHandle);
     fseek(fHandle, 0, SEEK_SET);
   }
 
@@ -102,7 +102,7 @@ static ma_result DecoderRead(ma_vfs *pVFS, ma_vfs_file file, void *pDest, size_t
   FILE *fHandle = (FILE *)file;
 
   // Don't read more data than how much is left
-  const size_t iCurrentPos = ftell(fHandle) - pData->iDataOffset;
+  const size_t iCurrentPos = (size_t)ftell(fHandle) - pData->iDataOffset;
   const size_t iDataLeft = pData->iDataSize - iCurrentPos;
   iBytesToRead = ClampUp(iBytesToRead, iDataLeft);
 
@@ -133,7 +133,7 @@ static ma_result DecoderTell(ma_vfs *pVFS, ma_vfs_file file, ma_int64 *pCursor) 
   DecodeData *pogg = (DecodeData *)pVFS;
   FILE *fHandle = (FILE *)file;
 
-  *pCursor = ftell(fHandle) - pogg->iDataOffset;
+  *pCursor = (size_t)ftell(fHandle) - pogg->iDataOffset;
   return MA_SUCCESS;
 };
 
@@ -283,6 +283,7 @@ void CSoundDecoder::Initialize_internal(CTStream *istrReadFrom, const ExpandPath
         result = ma_decoder_init_memory(sdc_pData->pubData, sdc_pData->iDataSize, &DecodeData::dcConfig, &sdc_pData->decoder);
 
         if (result != MA_SUCCESS) {
+          ASSERTALWAYS("Cannot initialize audio decoder for memory");
           ThrowF_t(TRANS("Cannot initialize audio decoder for memory: %s"), ma_result_description(result));
         }
       } break;
@@ -296,6 +297,7 @@ void CSoundDecoder::Initialize_internal(CTStream *istrReadFrom, const ExpandPath
         result = ma_decoder_init_file(fnmInit.ConstData(), &DecodeData::dcConfig, &sdc_pData->decoder);
 
         if (result != MA_SUCCESS) {
+          ASSERTALWAYS("Cannot initialize audio decoder for a file");
           ThrowF_t(TRANS("Cannot initialize audio decoder for a file: %s"), ma_result_description(result));
         }
       } break;
@@ -308,6 +310,7 @@ void CSoundDecoder::Initialize_internal(CTStream *istrReadFrom, const ExpandPath
         result = ma_decoder_init_vfs(sdc_pData, pExpath->fnmExpanded.NoDir().ConstData(), &DecodeData::dcConfig, &sdc_pData->decoder);
 
         if (result != MA_SUCCESS) {
+          ASSERTALWAYS("Cannot initialize audio decoder for VFS");
           ThrowF_t(TRANS("Cannot initialize audio decoder for VFS: %s"), ma_result_description(result));
         }
       } break;

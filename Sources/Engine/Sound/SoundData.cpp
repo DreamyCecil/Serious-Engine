@@ -194,8 +194,8 @@ void CSoundData::Read_t(CTStream *inFile)  // throw char *
   // [Cecil] Initialize decoder with a separate method to load from an existing stream
   CSoundDecoder *psdc = new CSoundDecoder;
 
-  // If false, it will only load it into memory if it can't be streamed from disk
-  bool bLoadIntoMemory = !!snd_bDecodeFromMemory;
+  // If false, it will only load it into memory if it can't be streamed from disk (or it needs to be preloaded anyway)
+  bool bLoadIntoMemory = (bPreloadFormat || !!snd_bDecodeFromMemory);
   psdc->Initialize(inFile, bLoadIntoMemory);
 
   // [Cecil] If decoder fails to initialize, it doesn't throw exceptions to allow the game to function without sound
