@@ -137,7 +137,7 @@ void CEntry::SetMod(BOOL bState) {
 class CHandle {
   public:
     BOOL zh_bOpen;          // set if the handle is used
-    CEntry zh_zeEntry;      // the entry itself
+    const CEntry *zh_pzeEntry; // the entry itself
     z_stream zh_zstream;    // zlib filestream for decompression
     FILE *zh_fFile;         // open handle of the archive
     UBYTE *zh_pubBufIn;     // input buffer
@@ -160,7 +160,7 @@ CHandle::CHandle(void) {
 
 void CHandle::Clear(void) {
   zh_bOpen = FALSE;
-  zh_zeEntry.Clear();
+  zh_pzeEntry = NULL;
 
   // Clear the zlib stream
   CTSingleLock slZip(&zip_csLock, TRUE);
@@ -198,7 +198,7 @@ void CHandle::ThrowZLIBError_t(int ierr, const CTString &strDescription) {
   }
 
   ThrowF_t(TRANS("(%s/%s) %s - ZLIB error: %s - %s"),
-    zh_zeEntry.GetArchive().ConstData(), zh_zeEntry.GetFileName().ConstData(),
+    zh_pzeEntry->GetArchive().ConstData(), zh_pzeEntry->GetFileName().ConstData(),
     strDescription.ConstData(), strZlibError.ConstData(), zh_zstream.msg);
 };
 
@@ -331,9 +331,30 @@ static void ReadZIPDirectory_t(const CTString *pfnmZip) {
       ze.SetArchive(pfnmZip);
       ze.SetCompressedSize(fh.fh_slCompressedSize);
       ze.SetUncompressedSize(fh.fh_slUncompressedSize);
-      ze.SetDataOffset(fh.fh_slLocalHeaderOffset);
       ze.SetCRC(fh.fh_slCRC32);
       ze.SetMod(bMod);
+
+      // [Cecil] Figure out the beginning of actual file data immediately
+      {
+        // Go to the local header of the entry
+        const long iRestorePos = ftell(f);
+        fseek(f, fh.fh_slLocalHeaderOffset, SEEK_SET);
+
+        // Read the signature
+        int slSig;
+        fread(&slSig, sizeof(slSig), 1, f);
+
+        // Unexpected signature
+        if (slSig != SIGNATURE_LFH) ThrowF_t(TRANS("%s/%s: Wrong signature for 'local file header'"), strZip, strBuffer.ConstData());
+
+        // Read the header
+        LocalFileHeader lfh;
+        fread(&lfh, sizeof(lfh), 1, f);
+
+        // Determine the exact data position and go back
+        ze.SetDataOffset(ftell(f) + lfh.lfh_swFileNameLen + lfh.lfh_swExtraFieldLen);
+        fseek(f, iRestorePos, SEEK_SET);
+      }
 
       // Check for compression
       if (fh.fh_swCompressionMethod == 0) {
@@ -488,7 +509,7 @@ const CEntry *GetEntry(Handle_t pHandle) {
     return NULL;
   }
 
-  return &pHandle->zh_zeEntry;
+  return pHandle->zh_pzeEntry;
 };
 
 // Try to find ZIP file entry by its file path
@@ -548,40 +569,19 @@ Handle_t Open_t(const CEntry *pze) {
   CHandle &zh = *pHandle;
   ASSERT(!zh.zh_bOpen);
 
-  zh.zh_zeEntry = *pze;
+  zh.zh_pzeEntry = pze;
 
   // Open the archive for reading
-  zh.zh_fFile = FileSystem::Open(zh.zh_zeEntry.GetArchive(), "rb");
+  zh.zh_fFile = FileSystem::Open(pze->GetArchive(), "rb");
 
   // Failed to open it
   if (zh.zh_fFile == NULL) {
     zh.Clear();
-    ThrowF_t(TRANS("Cannot open '%s': %s"), zh.zh_zeEntry.GetArchive().ConstData(), strerror(errno));
+    ThrowF_t(TRANS("Cannot open '%s': %s"), pze->GetArchive().ConstData(), strerror(errno));
   }
 
-  // Go to the local header of the entry
-  fseek(zh.zh_fFile, zh.zh_zeEntry.GetDataOffset(), SEEK_SET);
-
-  // Read the signature
-  int slSig;
-  fread(&slSig, sizeof(slSig), 1, zh.zh_fFile);
-
-  // Unexpected signature
-  if (slSig != SIGNATURE_LFH) {
-    ThrowF_t(TRANS("%s/%s: Wrong signature for 'local file header'"),
-      zh.zh_zeEntry.GetArchive().ConstData(), zh.zh_zeEntry.GetFileName().ConstData());
-  }
-
-  // Read the header
-  LocalFileHeader lfh;
-  fread(&lfh, sizeof(lfh), 1, zh.zh_fFile);
-
-  // Determine the exact compressed data position
-  const SLONG slOffset = ftell(zh.zh_fFile) + lfh.lfh_swFileNameLen + lfh.lfh_swExtraFieldLen;
-  zh.zh_zeEntry.SetDataOffset(slOffset);
-
-  // And go there
-  fseek(zh.zh_fFile, slOffset, SEEK_SET);
+  // [Cecil] Go to the beginning of entry data
+  fseek(zh.zh_fFile, pze->GetDataOffset(), SEEK_SET);
 
   // Allocate the buffer
   zh.zh_pubBufIn = (UBYTE *)AllocMemory(_ctHandleBufferSize);
@@ -624,7 +624,7 @@ void ReadBlock_t(Handle_t pHandle, UBYTE *pub, SLONG slStart, SLONG slLen) {
   }
 
   CHandle &zh = *pHandle;
-  CEntry &ze = zh.zh_zeEntry;
+  const CEntry &ze = *zh.zh_pzeEntry;
 
   // Nothing to read
   if (slStart >= ze.GetUncompressedSize()) return;
