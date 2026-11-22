@@ -90,11 +90,11 @@ static void ListFromGRO(CDynamicStackArray<CTFileName> &afnmTemp, const CTFileNa
   const BOOL bMod = (_fnmMod != "");
   const BOOL bRecursive = (ulFlags & DLI_RECURSIVE);
 
-  const INDEX ctFilesInZips = IZip::GetEntryCount();
+  const IZip::Entries_t &entries = IZip::GetEntries();
 
-  for (INDEX iFileInZip = 0; iFileInZip < ctFilesInZips; iFileInZip++) {
+  for (const auto &pair : entries) {
     // Get ZIP entry
-    const IZip::CEntry &ze = *IZip::GetEntry(iFileInZip);
+    const IZip::CEntry &ze = pair.second;
     const CTFileName &fnm = ze.GetFileName();
 
     // Skip if not under this directory

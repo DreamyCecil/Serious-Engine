@@ -1,4 +1,5 @@
 /* Copyright (c) 2002-2012 Croteam Ltd.
+   Copyright (c) 2026 Dreamy Cecil
 This program is free software; you can redistribute it and/or modify
 it under the terms of version 2 of the GNU General Public License as published by
 the Free Software Foundation
@@ -19,6 +20,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "StdH.h"
 
 #include <Engine/Base/Unzip.h>
+#include <vector>
+#include <algorithm>
 
 #include <zlib/zlib.h>
 #pragma comment(lib, "zlib.lib")
@@ -202,23 +205,23 @@ void CHandle::ThrowZLIBError_t(int ierr, const CTString &strDescription) {
     strDescription.ConstData(), strZlibError.ConstData(), zh_zstream.msg);
 };
 
-// All files in all active archives
-static CStaticStackArray<CEntry> _azeFiles;
+// Unique files from active archives loaded in a specific order
+static Entries_t _mapUniqueFiles;
 
 // Handles of currently opened files
 static CStaticStackArray<CHandle> _azhHandles;
 
-// Filenames of active archives
-static CStaticStackArray<CTString> _afnmArchives;
+// List of active archives
+static std::vector<CTString> _aArchives;
 
 // Add one ZIP archive to current set
 void AddArchive(const CTString &fnm) {
-  _afnmArchives.Add(fnm);
+  _aArchives.push_back(fnm);
 };
 
 // Read directory of a ZIP archive and add all files from it
-static void ReadZIPDirectory_t(const CTString *pfnmZip) {
-  const char *strZip = pfnmZip->ConstData();
+static void ReadZIPDirectory_t(const CTString *pfnmArchive, Entries_t &mapFiles) {
+  const char *strZip = pfnmArchive->ConstData();
   FILE *f = FileSystem::Open(strZip, "rb");
 
   if (f == NULL) {
@@ -269,7 +272,7 @@ static void ReadZIPDirectory_t(const CTString *pfnmZip) {
   }
 
   // Check if the archive is from a mod
-  const BOOL bMod = pfnmZip->HasPrefix(_fnmApplicationPath + SE1_MODS_SUBDIR);
+  const BOOL bMod = pfnmArchive->HasPrefix(_fnmApplicationPath + SE1_MODS_SUBDIR);
 
   // Go to the beginning of the central dir
   fseek(f, eod.eod_slDirOffsetInFile, SEEK_SET);
@@ -311,62 +314,65 @@ static void ReadZIPDirectory_t(const CTString *pfnmZip) {
     }
 
     // If it's a directory
-    if (strBuffer[strBuffer.Length() - 1] == '/') {
+    if (strBuffer[fh.fh_swFileNameLen - 1] == '/') {
       // Check size
       if (fh.fh_slUncompressedSize != 0
        || fh.fh_slCompressedSize != 0) {
         ThrowF_t(TRANS("%s/%s: Invalid directory"), strZip, strBuffer.ConstData());
       }
 
-    // If it's a real file
+      continue; // Ignore the directory
+    }
+
+    // Convert slashes
+    strBuffer.ReplaceChar('/', '\\');
+
+    // [Cecil] Add this file to the specified map only if it doesn't exist in the global map yet
+    // in order to avoid rewriting files that were added first due to archive priority
+    if (_mapUniqueFiles.contains(strBuffer)) continue;
+
+    // Create a new entry
+    CEntry &ze = mapFiles[strBuffer];
+    ctFiles++;
+
+    // Check for compression
+    if (fh.fh_swCompressionMethod == 0) {
+      ze.SetStored(TRUE);
+
+    } else if (fh.fh_swCompressionMethod == 8) {
+      ze.SetStored(FALSE);
+
     } else {
-      // Create a new entry
-      CEntry &ze = _azeFiles.Push();
-      ctFiles++;
+      ThrowF_t(TRANS("%s/%s: Only 'deflate' compression is supported"), strZip, strBuffer.ConstData());
+    }
 
-      // Convert slashes
-      strBuffer.ReplaceChar('/', '\\');
-      ze.SetFileName(strBuffer);
+    ze.SetArchive(pfnmArchive);
+    ze.SetFileName(strBuffer);
+    ze.SetCompressedSize(fh.fh_slCompressedSize);
+    ze.SetUncompressedSize(fh.fh_slUncompressedSize);
+    ze.SetCRC(fh.fh_slCRC32);
+    ze.SetMod(bMod);
 
-      ze.SetArchive(pfnmZip);
-      ze.SetCompressedSize(fh.fh_slCompressedSize);
-      ze.SetUncompressedSize(fh.fh_slUncompressedSize);
-      ze.SetCRC(fh.fh_slCRC32);
-      ze.SetMod(bMod);
+    // [Cecil] Figure out the beginning of actual file data immediately
+    {
+      // Go to the local header of the entry
+      const long iRestorePos = ftell(f);
+      fseek(f, fh.fh_slLocalHeaderOffset, SEEK_SET);
 
-      // [Cecil] Figure out the beginning of actual file data immediately
-      {
-        // Go to the local header of the entry
-        const long iRestorePos = ftell(f);
-        fseek(f, fh.fh_slLocalHeaderOffset, SEEK_SET);
+      // Read the signature
+      int slSig;
+      fread(&slSig, sizeof(slSig), 1, f);
 
-        // Read the signature
-        int slSig;
-        fread(&slSig, sizeof(slSig), 1, f);
+      // Unexpected signature
+      if (slSig != SIGNATURE_LFH) ThrowF_t(TRANS("%s/%s: Wrong signature for 'local file header'"), strZip, strBuffer.ConstData());
 
-        // Unexpected signature
-        if (slSig != SIGNATURE_LFH) ThrowF_t(TRANS("%s/%s: Wrong signature for 'local file header'"), strZip, strBuffer.ConstData());
+      // Read the header
+      LocalFileHeader lfh;
+      fread(&lfh, sizeof(lfh), 1, f);
 
-        // Read the header
-        LocalFileHeader lfh;
-        fread(&lfh, sizeof(lfh), 1, f);
-
-        // Determine the exact data position and go back
-        ze.SetDataOffset(ftell(f) + lfh.lfh_swFileNameLen + lfh.lfh_swExtraFieldLen);
-        fseek(f, iRestorePos, SEEK_SET);
-      }
-
-      // Check for compression
-      if (fh.fh_swCompressionMethod == 0) {
-        ze.SetStored(TRUE);
-
-      } else if (fh.fh_swCompressionMethod == 8) {
-        ze.SetStored(FALSE);
-
-      } else {
-        ThrowF_t(TRANS("%s/%s: Only 'deflate' compression is supported"),
-          ze.GetArchive().ConstData(), ze.GetFileName().ConstData());
-      }
+      // Determine the exact data position and go back
+      ze.SetDataOffset(ftell(f) + lfh.lfh_swFileNameLen + lfh.lfh_swExtraFieldLen);
+      fseek(f, iRestorePos, SEEK_SET);
     }
   }
 
@@ -380,101 +386,81 @@ static void ReadZIPDirectory_t(const CTString *pfnmZip) {
 };
 
 // Read directory of one archive
-static void ReadOneArchiveDir_t(const CTString &fnm) {
-  // Remember current number of files
-  const INDEX ctLastFiles = _azeFiles.Count();
+static void ReadOneArchiveDir_t(const CTString *pfnmArchive) {
+  // [Cecil] Create a temporary map to add files to
+  Entries_t mapNewFiles;
 
-  // Try to read the directory and add all files
-  try {
-    ReadZIPDirectory_t(&fnm);
+  // Read the directory and add all files (cascades the error and discards files from this archive on error)
+  ReadZIPDirectory_t(pfnmArchive, mapNewFiles);
 
-  // If failed with some files being added
-  } catch (char *) {
-    if (ctLastFiles < _azeFiles.Count()) {
-      // Remove them
-      if (ctLastFiles == 0) {
-        _azeFiles.PopAll();
-      } else {
-        _azeFiles.PopUntil(ctLastFiles - 1);
-      }
-    }
-
-    // Cascade the error
-    throw;
-  }
+  // [Cecil] Merge files from the new map instead of restoring files manually
+  _mapUniqueFiles.merge(mapNewFiles);
 };
 
-// [Cecil] Get priority for a specific archive
-static INDEX ArchiveDirPriority(CTString fnm)
-{
-  #define PRI_MOD   10002 // Mod subdirectory
-  #define PRI_EXTRA 10001 // Extra content directories
-  #define PRI_ROOT  10000 // Main game directory
-  #define PRI_GAMES     0 // Extra game directories (PRI_GAMES + directory index inside _aContentDirs)
+// [Cecil] Get priority for a specific archive based on its absolute path
+static size_t ArchiveDirPriority(CTString fnm) {
+  // Very important that this function is executed after all of the archives are added to the list
+  // (instead of using it as a comparison function in std::map upon insertion or whatever) because
+  // amount of content directories may change between the inserts, which results in the wrong order
+  const size_t ctDirs = _aContentDirs.Count();
+
+  const size_t iPriorityMod   = ctDirs + 10002; // Mod subdirectory
+  const size_t iPriorityExtra = ctDirs + 10001; // Extra content directories
+  const size_t iPriorityRoot  = ctDirs + 10000; // Main game directory
+  const size_t iPriorityGames = 0; // Extra game directories (iPriorityGames + directory index inside _aContentDirs)
 
   // Current game (overrides other games)
   if (fnm.RemovePrefix(_fnmApplicationPath)) {
     // Check for mod (overrides everything)
-    return fnm.HasPrefix(SE1_MODS_SUBDIR) ? PRI_MOD : PRI_ROOT;
+    return fnm.HasPrefix(SE1_MODS_SUBDIR) ? iPriorityMod : iPriorityRoot;
   }
 
   // Other game paths
-  const INDEX ctDirs = _aContentDirs.Count();
-
-  for (INDEX iDir = 0; iDir < ctDirs; iDir++) {
+  for (size_t iDir = 0; iDir < ctDirs; iDir++) {
     const ExtraContentDir_t &dir = _aContentDirs[iDir];
     if (!dir.bGame) continue;
 
     if (dir.fnmPath != "" && fnm.HasPrefix(dir.fnmPath)) {
       // Sort by list index (doesn't override other files)
-      return PRI_GAMES + iDir;
+      return iPriorityGames + iDir;
     }
   }
 
   // None of the above - extra content directory (overrides current game)
-  return PRI_EXTRA;
+  return iPriorityExtra;
 };
 
-// [Cecil] Compare two ZIP file entries
-static int qsort_CompareContentDir(const void *pElement1, const void *pElement2)
-{
-  // Get the entries
-  const CTString &fnm1 = *(const CTString *)pElement1;
-  const CTString &fnm2 = *(const CTString *)pElement2;
+// [Cecil] Compare two archives for sorting by content directory
+static bool CompareContentDir(const CTString &fnm1, const CTString &fnm2) {
+  // Sort archive directories by priority
+  const size_t iPriority1 = ArchiveDirPriority(fnm1);
+  const size_t iPriority2 = ArchiveDirPriority(fnm2);
 
-  // Sort archive directories with priority
-  INDEX iPriority1 = ArchiveDirPriority(fnm1);
-  INDEX iPriority2 = ArchiveDirPriority(fnm2);
+  // Reverse priority
+  if (iPriority1 != iPriority2) return (iPriority1 > iPriority2);
 
-  if (iPriority1 < iPriority2) {
-    return +1;
-  } else if (iPriority1 > iPriority2) {
-    return -1;
-  }
-
-  // Sort archives in reverse alphabetical order
-  return -stricmp(fnm1.ConstData(), fnm2.ConstData());
+  // Sort in reverse alphabetical order, if priority is the same
+  return stricmp(fnm1.ConstData(), fnm2.ConstData()) > 0;
 };
 
 // Read directories of all currently added archives in reverse alphabetical order
 void ReadDirectoriesReverse_t(void) {
   // No archives
-  const INDEX ctArchives = _afnmArchives.Count();
-  if (ctArchives == 0) return;
+  if (_aArchives.size() == 0) return;
 
   // [Cecil] Sort archives by content directory. Order after sorting:
   // 1. From mod
   // 2. From extra content directories
   // 3. From the game itself
   // 4. From other game directories
-  qsort(&_afnmArchives[0], ctArchives, sizeof(CTString), qsort_CompareContentDir);
+  std::sort(_aArchives.begin(), _aArchives.end(), &CompareContentDir);
 
   CTString strAllErrors = "";
 
-  for (INDEX iArchive = 0; iArchive < ctArchives; iArchive++) {
+  for (const CTString &fnmArchive : _aArchives) {
     // Try to read archive's directory
     try {
-      ReadOneArchiveDir_t(_afnmArchives[iArchive]);
+      ReadOneArchiveDir_t(&fnmArchive);
 
     // Otherwise remember the error
     } catch (char *strError) {
@@ -487,19 +473,8 @@ void ReadDirectoriesReverse_t(void) {
   if (strAllErrors != "") strAllErrors.Throw_t();
 };
 
-// Get amount of all ZIP entries
-INDEX GetEntryCount(void) {
-  return _azeFiles.Count();
-};
-
-// [Cecil] Get ZIP file entry at a specific position
-const CEntry *GetEntry(INDEX i) {
-  if (i < 0 || i >= _azeFiles.Count()) {
-    ASSERTALWAYS("ZIP entry index out of range!");
-    return NULL;
-  }
-
-  return &_azeFiles[i];
+const Entries_t &GetEntries(void) {
+  return _mapUniqueFiles;
 };
 
 // Get ZIP file entry from its handle
@@ -512,34 +487,14 @@ const CEntry *GetEntry(Handle_t pHandle) {
   return pHandle->zh_pzeEntry;
 };
 
-// Try to find ZIP file entry by its file path
-const CEntry *FindEntry(const CTString &fnm) {
-  const INDEX ctFiles = _azeFiles.Count();
-  const BOOL bAbsolute = fnm.IsAbsolute();
-  CTString fnmRelative;
+// Try to find ZIP file entry by its relative file path
+const CEntry *FindEntry(const CTString &fnmFile) {
+  // [Cecil] NOTE: This works exclusively on relative paths (e.g. "MyModels\\Model01.mdl")
+  // and never on absolute ones (e.g. "C:\\SeriousSam\\MyAssets.gro\\MyModels\\Model01.mdl")
+  auto it = _mapUniqueFiles.find(fnmFile);
+  if (it == _mapUniqueFiles.end()) return NULL;
 
-  for (INDEX iFile = 0; iFile < ctFiles; iFile++) {
-    const CEntry &ze = _azeFiles[iFile];
-
-    // [Cecil] If the specified path is absolute
-    if (bAbsolute) {
-      // Try removing entry's archive path from the file path
-      fnmRelative = fnm;
-
-      if (fnmRelative.RemovePrefix(ze.GetArchive() + "\\")) {
-        // Then compare relative paths
-        if (ze.GetFileName() == fnmRelative) return &ze;
-      }
-
-      // Otherwise skip this entry, since it's from the wrong archive
-      continue;
-    }
-
-    // Compare relative paths with an entry from any archive
-    if (ze.GetFileName() == fnm) return &ze;
-  }
-
-  return NULL;
+  return &it->second;
 };
 
 // Open a ZIP file for reading from an entry

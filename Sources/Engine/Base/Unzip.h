@@ -19,6 +19,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
   #pragma once
 #endif
 
+#include <unordered_map>
+
 // [Cecil] Reworked interface for dealing with ZIP archives
 namespace IZip {
 
@@ -80,20 +82,20 @@ class CEntry {
     inline BOOL IsMod(void) const { return ze_bMod; };
 };
 
+// List of references to unique entries from all archives
+typedef std::unordered_map<CTString, CEntry> Entries_t;
+
 // ZIP file handle that manages a specific entry
 typedef class CHandle *Handle_t;
 
-// Get amount of all ZIP entries
-INDEX GetEntryCount(void);
-
-// Get ZIP file entry at a specific position in the [0, GetEntryCount() - 1] range
-const CEntry *GetEntry(INDEX i);
+// Get current unique entries
+const Entries_t &GetEntries(void);
 
 // Get ZIP file entry from its handle
 const CEntry *GetEntry(Handle_t pHandle);
 
-// Try to find ZIP file entry by its file path
-const CEntry *FindEntry(const CTString &fnm);
+// Try to find ZIP file entry by its relative file path
+const CEntry *FindEntry(const CTString &fnmFile);
 
 // Open a ZIP file for reading from an entry
 Handle_t Open_t(const CEntry *pze);
