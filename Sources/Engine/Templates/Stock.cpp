@@ -16,13 +16,10 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include <Engine/Base/Stream.h>
 
-#include <Engine/Templates/DynamicContainer.cpp>
-
 // Default constructor
 template<class Type>
 CResourceStock<Type>::CResourceStock()
 {
-  st_ntObjects.SetAllocationParameters(50, 2, 2);
 };
 
 // Destructor
@@ -37,50 +34,29 @@ CResourceStock<Type>::~CResourceStock()
 template<class Type>
 Type *CResourceStock<Type>::Obtain_internal_t(const CTFileName &fnmFileName)
 {
-  // Find stocked object with same name
-  Type *pExisting = st_ntObjects.Find(fnmFileName);
+  // [Cecil] Try inserting a new object in the stock if it doesn't exist
+  auto pairNew = st_mapObjects.try_emplace(fnmFileName);
+  Type *&ptNew = pairNew.first->second;
 
-  // If found
-  if (pExisting != NULL) {
-    // Mark that it is used once again
-    pExisting->MarkUsed();
+  // If it didn't exist before and was just added, create and load the object
+  if (pairNew.second) {
+    ptNew = new Type;
 
-    // Return its pointer
-    return pExisting;
+    try {
+      ptNew->Load_t(fnmFileName);
+
+    // Remove the object from the table if it fails to load
+    } catch (char *) {
+      delete ptNew; // Erasing from the table invalidates the pointer, so delete it first
+      st_mapObjects.erase(pairNew.first);
+      throw;
+    }
+
+    //ASSERT(!ptNew->IsUsed());
   }
 
-  // Create a new stock object, if not found
-  Type *ptNew = new Type;
-
-  // [Cecil] NOTE: Preemptively setting the filename because it needs a name in order to be added to a nametable.
-  // And the reason why it needs to be added to the nametable immediately and not after Load_t() is because while
-  // it's loading this class, the class in question may load extra resources, which in turn may need to load this
-  // class again. And instead of falling into an infinite loop of cyclic dependencies, it will simply be able to
-  // find an already existing class in this stock and reference it instead of trying to load it again while this
-  // same class is already in the process of being loaded.
-  ptNew->SetFileNameForStock(fnmFileName);
-
-  st_ctObjects.Add(ptNew);
-  st_ntObjects.Add(ptNew);
-
-  // Try to load it
-  try {
-    ptNew->Load_t(fnmFileName);
-
-  // Failed to load
-  } catch (char *) {
-    st_ctObjects.Remove(ptNew);
-    st_ntObjects.Remove(ptNew);
-
-    delete ptNew;
-    throw;
-  }
-
-  // Mark that it is used for the first time
-  //ASSERT(!ptNew->IsUsed());
+  // Mark that it's used now and return it
   ptNew->MarkUsed();
-
-  // Return the new object
   return ptNew;
 };
 
@@ -92,10 +68,8 @@ void CResourceStock<Type>::Release_internal(Type *ptObject) {
 
   // If it is not used at all anymore and should be freed automatically
   if (!ptObject->IsUsed() && ptObject->IsAutoFreed()) {
-    // Remove and delete it
-    st_ctObjects.Remove(ptObject);
-    st_ntObjects.Remove(ptObject);
-
+    // [Cecil] Remove it from the table by the filename and delete it
+    st_mapObjects.erase(ptObject->GetName());
     delete ptObject;
   }
 };
@@ -104,28 +78,27 @@ void CResourceStock<Type>::Release_internal(Type *ptObject) {
 template<class Type>
 void CResourceStock<Type>::FreeUnused_internal(void)
 {
-  BOOL bAnyRemoved;
+  bool bAnyRemoved;
 
+  // [Cecil] NOTE: This is done in a loop in order to keep freeing objects that depend on each other.
+  // For example: Freeing CEntityClass with 0 uses may remove a reference to another CEntityClass with 1 use,
+  // which will result in 0 uses of that CEntityClass, which will end up being freed too on the next loop cycle
   do {
-    // Fill a container with objects that should be freed
-    CDynamicContainer<Type> ctToFree;
+    bAnyRemoved = false;
 
-    {FOREACHINDYNAMICCONTAINER(st_ctObjects, Type, itt) {
-      if (!itt->IsUsed()) {
-        ctToFree.Add(itt);
+    for (auto it = st_mapObjects.begin(); it != st_mapObjects.end();) {
+      // Free the object if it's not used anymore and get the next valid iterator
+      if (!it->second->IsUsed()) {
+        delete it->second;
+        it = st_mapObjects.erase(it);
+
+        bAnyRemoved = true;
+
+      // Otherwise simply advance
+      } else {
+        ++it;
       }
-    }}
-
-    bAnyRemoved = ctToFree.Count() > 0;
-
-    // Go through objects that should be freed
-    {FOREACHINDYNAMICCONTAINER(ctToFree, Type, itt) {
-      // Remove and delete it
-      st_ctObjects.Remove(itt);
-      st_ntObjects.Remove(itt);
-
-      delete (&*itt);
-    }}
+    }
 
   // Go for as long as there is something to remove
   } while (bAnyRemoved);
@@ -138,8 +111,8 @@ SLONG CResourceStock<Type>::CalculateUsedMemory(void)
   SLONG slUsedTotal = 0;
 
   // Go through all stock objects
-  FOREACHINDYNAMICCONTAINER(st_ctObjects, Type, itt) {
-    SLONG slUsedByObject = itt->GetUsedMemory();
+  for (auto &[fnm, pObject] : st_mapObjects) {
+    SLONG slUsedByObject = pObject->GetUsedMemory();
 
     // Invalid memory
     if (slUsedByObject < 0) {
@@ -161,8 +134,8 @@ void CResourceStock<Type>::DumpMemoryUsage_t(CTStream &strm)
   SLONG slUsedTotal = 0;
 
   // Go through all stock objects
-  FOREACHINDYNAMICCONTAINER(st_ctObjects, Type, itt) {
-    SLONG slUsedByObject = itt->GetUsedMemory();
+  for (auto &[fnm, pObject] : st_mapObjects) {
+    SLONG slUsedByObject = pObject->GetUsedMemory();
 
     // Invalid memory
     if (slUsedByObject < 0) {
@@ -172,7 +145,7 @@ void CResourceStock<Type>::DumpMemoryUsage_t(CTStream &strm)
 
     // Print out memory usage of this object
     strLine.PrintF("%7.1fk %s(%u) %s", slUsedByObject / 1024.0f,
-      itt->GetName().ConstData(), (ULONG)itt->GetUsedCount(), itt->GetDescription().ConstData());
+      pObject->GetName().ConstData(), (ULONG)pObject->GetUsedCount(), pObject->GetDescription().ConstData());
 
     strm.PutLine_t(strLine.ConstData());
   }
@@ -180,8 +153,8 @@ void CResourceStock<Type>::DumpMemoryUsage_t(CTStream &strm)
 
 // Get number of total elements in stock
 template<class Type>
-INDEX CResourceStock<Type>::GetTotalCount(void) {
-  return st_ctObjects.Count();
+size_t CResourceStock<Type>::GetTotalCount(void) {
+  return st_mapObjects.size();
 };
 
 // Get number of used elements in stock
@@ -190,12 +163,9 @@ size_t CResourceStock<Type>::GetUsedCount(void)
 {
   size_t ctUsed = 0;
 
-  // Go through all stock objects
-  FOREACHINDYNAMICCONTAINER(st_ctObjects, Type, itt) {
-    // Count used ones
-    if (itt->IsUsed()) {
-      ctUsed++;
-    }
+  // Go through all stock objects and count used ones
+  for (auto &[fnm, pObject] : st_mapObjects) {
+    if (pObject->IsUsed()) ctUsed++;
   }
 
   return ctUsed;

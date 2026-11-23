@@ -574,10 +574,10 @@ static void StockInfo(void)
   const FLOAT fCfgBytes = dToMB * _pModelConfigStock->CalculateUsedMemory(); // [Cecil]
 
   CPrintF("\nStock information:\n");
-  CPrintF("     Textures: %5d (%5.2f MB)\n", _pTextureStock->GetTotalCount(), fTexBytes);
+  CPrintF("     Textures: %5zu (%5.2f MB)\n", _pTextureStock->GetTotalCount(), fTexBytes);
   CPrintF("   ShadowMaps: %5d (%5.2f MB)\n", ctCachedShadows, slShdBytes*dToMB);
   CPrintF("     Entities: %5d (%5.2f MB)\n", ctEntities,      slEntBytes*dToMB);
-  CPrintF("       Sounds: %5d (%5.2f MB)\n", _pSoundStock->GetTotalCount(), fSndBytes);
+  CPrintF("       Sounds: %5zu (%5.2f MB)\n", _pSoundStock->GetTotalCount(), fSndBytes);
   CPrintF("\n");
   CPrintF("      Sectors: %5d (%5.2f MB)\n", ctSectors,  slSecBytes*dToMB);
   CPrintF("       Planes: %5d (%5.2f MB)\n", ctPlanes,   slPlnBytes*dToMB);
@@ -586,12 +586,12 @@ static void StockInfo(void)
   CPrintF("     Vertices: %5d (%5.2f MB)\n", ctVertices, slVtxBytes*dToMB);
   CPrintF(" ShadowLayers: %5d (%5.2f MB)\n", ctShadowLayers, slLyrBytes*dToMB);
   CPrintF("\n");
-  CPrintF("       Models: %5d (%5.2f MB)\n", _pModelStock->GetTotalCount(),    fMdlBytes);
-  CPrintF("       Meshes: %5d (%5.2f MB)\n", _pMeshStock->GetTotalCount(),     fMshBytes);
-  CPrintF("    Skeletons: %5d (%5.2f MB)\n", _pSkeletonStock->GetTotalCount(), fSkaBytes);
-  CPrintF("     AnimSets: %5d (%5.2f MB)\n", _pAnimSetStock->GetTotalCount(),  fAstBytes);
-  CPrintF("      Shaders: %5d (%5.2f MB)\n", _pShaderStock->GetTotalCount(),   fShaBytes);
-  CPrintF(" ModelConfigs: %5d (%5.2f MB)\n", _pModelConfigStock->GetTotalCount(), fCfgBytes); // [Cecil]
+  CPrintF("       Models: %5zu (%5.2f MB)\n", _pModelStock->GetTotalCount(),    fMdlBytes);
+  CPrintF("       Meshes: %5zu (%5.2f MB)\n", _pMeshStock->GetTotalCount(),     fMshBytes);
+  CPrintF("    Skeletons: %5zu (%5.2f MB)\n", _pSkeletonStock->GetTotalCount(), fSkaBytes);
+  CPrintF("     AnimSets: %5zu (%5.2f MB)\n", _pAnimSetStock->GetTotalCount(),  fAstBytes);
+  CPrintF("      Shaders: %5zu (%5.2f MB)\n", _pShaderStock->GetTotalCount(),   fShaBytes);
+  CPrintF(" ModelConfigs: %5zu (%5.2f MB)\n", _pModelConfigStock->GetTotalCount(), fCfgBytes); // [Cecil]
   CPrintF("\n");
   CPrintF("CollisionGrid: %.2f MB\n", slCgrBytes*dToMB);
   CPrintF("--------------\n");

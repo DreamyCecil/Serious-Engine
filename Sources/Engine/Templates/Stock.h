@@ -21,15 +21,13 @@ with this program; if not, write to the Free Software Foundation, Inc.,
   #pragma once
 #endif
 
-#include <Engine/Templates/DynamicContainer.h>
-#include <Engine/Templates/NameTable.h>
+#include <unordered_map>
 
 // Stock template of some kind of objects which can be saved and loaded
 template<class Type>
 class CResourceStock {
   public:
-    CDynamicContainer<Type> st_ctObjects; // Objects in the stock
-    CNameTable<Type, false> st_ntObjects; // Name table for fast lookup
+    std::unordered_map<CTString, Type *> st_mapObjects; // [Cecil] Optimized table of objects
 
   public:
     // Default constructor
@@ -65,7 +63,7 @@ class CResourceStock {
     void DumpMemoryUsage_t(CTStream &strm);
 
     // Get number of total elements in stock
-    INDEX GetTotalCount(void);
+    size_t GetTotalCount(void);
 
     // Get number of used elements in stock
     size_t GetUsedCount(void);

@@ -349,9 +349,9 @@ static void TexturesInfo(void)
   SLONG slKB04A=0, slKB64A=0, slKBMXA=0;
 
   // walk thru all textures on stock
-  {FOREACHINDYNAMICCONTAINER( _pTextureStock->st_ctObjects, CTextureData, ittd)
-  { // get texture info
-    CTextureData &td = *ittd;
+  for (auto &[fnmDummy, ptd] : _pTextureStock->st_mapObjects) {
+    // get texture info
+    CTextureData &td = *ptd;
     BOOL  bAlpha   = td.td_ulFlags&TEX_ALPHACHANNEL;
     INDEX ctFrames = td.td_ctFrames;
     SLONG slBytes  = td.GetUsedMemory();
@@ -371,7 +371,7 @@ static void TexturesInfo(void)
       if( bAlpha) { pixKMXA+=pixMipmapSize;  slKBMXA+=slBytes;  ctNoMXA+=ctFrames; }
       else        { pixKMXO+=pixMipmapSize;  slKBMXO+=slBytes;  ctNoMXO+=ctFrames; }
     }
-  }}
+  }
 
   // report
   const PIX pixNormDim = sqrt((FLOAT)TS.ts_pixNormSize);
@@ -789,11 +789,10 @@ extern void ReloadTextures(void)
   // update texture settings
   UpdateTextureSettings();
   // loop thru texture stock
-  {FOREACHINDYNAMICCONTAINER( _pTextureStock->st_ctObjects, CTextureData, ittd) {
-    CTextureData &td = *ittd;
-    td.Reload();
-    td.td_tpLocal.Clear();
-  }}
+  for (auto &[fnmDummy, ptd] : _pTextureStock->st_mapObjects) {
+    ptd->Reload();
+    ptd->td_tpLocal.Clear();
+  }
 
   // reset fog/haze texture
   _fog_pixSizeH = 0;
@@ -847,10 +846,9 @@ static void ReloadModels(void)
   // mute all sounds
   _pSound->Mute();
   // loop thru model stock
-  {FOREACHINDYNAMICCONTAINER( _pModelStock->st_ctObjects, CModelData, itmd) {
-    CModelData &md = *itmd;
-    md.Reload();
-  }}
+  for (auto &[fnmDummy, pmd] : _pModelStock->st_mapObjects) {
+    pmd->Reload();
+  }
   // mark that we need pretouching
   _bNeedPretouch = TRUE;
   // all done

@@ -39,11 +39,6 @@ public:
   /* Get the file name of this object. */
   inline const CTString &GetName(void) const { return ser_FileName; };
 
-  // [Cecil] Set new filename from an external source (only when loading through resource stocks!!!)
-  inline void SetFileNameForStock(const CTString &strNewFileName) {
-    ser_FileName = strNewFileName;
-  };
-
   /* Get the description of this object. */
   virtual CTString GetDescription(void);
 

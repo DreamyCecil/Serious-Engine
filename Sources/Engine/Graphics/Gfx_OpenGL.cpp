@@ -1005,11 +1005,10 @@ void CGfxLibrary::EndDriver_OGL(void)
 {
   // unbind all textures
   if( _pTextureStock!=NULL) {
-    {FOREACHINDYNAMICCONTAINER( _pTextureStock->st_ctObjects, CTextureData, ittd) {
-      CTextureData &td = *ittd;
-      td.td_tpLocal.Clear();
-      td.Unbind();
-    }}
+    for (auto &[fnmDummy, ptd] : _pTextureStock->st_mapObjects) {
+      ptd->td_tpLocal.Clear();
+      ptd->Unbind();
+    }
   }
   // unbind fog, haze and flat texture
   _pGfx->GetInterface()->DeleteTexture(_fog_ulTexture); 

@@ -52,7 +52,7 @@ public:
 /*
  * Animation data for a class of animateable objects
  */
-class CAnimData : public CSerial {
+class ENGINE_API CAnimData : public CSerial {
 public:
   INDEX ad_NumberOfAnims;
   class COneAnim *ad_Anims;	    // array of animations
@@ -60,11 +60,11 @@ public:
 public:
 
   // fill member variables with invalid data
-	ENGINE_API CAnimData();
+	CAnimData();
 	// Free allocated data (ad_Anims array), check invalid data
-	ENGINE_API ~CAnimData();
+	~CAnimData();
   // clears animation data object
-  ENGINE_API void Clear();
+  void Clear();
   // check if this kind of objects is auto-freed
   virtual BOOL IsAutoFreed(void);
   // reference counting functions
@@ -78,30 +78,30 @@ public:
   void RemReference(void);
 
   // creates given number of default animations (1 frame, given name and apeed)
-  ENGINE_API void CreateAnimations(INDEX ctAnimations, const CTString &strName = "None",
+  void CreateAnimations(INDEX ctAnimations, const CTString &strName = "None",
     INDEX iDefaultFrame = 0, SECOND tmSecPerFrame = 0.02);
   // replaces frames array with given one
-  ENGINE_API void SetFrames( INDEX iAnimation, INDEX ctFrames, INDEX *pNewFrames);
+  void SetFrames( INDEX iAnimation, INDEX ctFrames, INDEX *pNewFrames);
   // replaces requested animation's name with given one
-  ENGINE_API void SetName( INDEX iAnimation, CTString strNewName);
+  void SetName( INDEX iAnimation, CTString strNewName);
   // replaces requested animation's speed with given one
-  ENGINE_API void SetSpeed(INDEX iAnimation, SECOND tmSecPerFrame);
+  void SetSpeed(INDEX iAnimation, SECOND tmSecPerFrame);
   // obtains frame index for given place in array representing given animation
-  ENGINE_API INDEX GetFrame( INDEX iAnimation, INDEX iFramePlace);
+  INDEX GetFrame( INDEX iAnimation, INDEX iFramePlace);
   // sets frame index for given place in array representing given animation
-  ENGINE_API void SetFrame( INDEX iAnimation, INDEX iFramePlace, INDEX iNewFrame);
+  void SetFrame( INDEX iAnimation, INDEX iFramePlace, INDEX iNewFrame);
   // fill animation data object vith valid data containing one animation, one frame
-	ENGINE_API void DefaultAnimation();
+	void DefaultAnimation();
   /* Get animation's info. */
-  ENGINE_API void GetAnimInfo(INDEX iAnimNo, CAnimInfo &aiInfo) const;
+  void GetAnimInfo(INDEX iAnimNo, CAnimInfo &aiInfo) const;
   /* Add animation */
-  ENGINE_API void AddAnimation(void);
+  void AddAnimation(void);
   /* Delete animation */
-  ENGINE_API void DeleteAnimation(INDEX iAnim);
+  void DeleteAnimation(INDEX iAnim);
   /* Get number of animations. */
-  ENGINE_API INDEX GetAnimsCt(void) const;
+  INDEX GetAnimsCt(void) const;
 	// load list of frames from script file
-  ENGINE_API void LoadFromScript_t( CTStream *File, CListHead *FrameFileList); // throw char *
+  void LoadFromScript_t( CTStream *File, CListHead *FrameFileList); // throw char *
   // print #define <animation name> lines for all animations into given file
   void ExportAnimationNames_t( CTStream *ostrFile, CTString strAnimationPrefix);  // throw char *
 	void Read_t( CTStream *istrFile); // throw char *
