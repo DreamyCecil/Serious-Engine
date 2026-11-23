@@ -891,7 +891,7 @@ class CFixedForce {
 public:
   CTString ff_strName;
   class CForceStrength ff_fsGravity;
-  class CForceStrength ff_fsField;
+  class CForceStrength ff_fsField; // [Cecil] NOTE: Unused
   
   inline CFixedForce(CTString strName,
     FLOAT3D vDirection,
@@ -926,6 +926,12 @@ extern void GetDefaultForce(INDEX iForce, const FLOAT3D &vPoint,
   if (iForce<ctFixedForces) {
     fsGravity = affFixedForces[iForce].ff_fsGravity;
   }
+
+  // [Cecil] Was removed between TFE 1.05 and TSE 1.05 for some reason; needed to fix NaN values
+  // in entity positions during physics (like when interacting with moving water in Sacred Yards),
+  // otherwise it uses garbage data when calculating vForceA/vForceV in CMovableEntity::TestFields
+  fsField.fs_fAcceleration = 0;
+  fsField.fs_fVelocity = 0;
 }
 %}
 

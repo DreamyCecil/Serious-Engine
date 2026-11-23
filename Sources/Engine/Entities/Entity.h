@@ -48,6 +48,9 @@ public:
   FLOAT3D fs_vDirection;    // direction of the force (must be normalized)
   FLOAT fs_fAcceleration;   // acceleration of the force (m/s2) (along the direction)
   FLOAT fs_fVelocity;       // max. velocity that force can give (m/s) (along the direction)
+
+  // [Cecil] Reset all values to defaults, in case they are left untouched by GetForce()
+  __forceinline CForceStrength() : fs_vDirection(0, -1, 0), fs_fAcceleration(0), fs_fVelocity(0) {};
 };
 
 #define DECL_DLL ENGINE_API
