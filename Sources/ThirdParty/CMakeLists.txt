@@ -57,6 +57,9 @@ set(THIRDPARTY_SRCS
   "libvorbis/lib/window.c"
   "libvorbis/lib/analysis.c"
   "libvorbis/lib/barkmel.c"
+
+  "miniaudio/extras/decoders/libvorbis/miniaudio_libvorbis.c"
+  "miniaudio/miniaudio.c"
 )
 
 add_library(ThirdPartyLibs STATIC ${THIRDPARTY_SRCS})

@@ -19,8 +19,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "SoundDecoder.h"
 
 // [Cecil] Include miniaudio and explicitly link libvorbis
-#include <ThirdParty/miniaudio/miniaudio.c>
-#include <ThirdParty/miniaudio/extras/decoders/libvorbis/miniaudio_libvorbis.c>
+#include <miniaudio/miniaudio.h>
+#include <miniaudio/extras/decoders/libvorbis/miniaudio_libvorbis.h>
 
 #if SE1_WIN
   #pragma comment(lib, "libogg.lib")

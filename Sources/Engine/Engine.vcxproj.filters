@@ -125,6 +125,12 @@
     <Filter Include="Header Files\Query Headers">
       <UniqueIdentifier>{213d6870-6a86-43c8-b4be-01096c1ccddf}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Third Party">
+      <UniqueIdentifier>{64c35b07-ad5f-408e-893c-218ee3d0065b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Third Party\miniaudio">
+      <UniqueIdentifier>{aefc7c21-8ed2-4902-b592-7c0d3711a5a2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Base\Anim.cpp">
@@ -750,6 +756,12 @@
     </ClCompile>
     <ClCompile Include="Base\InputMouse.cpp">
       <Filter>Source Files\Base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\miniaudio\miniaudio.c">
+      <Filter>Third Party\miniaudio</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\miniaudio\extras\decoders\libvorbis\miniaudio_libvorbis.c">
+      <Filter>Third Party\miniaudio</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1382,6 +1394,12 @@
     </ClInclude>
     <ClInclude Include="Base\Node.h">
       <Filter>Header Files\Base Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\miniaudio\miniaudio.h">
+      <Filter>Third Party\miniaudio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\miniaudio\extras\decoders\libvorbis\miniaudio_libvorbis.h">
+      <Filter>Third Party\miniaudio</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
