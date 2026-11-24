@@ -154,6 +154,11 @@ static void LoadExtraPackages(const CTString &fnmDirList, BOOL bGameDir) {
       ExtraContentDir_t &dir = _aContentDirs.Push();
       dir.fnmPath = fnmDir;
       dir.bGame = bGameDir;
+
+    } else if (bGameDir) {
+      CPrintF(TRANS("  Game directory '%s' isn't valid, skipping...\n"), fnmDir.ConstData());
+    } else {
+      CPrintF(TRANS("  Extra directory '%s' isn't valid, skipping...\n"), fnmDir.ConstData());
     }
   }
 };
