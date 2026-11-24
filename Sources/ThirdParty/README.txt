@@ -11,4 +11,5 @@ libvorbis - 1.3.7
 miniaudio - 0.11.26
 OpenAL Soft - 1.24.2
 SDL - 3.2.10
+xxHash - 0.8.4
 zlib - 1.1.3

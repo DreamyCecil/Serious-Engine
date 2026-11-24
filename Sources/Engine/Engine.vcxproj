@@ -650,6 +650,16 @@ powershell.exe -ExecutionPolicy Bypass -File "$(ProjectDir)GenerateCommitHash.ps
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Static-Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Static-Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\ThirdParty\xxHash\xxhash.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Dynamic-Release|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Dynamic-Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Static-Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Static-Release|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Dynamic-Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Dynamic-Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Static-Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Static-Release|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="API\API.cpp" />
     <ClCompile Include="API\CommandLine.cpp" />
     <ClCompile Include="API\CurrentVersion.cpp" />
@@ -1094,6 +1104,7 @@ powershell.exe -ExecutionPolicy Bypass -File "$(ProjectDir)GenerateCommitHash.ps
   <ItemGroup>
     <ClInclude Include="..\ThirdParty\miniaudio\extras\decoders\libvorbis\miniaudio_libvorbis.h" />
     <ClInclude Include="..\ThirdParty\miniaudio\miniaudio.h" />
+    <ClInclude Include="..\ThirdParty\xxHash\xxhash.h" />
     <ClInclude Include="API\CommandLine.h" />
     <ClInclude Include="API\CurrentVersion.h" />
     <ClInclude Include="API\Engine.h" />

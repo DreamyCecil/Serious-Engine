@@ -131,6 +131,9 @@
     <Filter Include="Third Party\miniaudio">
       <UniqueIdentifier>{aefc7c21-8ed2-4902-b592-7c0d3711a5a2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Third Party\xxHash">
+      <UniqueIdentifier>{51660e56-820a-45dd-be87-b3b4e5595e58}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Base\Anim.cpp">
@@ -762,6 +765,9 @@
     </ClCompile>
     <ClCompile Include="..\ThirdParty\miniaudio\extras\decoders\libvorbis\miniaudio_libvorbis.c">
       <Filter>Third Party\miniaudio</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdParty\xxHash\xxhash.c">
+      <Filter>Third Party\xxHash</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1400,6 +1406,9 @@
     </ClInclude>
     <ClInclude Include="..\ThirdParty\miniaudio\extras\decoders\libvorbis\miniaudio_libvorbis.h">
       <Filter>Third Party\miniaudio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\xxHash\xxhash.h">
+      <Filter>Third Party\xxHash</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

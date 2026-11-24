@@ -60,6 +60,8 @@ set(THIRDPARTY_SRCS
 
   "miniaudio/extras/decoders/libvorbis/miniaudio_libvorbis.c"
   "miniaudio/miniaudio.c"
+
+  "xxHash/xxHash.c"
 )
 
 add_library(ThirdPartyLibs STATIC ${THIRDPARTY_SRCS})
