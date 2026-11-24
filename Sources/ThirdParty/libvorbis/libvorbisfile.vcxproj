@@ -148,48 +148,48 @@
     <OutDir>$(BinDir)</OutDir>
     <IntDir>$(ObjDir)</IntDir>
     <ExecutablePath>$(SE1Exe);$(ExecutablePath)</ExecutablePath>
-    <IncludePath>$(SE1Incl);$(IncludePath)</IncludePath>
+    <IncludePath>$(SE1Incl);$(IncludePath);$(DX8InclPath)</IncludePath>
     <LibraryPath>$(SE1Libs);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Static-Debug|Win32'">
     <OutDir>$(BinDir)</OutDir>
     <IntDir>$(ObjDir)</IntDir>
     <ExecutablePath>$(SE1Exe);$(ExecutablePath)</ExecutablePath>
-    <IncludePath>$(SE1Incl);$(IncludePath)</IncludePath>
+    <IncludePath>$(SE1Incl);$(IncludePath);$(DX8InclPath)</IncludePath>
     <LibraryPath>$(SE1Libs);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dynamic-Release|Win32'">
     <OutDir>$(BinDir)</OutDir>
     <IntDir>$(ObjDir)</IntDir>
     <ExecutablePath>$(SE1Exe);$(ExecutablePath)</ExecutablePath>
-    <IncludePath>$(SE1Incl);$(IncludePath)</IncludePath>
+    <IncludePath>$(SE1Incl);$(IncludePath);$(DX8InclPath)</IncludePath>
     <LibraryPath>$(SE1Libs);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Static-Release|Win32'">
     <OutDir>$(BinDir)</OutDir>
     <IntDir>$(ObjDir)</IntDir>
     <ExecutablePath>$(SE1Exe);$(ExecutablePath)</ExecutablePath>
-    <IncludePath>$(SE1Incl);$(IncludePath)</IncludePath>
+    <IncludePath>$(SE1Incl);$(IncludePath);$(DX8InclPath)</IncludePath>
     <LibraryPath>$(SE1Libs);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dynamic-Debug|x64'">
     <LibraryPath>$(SE1Libs);$(LibraryPath)</LibraryPath>
-    <IncludePath>$(SE1Incl);$(IncludePath)</IncludePath>
+    <IncludePath>$(SE1Incl);$(IncludePath);$(DX8InclPath)</IncludePath>
     <ExecutablePath>$(SE1Exe);$(ExecutablePath)</ExecutablePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Static-Debug|x64'">
     <LibraryPath>$(SE1Libs);$(LibraryPath)</LibraryPath>
-    <IncludePath>$(SE1Incl);$(IncludePath)</IncludePath>
+    <IncludePath>$(SE1Incl);$(IncludePath);$(DX8InclPath)</IncludePath>
     <ExecutablePath>$(SE1Exe);$(ExecutablePath)</ExecutablePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dynamic-Release|x64'">
     <LibraryPath>$(SE1Libs);$(LibraryPath)</LibraryPath>
-    <IncludePath>$(SE1Incl);$(IncludePath)</IncludePath>
+    <IncludePath>$(SE1Incl);$(IncludePath);$(DX8InclPath)</IncludePath>
     <ExecutablePath>$(SE1Exe);$(ExecutablePath)</ExecutablePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Static-Release|x64'">
     <LibraryPath>$(SE1Libs);$(LibraryPath)</LibraryPath>
-    <IncludePath>$(SE1Incl);$(IncludePath)</IncludePath>
+    <IncludePath>$(SE1Incl);$(IncludePath);$(DX8InclPath)</IncludePath>
     <ExecutablePath>$(SE1Exe);$(ExecutablePath)</ExecutablePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Dynamic-Debug|Win32'">
@@ -202,7 +202,7 @@
       <PrecompiledHeader>
       </PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
-      <DisableSpecificWarnings>4996;4244;4267</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4996;4244;4267;5105</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
@@ -233,7 +233,7 @@
       <PrecompiledHeader>
       </PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
-      <DisableSpecificWarnings>4996;4244;4267</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4996;4244;4267;5105</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
@@ -266,7 +266,7 @@
       </PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <CallingConvention>Cdecl</CallingConvention>
-      <DisableSpecificWarnings>4996;4244;4267</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4996;4244;4267;5105</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
@@ -300,7 +300,7 @@
       </PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <CallingConvention>Cdecl</CallingConvention>
-      <DisableSpecificWarnings>4996;4244;4267</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4996;4244;4267;5105</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
@@ -326,7 +326,7 @@
       <PrecompiledHeader>
       </PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
-      <DisableSpecificWarnings>4996;4244;4267</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4996;4244;4267;5105</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
@@ -357,7 +357,7 @@
       <PrecompiledHeader>
       </PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
-      <DisableSpecificWarnings>4996;4244;4267</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4996;4244;4267;5105</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
@@ -389,7 +389,7 @@
       <PrecompiledHeader>
       </PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
-      <DisableSpecificWarnings>4996;4244;4267</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4996;4244;4267;5105</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
@@ -422,7 +422,7 @@
       <PrecompiledHeader>
       </PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
-      <DisableSpecificWarnings>4996;4244;4267</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4996;4244;4267;5105</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
