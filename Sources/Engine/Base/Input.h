@@ -44,7 +44,7 @@ enum EInputAxis {
 };
 
 // [Cecil] All possible input actions
-#define MAX_INPUT_ACTIONS (KID_FIRST_AXIS + EIA_MAX_ALL)
+#define MAX_INPUT_ACTIONS ((INDEX)KID_FIRST_AXIS + (INDEX)EIA_MAX_ALL)
 
 // [Cecil] Mask of connected devices of a specific type, such as different mice (up to 8)
 #define INPUTDEVICES_NONE        UBYTE(0)           // No devices

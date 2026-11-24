@@ -163,8 +163,8 @@ void CMGKeyDefinition::Think(void)
 
       if (!bActivationKey) {
         // [Cecil] See if any controller buttons for binding activation are being held
-        if (_pInput->GetButtonState(KID_FIRST_GAMEPAD + SDL_GAMEPAD_BUTTON_SOUTH)
-         || _pInput->GetButtonState(KID_FIRST_GAMEPAD + SDL_GAMEPAD_BUTTON_START)) {
+        if (_pInput->GetButtonState((size_t)KID_FIRST_GAMEPAD + (size_t)SDL_GAMEPAD_BUTTON_SOUTH)
+         || _pInput->GetButtonState((size_t)KID_FIRST_GAMEPAD + (size_t)SDL_GAMEPAD_BUTTON_START)) {
           bActivationKey = TRUE;
         }
       }

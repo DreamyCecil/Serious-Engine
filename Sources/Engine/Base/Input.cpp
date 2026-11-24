@@ -518,8 +518,8 @@ void CInput::SetKeyNames( void)
 
   // Set names of mouse axes
   #define SET_AXIS_NAME(_Axis, _Name) \
-    inp_aInputActions[KID_FIRST_AXIS + _Axis].ida_strNameInt = _Name; \
-    inp_aInputActions[KID_FIRST_AXIS + _Axis].ida_strNameTra = TRANS(_Name);
+    inp_aInputActions[(size_t)KID_FIRST_AXIS + (size_t)_Axis].ida_strNameInt = _Name; \
+    inp_aInputActions[(size_t)KID_FIRST_AXIS + (size_t)_Axis].ida_strNameTra = TRANS(_Name);
 
   SET_AXIS_NAME(EIA_MOUSE_X, "mouse X");
   SET_AXIS_NAME(EIA_MOUSE_Y, "mouse Y");
@@ -857,7 +857,7 @@ BOOL CInput::GetButtonState(INDEX iButtonNo) const {
   const InputDeviceAction &ida = inp_aInputActions[iButtonNo];
 
   // [Cecil] When using mouse axes as "buttons", check if they've been moved further than some amount of pixels
-  if (iButtonNo >= KID_FIRST_AXIS && iButtonNo < KID_FIRST_AXIS + EIA_MAX_MOUSE) {
+  if (iButtonNo >= (size_t)KID_FIRST_AXIS && iButtonNo < (size_t)KID_FIRST_AXIS + (size_t)EIA_MAX_MOUSE) {
     extern INDEX inp_iMouseMovePressThreshold;
     return Abs(ida.ida_fReading) >= ClampDn(inp_iMouseMovePressThreshold, 1);
   }
@@ -865,7 +865,7 @@ BOOL CInput::GetButtonState(INDEX iButtonNo) const {
   // [Cecil] Set custom threshold for axes
   FLOAT fThreshold = 0.5f;
 
-  if (iButtonNo >= KID_FIRST_AXIS && iButtonNo < KID_FIRST_AXIS + GetMaxInputAxes()) {
+  if (iButtonNo >= (size_t)KID_FIRST_AXIS && iButtonNo < (size_t)KID_FIRST_AXIS + GetMaxInputAxes()) {
     extern FLOAT inp_fAxisPressThreshold;
     fThreshold = inp_fAxisPressThreshold;
   }

@@ -256,11 +256,11 @@ void CInput::ShutdownJoysticks(void) {
 // Adds axis and buttons for joysticks
 void CInput::AddJoystickAbbilities(void) {
   // Set proper names for axes
-  const INDEX iFirstAxis = KID_FIRST_AXIS + EIA_CONTROLLER_OFFSET;
+  const size_t iFirstAxis = (size_t)KID_FIRST_AXIS + (size_t)EIA_CONTROLLER_OFFSET;
 
   #define SET_AXIS_NAMES(_Axis, _Name, _Translated) \
-    inp_aInputActions[iFirstAxis + _Axis].ida_strNameInt = _Name; \
-    inp_aInputActions[iFirstAxis + _Axis].ida_strNameTra = _Translated;
+    inp_aInputActions[iFirstAxis + (size_t)_Axis].ida_strNameInt = _Name; \
+    inp_aInputActions[iFirstAxis + (size_t)_Axis].ida_strNameTra = _Translated;
 
   // Set default names for all axes
   for (INDEX iAxis = 0; iAxis < SDL_GAMEPAD_AXIS_COUNT; iAxis++) {
@@ -276,8 +276,8 @@ void CInput::AddJoystickAbbilities(void) {
   SET_AXIS_NAMES(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, "[R2]",              "[R2]");
 
   #define SET_BUTTON_NAMES(_Button, _Name, _Translated) \
-    inp_aInputActions[KID_FIRST_GAMEPAD + _Button].ida_strNameInt = _Name; \
-    inp_aInputActions[KID_FIRST_GAMEPAD + _Button].ida_strNameTra = _Translated;
+    inp_aInputActions[(size_t)KID_FIRST_GAMEPAD + (size_t)_Button].ida_strNameInt = _Name; \
+    inp_aInputActions[(size_t)KID_FIRST_GAMEPAD + (size_t)_Button].ida_strNameTra = _Translated;
 
   // Set default names for all buttons
   for (INDEX iButton = 0; iButton < SDL_GAMEPAD_BUTTON_COUNT; iButton++) {
@@ -317,8 +317,8 @@ void CInput::ScanJoystick(INDEX iJoy) {
   SDL_Gamepad *pController = inp_aControllers[iJoy].handle;
 
   // For each available axis
-  for (INDEX iAxis = 0; iAxis < SDL_GAMEPAD_AXIS_COUNT; iAxis++) {
-    InputDeviceAction &ida = inp_aInputActions[KID_FIRST_AXIS + EIA_CONTROLLER_OFFSET + iAxis];
+  for (size_t iAxis = 0; iAxis < SDL_GAMEPAD_AXIS_COUNT; iAxis++) {
+    InputDeviceAction &ida = inp_aInputActions[(size_t)KID_FIRST_AXIS + (size_t)EIA_CONTROLLER_OFFSET + iAxis];
 
     // Read its state
     SLONG slAxisReading = SDL_GetGamepadAxis(pController, (SDL_GamepadAxis)iAxis);
@@ -333,12 +333,12 @@ void CInput::ScanJoystick(INDEX iJoy) {
   }
 
   // For each available button
-  for (INDEX iButton = 0; iButton < SDL_GAMEPAD_BUTTON_COUNT; iButton++) {
+  for (size_t iButton = 0; iButton < SDL_GAMEPAD_BUTTON_COUNT; iButton++) {
     // Test if the button is pressed
     const BOOL bJoyButtonPressed = SDL_GetGamepadButton(pController, (SDL_GamepadButton)iButton);
 
     if (bJoyButtonPressed) {
-      inp_aInputActions[KID_FIRST_GAMEPAD + iButton].ida_fReading = 1;
+      inp_aInputActions[(size_t)KID_FIRST_GAMEPAD + iButton].ida_fReading = 1;
     }
   }
 };

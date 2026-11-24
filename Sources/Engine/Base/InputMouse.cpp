@@ -329,7 +329,7 @@ void CInput::GetMouseInput(BOOL bPreScan, INDEX iMouse) {
   }
 
   // [Cecil] Since it can read from multiple mice at once, add all their values together
-  inp_aInputActions[KID_FIRST_AXIS + EIA_MOUSE_X].ida_fReading += fMouseRelX;
-  inp_aInputActions[KID_FIRST_AXIS + EIA_MOUSE_Y].ida_fReading += fMouseRelY;
-  inp_aInputActions[KID_FIRST_AXIS + EIA_MOUSE_Z].ida_fReading += fDZ * MOUSEWHEEL_SCROLL_INTERVAL;
+  inp_aInputActions[(size_t)KID_FIRST_AXIS + (size_t)EIA_MOUSE_X].ida_fReading += fMouseRelX;
+  inp_aInputActions[(size_t)KID_FIRST_AXIS + (size_t)EIA_MOUSE_Y].ida_fReading += fMouseRelY;
+  inp_aInputActions[(size_t)KID_FIRST_AXIS + (size_t)EIA_MOUSE_Z].ida_fReading += fDZ * MOUSEWHEEL_SCROLL_INTERVAL;
 };

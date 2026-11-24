@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.7.2)
+cmake_minimum_required(VERSION 3.12.4)
 project(SeriousEngine)
 
 # Enable in order to build under the x86 platform
@@ -23,6 +23,10 @@ option(USE_SYSTEM_SDL3 "Use systems SDL3 development files" OFF)
 option(USE_SYSTEM_ZLIB "Use systems zlib development files" OFF)
 
 option(USE_CCACHE "Set to ON to use ccache if present in the system" ${USE_CCACHE})
+
+# Enforce C++20 standard
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 include(CheckCXXCompilerFlag)
