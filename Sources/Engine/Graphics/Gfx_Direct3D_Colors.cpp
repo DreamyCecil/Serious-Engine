@@ -16,6 +16,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include "StdH.h"
 
+#include <bit>
+
 #if SE1_DIRECT3D
 
 // Undefine 'new' operator in debug
@@ -76,12 +78,6 @@ static void ConvertAny( ULONG *pulSrc, LPDIRECT3DTEXTURE8 ptexDst, PIX pixWidth,
 
 // fast conversion from RGBA memory format to one of D3D color formats
 
-// [Cecil] TODO: Replace with std::rotr when C++20 is available
-// [Cecil] Inline implementation of bit rotation
-static __forceinline ULONG rotr_inline(ULONG ul, int bits) {
-  return (ul >> (bits & 31)) | (ul << (-bits & 31));
-};
-
 static void ConvARGB8( ULONG *pulSrc, void *pulDst, PIX pixWidth, PIX pixHeight, SLONG slPitch)
 {
   const ULONG slRowModulo = slPitch - (pixWidth<<2);
@@ -116,7 +112,7 @@ pixLoop:
   for (PIX y = pixHeight; y > 0; --y) {
     for (PIX x = pixWidth; x > 0; --x) {
       ULONG val = (*pSrcIt) | _ulAlphaMask;
-      (*pDstIt) = rotr_inline(ByteSwap32(val), 8);
+      (*pDstIt) = std::rotr(ByteSwap32(val), 8);
       ++pSrcIt;
       ++pDstIt;
     }

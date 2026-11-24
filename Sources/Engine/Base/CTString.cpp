@@ -25,6 +25,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <Engine/Base/Console.h>
 
 #include <list>
+#include <bit>
 
 // [Cecil] Invalid character index
 const size_t CTString::npos = size_t(-1);
@@ -359,12 +360,6 @@ CTString CTString::ToUpper(void) const {
   return strCopy;
 };
 
-// [Cecil] TODO: Replace with std::rotl when C++20 is available
-// [Cecil] Inline implementation of bit rotation
-static __forceinline ULONG rotl_inline(ULONG ul, int bits) {
-  return (ul << bits) | (ul >> (-bits & 31));
-};
-
 /* Calculate hashing value for the string. */
 ULONG CTString::GetHash(void) const
 {
@@ -372,7 +367,7 @@ ULONG CTString::GetHash(void) const
   INDEX len = Length();
 
   for(INDEX i=0; i<len; i++) {
-    ulKey = rotl_inline(ulKey, 4) + toupper(static_cast<UBYTE>(str_String[i]));
+    ulKey = std::rotl(ulKey, 4) + toupper(static_cast<UBYTE>(str_String[i]));
   }
   return ulKey;
 }
