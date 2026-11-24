@@ -161,7 +161,7 @@ public:
   INDEX TrimSpacesLeft(void);
   INDEX TrimSpacesRight(void);
   /* Calcuate hashing value for the string. */
-  ULONG GetHash(void) const;
+  UQUAD GetHash(void) const; // [Cecil] 64-bit hash
   // retain only first line of the string
   void OnlyFirstLine(void);
 
@@ -446,7 +446,7 @@ namespace std {
 
   template<> struct hash<CTString> {
     inline size_t operator()(const CTString &str) const noexcept {
-      return str.GetHash();
+      return static_cast<size_t>(str.GetHash());
     };
   };
 };

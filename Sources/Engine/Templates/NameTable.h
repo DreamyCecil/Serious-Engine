@@ -27,7 +27,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 template<class Type>
 class CNameTableSlot {
   public:
-    ULONG nts_ulKey; // Hashing key
+    UQUAD nts_ullKey; // Hashing key
     Type *nts_ptElement; // The element inside
 
     // Constructor
@@ -65,10 +65,10 @@ class CNameTable {
 
   public:
     // Get pointer to the slot from its key and value
-    CNameTableSlot<Type> *FindSlot(ULONG ulKey, const CTString &strName);
+    CNameTableSlot<Type> *FindSlot(UQUAD ullKey, const CTString &strName);
 
     // Get index of an object in the name table
-    INDEX FindSlotIndex(ULONG ulKey, const CTString &strName);
+    INDEX FindSlotIndex(UQUAD ullKey, const CTString &strName);
 
     // Get name from the name table by its index
     const CTString GetNameFromIndex(INDEX iIndex);

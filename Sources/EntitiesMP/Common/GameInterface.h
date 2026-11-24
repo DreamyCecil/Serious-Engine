@@ -58,7 +58,7 @@ public:
   enum CompMsgType cmi_cmtType; // message category
   CTFileName cmi_fnmFileName;   // message filename
   BOOL cmi_bRead;               // true if message is read
-  ULONG cmi_ulHash;             // filename hash for fast searching
+  UQUAD cmi_ullHash;            // filename hash for fast searching
 
   void Clear(void);
   void Read_t(CTStream &strm);    // throw char *

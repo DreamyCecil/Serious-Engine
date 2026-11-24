@@ -31,7 +31,7 @@ extern INDEX ent_bReportBrokenChains;
 void CCompMessageID::Clear(void)
 {
   cmi_fnmFileName.Clear();
-  cmi_ulHash = 0;
+  cmi_ullHash = 0;
 }
 
 void CCompMessageID::Read_t(CTStream &strm)    // throw char *
@@ -39,7 +39,7 @@ void CCompMessageID::Read_t(CTStream &strm)    // throw char *
   strm.ReadFileName(cmi_fnmFileName);
   strm>>(INDEX&)cmi_cmtType;
   strm>>(INDEX&)cmi_bRead;
-  cmi_ulHash = cmi_fnmFileName.GetHash();
+  cmi_ullHash = cmi_fnmFileName.GetHash();
 }
 
 void CCompMessageID::Write_t(CTStream &strm)   // throw char *
@@ -53,7 +53,7 @@ void CCompMessageID::NewMessage(const CTFileName &fnm)
 {
   // remember filename
   cmi_fnmFileName = fnm;
-  cmi_ulHash = cmi_fnmFileName.GetHash();
+  cmi_ullHash = cmi_fnmFileName.GetHash();
 
   // decode type from filename
   CTString strName = fnm;

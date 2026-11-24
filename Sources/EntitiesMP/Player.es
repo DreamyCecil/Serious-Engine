@@ -1981,10 +1981,10 @@ functions:
   // check if message is in inbox
   BOOL HasMessage( const CTFileName &fnmMessage)
   {
-    ULONG ulHash = fnmMessage.GetHash();
+    UQUAD ullHash = fnmMessage.GetHash();
     INDEX ctMsg = m_acmiMessages.Count();
     for(INDEX iMsg=0; iMsg<ctMsg; iMsg++) {
-      if (m_acmiMessages[iMsg].cmi_ulHash      == ulHash &&
+      if (m_acmiMessages[iMsg].cmi_ullHash     == ullHash &&
           m_acmiMessages[iMsg].cmi_fnmFileName == fnmMessage) {
         return TRUE;
       }

@@ -59,12 +59,12 @@ void CNameTable<Type, bCaseSensitive>::SetAllocationParameters(INDEX ctCompartme
 
 // Get pointer to the slot from its key and value
 template<class Type, bool bCaseSensitive>
-CNameTableSlot<Type> *CNameTable<Type, bCaseSensitive>::FindSlot(ULONG ulKey, const CTString &strName)
+CNameTableSlot<Type> *CNameTable<Type, bCaseSensitive>::FindSlot(UQUAD ullKey, const CTString &strName)
 {
   ASSERT(nt_ctCompartments > 0 && nt_ctSlotsPerComp > 0);
 
   // Find compartment number
-  INDEX iComp = ulKey % nt_ctCompartments;
+  const INDEX iComp = ullKey % nt_ctCompartments;
 
   // For each slot in the compartment
   INDEX iSlot = iComp * nt_ctSlotsPerComp;
@@ -78,7 +78,7 @@ CNameTableSlot<Type> *CNameTable<Type, bCaseSensitive>::FindSlot(ULONG ulKey, co
     }
 
     // The same key
-    if (pnts->nts_ulKey == ulKey) {
+    if (pnts->nts_ullKey == ullKey) {
       // The same name
       if (COMPARENAMES(pnts->nts_ptElement->GetName(), strName)) {
         return pnts;
@@ -92,12 +92,12 @@ CNameTableSlot<Type> *CNameTable<Type, bCaseSensitive>::FindSlot(ULONG ulKey, co
 
 // Get index of an object in the name table
 template<class Type, bool bCaseSensitive>
-INDEX CNameTable<Type, bCaseSensitive>::FindSlotIndex(ULONG ulKey, const CTString &strName)
+INDEX CNameTable<Type, bCaseSensitive>::FindSlotIndex(UQUAD ullKey, const CTString &strName)
 {
   ASSERT(nt_ctCompartments > 0 && nt_ctSlotsPerComp > 0);
 
   // Find compartment number
-  INDEX iComp = ulKey % nt_ctCompartments;
+  const INDEX iComp = ullKey % nt_ctCompartments;
 
   // For each slot in the compartment
   INDEX iSlot = iComp * nt_ctSlotsPerComp;
@@ -111,7 +111,7 @@ INDEX CNameTable<Type, bCaseSensitive>::FindSlotIndex(ULONG ulKey, const CTStrin
     }
 
     // The same key
-    if (pnts->nts_ulKey == ulKey) {
+    if (pnts->nts_ullKey == ullKey) {
       // The same name
       if (COMPARENAMES(pnts->nts_ptElement->GetName(), strName)) {
         return iSlot;
@@ -182,7 +182,7 @@ void CNameTable<Type, bCaseSensitive>::Expand(void)
       if (ntsOld.nts_ptElement != NULL) {
         // Copy it to the new array
         ntsNew.nts_ptElement = ntsOld.nts_ptElement;
-        ntsNew.nts_ulKey = ntsOld.nts_ulKey;
+        ntsNew.nts_ullKey = ntsOld.nts_ullKey;
       }
     }
   }
@@ -197,10 +197,10 @@ void CNameTable<Type, bCaseSensitive>::Add(Type *ptNew)
 {
   ASSERT(nt_ctCompartments > 0 && nt_ctSlotsPerComp > 0);
 
-  ULONG ulKey = ptNew->GetName().GetHash();
+  const UQUAD ullKey = ptNew->GetName().GetHash();
 
   // Find compartment number
-  INDEX iComp = ulKey % nt_ctCompartments;
+  INDEX iComp = ullKey % nt_ctCompartments;
 
   // For each slot in the compartment
   INDEX iSlot = iComp * nt_ctSlotsPerComp;
@@ -211,7 +211,7 @@ void CNameTable<Type, bCaseSensitive>::Add(Type *ptNew)
     // If it is empty
     if (pnts->nts_ptElement == NULL) {
       // Put it here
-      pnts->nts_ulKey = ulKey;
+      pnts->nts_ullKey = ullKey;
       pnts->nts_ptElement = ptNew;
       return;
     }

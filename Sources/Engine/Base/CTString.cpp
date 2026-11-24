@@ -25,7 +25,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <Engine/Base/Console.h>
 
 #include <list>
-#include <bit>
+#include <xxHash/xxhash.h>
 
 // [Cecil] Invalid character index
 const size_t CTString::npos = size_t(-1);
@@ -361,15 +361,16 @@ CTString CTString::ToUpper(void) const {
 };
 
 /* Calculate hashing value for the string. */
-ULONG CTString::GetHash(void) const
-{
-  ULONG ulKey = 0;
-  INDEX len = Length();
+UQUAD CTString::GetHash(void) const {
+  // [Cecil] 64-bit hash using xxHash algorithm on the uppercase string
+  CTString strUpper(*this);
+  const INDEX ct = Length();
 
-  for(INDEX i=0; i<len; i++) {
-    ulKey = std::rotl(ulKey, 4) + toupper(static_cast<UBYTE>(str_String[i]));
+  for (INDEX i = 0; i < ct; ++i) {
+    strUpper.str_String[i] = toupper(static_cast<UBYTE>(strUpper[i]));
   }
-  return ulKey;
+
+  return static_cast<UQUAD>(XXH64(strUpper.ConstData(), ct, 0));
 }
 
 /*

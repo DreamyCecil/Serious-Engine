@@ -119,7 +119,7 @@ void CShellSymbol::Clear(void)
 {
   ss_istType = -1;
   ss_strName.Clear();
-  ss_ulHash = 0; // [Cecil]
+  ss_ullHash = 0; // [Cecil]
   ss_ulFlags = 0;
 };
 BOOL CShellSymbol::IsDeclared(void)
@@ -623,12 +623,12 @@ CShellSymbol *CShell::GetSymbol(const CTString &strName, BOOL bDeclaredOnly)
   CTSingleLock slShell(&sh_csShell, TRUE);
 
   // [Cecil] Hash comparison is much faster
-  const ULONG ulHash = strName.GetHash();
+  const UQUAD ullHash = strName.GetHash();
 
   // for each of symbols in the shell
   FOREACHINDYNAMICARRAY(sh_assSymbols, CShellSymbol, itss) {
     // [Cecil] If the name hash matches
-    if (itss->ss_ulHash == ulHash) {
+    if (itss->ss_ullHash == ullHash) {
       // return it
       return itss;
     }
@@ -645,7 +645,7 @@ CShellSymbol *CShell::GetSymbol(const CTString &strName, BOOL bDeclaredOnly)
     // create a new one with that name and undefined type
     CShellSymbol &ssNew = *sh_assSymbols.New(1);
     ssNew.ss_strName = strName;
-    ssNew.ss_ulHash = ulHash; // [Cecil]
+    ssNew.ss_ullHash = ullHash; // [Cecil]
     ssNew.ss_istType = _shell_istUndeclared;
     ssNew.ss_pvValue = NULL;
     ssNew.ss_ulFlags = 0;
