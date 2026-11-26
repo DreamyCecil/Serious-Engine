@@ -872,7 +872,7 @@ void CTextureData::Read_t( CTStream *inFile)
     else
     {
       ThrowF_t(TRANS("Unrecognisable chunk ID (\"%s\") found while reading texture \"%s\"."),
-               (char *)idChunk, inFile->GetDescription().ConstData());
+        idChunk.ToChars().data(), inFile->GetDescription().ConstData());
     }
   }
   // until we didn't reach end of file

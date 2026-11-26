@@ -30,6 +30,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <Engine/Templates/DynamicContainer.h>
 #include <Engine/Templates/NameTable.h>
 
+#include <array>
+
 // [Cecil] Exception handling for streams only on Windows OS
 #if SE1_WIN
 
@@ -45,36 +47,70 @@ with this program; if not, write to the Free Software Foundation, Inc.,
   #define CTSTREAM_END   CTStream::DisableStreamHandling();
 #endif
 
-/*
- * Chunk ID class
- */
-#define CID_LENGTH 4
-class ENGINE_API CChunkID {
+// [Cecil] Optimized chunk ID class
+class CChunkID {
+private:
+  ULONG ulID;
+
 public:
-  char cid_ID[CID_LENGTH+1];
+  // Default constructor
+  constexpr CChunkID() noexcept : ulID(0) {};
+
+  // Construct chunk ID from a 4-character string literal, e.g. CChunkID{"ABCD"} for "ABCD" in a file
+  constexpr CChunkID(const char (&strTag)[5]) noexcept :
+    ulID(Pack(strTag[0], strTag[1], strTag[2], strTag[3])) {};
+
+  // Construct chunk ID from 4 characters in order, e.g. CChunkID{'A', 'B', 'C', 'D'} for "ABCD" in a file
+  constexpr CChunkID(char a, char b, char c, char d) noexcept :
+    ulID(Pack(a, b, c, d)) {};
+
+  // Construct chunk ID from an existing ID, e.g. read from a file
+  constexpr explicit CChunkID(ULONG ulSetID) noexcept : ulID(ulSetID) {};
+
+  // Retrieve raw chunk ID value as is
+  constexpr ULONG GetValue(void) const noexcept { return ulID; };
+
+private:
+  // Pack four characters of the chunk ID into a single integer
+  static constexpr ULONG Pack(char a, char b, char c, char d) noexcept {
+    const ULONG ulA = static_cast<UBYTE>(a);
+    const ULONG ulB = static_cast<UBYTE>(b);
+    const ULONG ulC = static_cast<UBYTE>(c);
+    const ULONG ulD = static_cast<UBYTE>(d);
+    return SE1_BYTEORDER_LE ? (ulA | (ulB << 8) | (ulC << 16) | (ulD << 24))
+                            : (ulD | (ulC << 8) | (ulB << 16) | (ulA << 24));
+  };
+
+  // Get byte shift inside the chunk ID for the specified "character" of the ID based on the endianness
+  static constexpr size_t GetCharShift(size_t i) noexcept {
+    ASSERTMSG(i < 4, "Byte shift is too large for CChunkID");
+    return (SE1_BYTEORDER_LE ? i : (3 - i));
+  };
+
 public:
-  /* Default constructor and string constructor. */
-  inline CChunkID(const char *strString = "    ");
-  /* Comparison operator. */
-  inline int operator==(const CChunkID &cidOther) const;
-  inline int operator!=(const CChunkID &cidOther) const;
-  inline operator const char *(void) const { return cid_ID; }
-  inline operator char *(void) { return cid_ID; }
+  // Retrieve specific character of the chunk ID regardless of the endianness, e.g. CChunkID{"ABCD"}[0] == 'A'
+  constexpr char operator[](size_t i) const noexcept {
+    const ULONG ulShift = ulID >> (8 * GetCharShift(i));
+    return static_cast<char>(ulShift & 0xFF);
+  };
+
+  // Convert chunk ID into a printable 4-character string
+  constexpr std::array<char, 5> ToChars(void) const noexcept {
+    return {{ (*this)[0], (*this)[1], (*this)[2], (*this)[3], '\0' }};
+  };
+
+  // Comparison
+  friend constexpr bool operator==(CChunkID a, CChunkID b) noexcept { return a.ulID == b.ulID; };
+  friend constexpr bool operator!=(CChunkID a, CChunkID b) noexcept { return a.ulID != b.ulID; };
+
+  // Serialization
+  friend inline CTStream &operator>>(CTStream &istr, CChunkID &t);
+  friend inline CTStream &operator<<(CTStream &ostr, CChunkID  t);
 };
 
-// inline implementations
-/* Default constructor and string constructor. */
-inline CChunkID::CChunkID(const char *strString /*= "    "*/) {
-  ASSERT(strlen(strString)==CID_LENGTH);
-  memcpy(cid_ID, strString, CID_LENGTH+1);
-};
-/* Comparison operator. */
-inline int CChunkID::operator==(const CChunkID &cidOther) const {
-  return (*((ULONG *)&cid_ID[0]) == *((ULONG *)&cidOther.cid_ID[0]));
-};
-inline int CChunkID::operator!=(const CChunkID &cidOther) const {
-  return (*((ULONG *)&cid_ID[0]) != *((ULONG *)&cidOther.cid_ID[0]));
-};
+// [Cecil] Sanity checks
+static_assert(sizeof(CChunkID) == 4, "CChunkID must be 4 bytes long");
+static_assert(std::is_trivially_copyable<CChunkID>::value, "CChunkID must be copyable");
 
 // [Cecil] Structure that expands a relative path to the absolute path for writing/reading files
 struct ENGINE_API ExpandPath {
@@ -289,20 +325,20 @@ public:
 
   CChunkID GetID_t(void); // throw char *
   CChunkID PeekID_t(void); // throw char *
-  void ExpectID_t(const CChunkID &cidExpected); // throw char *
+  void ExpectID_t(CChunkID cidExpected); // throw char *
   void ExpectKeyword_t(const CTString &strKeyword); // throw char *
   SLONG ReadChunkSize_t(void); // throw char *
   void ReadRawChunk_t(void *pvBuffer, SLONG slSize); // throw char *
   void ReadChunk_t(void *pvBuffer, SLONG slExpectedSize); // throw char *
-  void ReadFullChunk_t(const CChunkID &cidExpected, void *pvBuffer, SLONG slExpectedSize); // throw char *
+  void ReadFullChunk_t(CChunkID cidExpected, void *pvBuffer, SLONG slExpectedSize); // throw char *
   void *ReadChunkAlloc_t(SLONG slSize=0); // throw char *
   void ReadStream_t(CTStream &strmOther); // throw char *
 
-  void WriteID_t(const CChunkID &cidSave); // throw char *
+  void WriteID_t(CChunkID cidSave); // throw char *
   void WriteSize_t(SLONG slSize); // throw char *
   void WriteRawChunk_t(void *pvBuffer, SLONG slSize); // throw char *  // doesn't write length
   void WriteChunk_t(void *pvBuffer, SLONG slSize); // throw char *
-  void WriteFullChunk_t(const CChunkID &cidSave, void *pvBuffer, SLONG slSize); // throw char *
+  void WriteFullChunk_t(CChunkID cidSave, void *pvBuffer, SLONG slSize); // throw char *
   void WriteStream_t(CTStream &strmOther); // throw char *
 
   // whether or not the given pointer is coming from this stream (mainly used for exception handling)
@@ -321,6 +357,10 @@ public:
   // preload all files mentioned in the dictionary
   void DictionaryPreload_t(void);
 };
+
+// [Cecil] Chunk ID serialization
+inline CTStream &operator>>(CTStream &istr, CChunkID &t) { return istr >> t.ulID; };
+inline CTStream &operator<<(CTStream &ostr, CChunkID  t) { return ostr << t.ulID; };
 
 /*
  * CroTeam file stream class

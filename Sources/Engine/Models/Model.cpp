@@ -1400,7 +1400,7 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
     }
     else
     {
-      ThrowF_t(TRANS("Expecting chunk ID for model frame vertices but found %s"), cidVerticesChunk.cid_ID);
+      ThrowF_t(TRANS("Expecting chunk ID for model frame vertices but found %s"), cidVerticesChunk.ToChars().data());
     }
   }
   else

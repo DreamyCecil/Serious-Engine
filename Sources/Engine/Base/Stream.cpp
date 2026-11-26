@@ -594,9 +594,9 @@ CChunkID CTStream::GetID_t(void) // throws char *
 {
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
 
-  CChunkID cidToReturn;
-  Read_t( &cidToReturn.cid_ID[0], CID_LENGTH);
-  return( cidToReturn);
+  ULONG ulID;
+  *this >> ulID;
+  return CChunkID(ulID);
 }
 
 CChunkID CTStream::PeekID_t(void) // throw char *
@@ -604,24 +604,25 @@ CChunkID CTStream::PeekID_t(void) // throw char *
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
 
   // read the chunk id
-  CChunkID cidToReturn;
-  Read_t( &cidToReturn.cid_ID[0], CID_LENGTH);
+  ULONG ulID;
+  *this >> ulID;
+
   // return the stream back
-  Seek_t(-CID_LENGTH, SD_CUR);
-  return( cidToReturn);
+  Seek_t(-(SLONG)sizeof(ulID), SD_CUR);
+
+  return CChunkID(ulID);
 }
 
-void CTStream::ExpectID_t(const CChunkID &cidExpected) // throws char *
+void CTStream::ExpectID_t(CChunkID cidExpected) // throws char *
 {
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
 
   CChunkID cidToCompare;
+  *this >> cidToCompare;
 
-  Read_t( &cidToCompare.cid_ID[0], CID_LENGTH);
-  if( !(cidToCompare == cidExpected))
-  {
+  if (cidToCompare != cidExpected) {
     ThrowF_t(TRANS("Chunk ID validation failed.\nExpected ID \"%s\" but found \"%s\"\n"),
-      cidExpected.cid_ID, cidToCompare.cid_ID);
+      cidExpected.ToChars().data(), cidToCompare.ToChars().data());
   }
 }
 void CTStream::ExpectKeyword_t(const CTString &strKeyword) // throw char *
@@ -667,8 +668,7 @@ void CTStream::ReadChunk_t(void *pvBuffer, SLONG slExpectedSize) // throws char 
   Read_t((char *)pvBuffer, slExpectedSize);
 }
 
-void CTStream::ReadFullChunk_t(const CChunkID &cidExpected, void *pvBuffer,
-                             SLONG slExpectedSize) // throws char *
+void CTStream::ReadFullChunk_t(CChunkID cidExpected, void *pvBuffer, SLONG slExpectedSize) // throws char *
 {
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
 
@@ -700,11 +700,11 @@ void CTStream::ReadStream_t(CTStream &strmOther) // throw char *
   // implement this !!!! @@@@
 }
 
-void CTStream::WriteID_t(const CChunkID &cidSave) // throws char *
+void CTStream::WriteID_t(CChunkID cidSave) // throws char *
 {
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
 
-  Write_t( &cidSave.cid_ID[0], CID_LENGTH);
+  *this << cidSave;
 }
 
 void CTStream::WriteSize_t(SLONG slSize) // throws char *
@@ -729,8 +729,7 @@ void CTStream::WriteChunk_t(void *pvBuffer, SLONG slSize) // throws char *
   WriteRawChunk_t( pvBuffer, slSize);
 }
 
-void CTStream::WriteFullChunk_t(const CChunkID &cidSave, void *pvBuffer,
-                              SLONG slSize) // throws char *
+void CTStream::WriteFullChunk_t(CChunkID cidSave, void *pvBuffer, SLONG slSize) // throws char *
 {
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
 
