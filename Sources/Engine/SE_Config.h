@@ -60,6 +60,23 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #define SE1_WIN  (SE1_SYSTEM == OS_WINDOWS) // Is building under Windows OS?
 #define SE1_UNIX (SE1_SYSTEM == OS_UNIX)    // Is building under Unix OS?
 
+// Detect endianness
+
+#if SE1_WIN
+  #define SE1_BYTEORDER_LE 1 // Always little-endian on Windows
+
+#elif !defined(SE1_BYTEORDER_LE)
+  // Define endianness if unspecified
+  #if defined(__BYTE_ORDER__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+    #define SE1_BYTEORDER_LE 1
+  #else
+    #define SE1_BYTEORDER_LE 0
+  #endif
+#endif
+
+// Big-endian switch is detected automatically based on the little-endian switch
+#define SE1_BYTEORDER_BE (!SE1_BYTEORDER_LE)
+
 // **************************************************************************
 // FEATURE SWITCHES ----- CAN BE TOGGLED OR REDEFINED FOR BUILD CUSTOMIZATION
 // **************************************************************************
