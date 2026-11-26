@@ -19,12 +19,14 @@ with this program; if not, write to the Free Software Foundation, Inc.,
   #pragma once
 #endif
 
-#if !SE1_EXF_VERIFY_VA_IN_PRINTF
-  // Print formated text to the main console.
-  ENGINE_API extern void CPrintF(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2);
-#else
-  EXF_VERIFY_VA_FUNC(CPrintF); // [Cecil] See 'SE1_EXF_VERIFY_VA_IN_PRINTF' definition
-#endif
+// [Cecil] Print formated text to the main console (original method)
+ENGINE_API extern void CPrintF_internal(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2);
+
+// [Cecil] Print formated text to the main console (wrapper with compile-time argument verification)
+template<typename... Args> requires (VerifyVA<Args> && ...)
+inline void CPrintF(const char *strFormat, Args&&... args) {
+  CPrintF_internal(strFormat, args...);
+};
 
 // Add a string of text to console
 ENGINE_API void CPutString(const char *strString);

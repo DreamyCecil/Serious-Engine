@@ -806,12 +806,10 @@ void CShell::SetValue(const CTString &strName, const CTString &strValue)
   return;
 }
 
-#if !SE1_EXF_VERIFY_VA_IN_PRINTF
-
 /*
  * Report error in shell script processing.
  */
-void CShell::ErrorF(const char *strFormat, ...)
+void CShell::ErrorF_internal(const char *strFormat, ...)
 {
   // synchronize access to shell
   CTSingleLock slShell(&sh_csShell, TRUE);
@@ -836,8 +834,6 @@ void CShell::ErrorF(const char *strFormat, ...)
   // go to new line
   CPrintF("\n");
 }
-
-#endif // SE1_EXF_VERIFY_VA_IN_PRINTF
 
 // Save shell commands to restore persistent symbols to a script file
 void CShell::StorePersistentSymbols(const CTFileName &fnScript)

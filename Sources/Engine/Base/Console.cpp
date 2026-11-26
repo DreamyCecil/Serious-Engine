@@ -249,10 +249,8 @@ void CConsole::CloseLog(void)
   con_fLog = NULL;
 }
 
-#if !SE1_EXF_VERIFY_VA_IN_PRINTF
-
 // Print formated text to the main console.
-void CPrintF(const char *strFormat, ...)
+void CPrintF_internal(const char *strFormat, ...)
 {
   if (_pConsole==NULL) {
     return;
@@ -266,8 +264,6 @@ void CPrintF(const char *strFormat, ...)
   // print it to the main console
   _pConsole->PutString(strBuffer.ConstData());
 }
-
-#endif // SE1_EXF_VERIFY_VA_IN_PRINTF
 
 // Add a string of text to console
 void CPutString(const char *strString)

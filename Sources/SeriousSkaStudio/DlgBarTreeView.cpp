@@ -1694,7 +1694,7 @@ void CDlgBarTreeView::SetCustomTabText(const TCHAR *strText)
   memset(&tcitem,0,sizeof(tcitem));
   tcitem.mask = TCIF_TEXT;
   tcitem.cchTextMax = 256;
-  tcitem.pszText = (LPTSTR)strText; // [Cecil] FIXME: I don't like this conversion but what else am I supposed to do?
+  tcitem.pszText = const_cast<LPTSTR>(strText);
   ((CTabCtrl*)GetDlgItem(IDC_MODE_SELECT_TAB))->SetItem(2,&tcitem);
 }
 // reset all controls on dialog

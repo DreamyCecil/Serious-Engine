@@ -191,7 +191,7 @@ void ILegacy::ServerParsePacket(INDEX iLength) {
 
   // Validation request
   } else if (pSecure != NULL) {
-    UBYTE *pValidateKey = gsseckey((UBYTE *)(strData + 8), (UBYTE *)SAM_MS_KEY, 0);
+    char *pValidateKey = (char *)gsseckey((UBYTE *)(strData + 8), (UBYTE *)SAM_MS_KEY, 0);
 
     // Send validation response
     CTString strPacket;

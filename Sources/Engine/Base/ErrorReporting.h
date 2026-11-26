@@ -19,34 +19,49 @@ with this program; if not, write to the Free Software Foundation, Inc.,
   #pragma once
 #endif
 
-#if !SE1_EXF_VERIFY_VA_IN_PRINTF
+// [Cecil] Original methods
+ENGINE_API extern void ThrowF_internal_t(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2);
+ENGINE_API extern void FatalError_internal(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2);
+ENGINE_API extern void ErrorMessage_internal(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2); // [Cecil]
+ENGINE_API extern void WarningMessage_internal(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2);
+ENGINE_API extern void InfoMessage_internal(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2);
+ENGINE_API extern BOOL YesNoMessage_internal(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2);
 
-/* Throw an exception of formatted string. */
-ENGINE_API extern void ThrowF_t(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2); // throws char *
-/* Report error and terminate program. */
-ENGINE_API extern void FatalError(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2);
+// [Cecil] Throw an exception of formatted string (wrapper with compile-time argument verification)
+template<typename... Args> requires (VerifyVA<Args> && ...)
+inline void ThrowF_t(const char *strFormat, Args&&... args) {
+  ThrowF_internal_t(strFormat, args...);
+};
 
-// [Cecil] Report error without terminating the program
-ENGINE_API extern void ErrorMessage(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2);
+// [Cecil] Report error and terminate program (wrapper with compile-time argument verification)
+template<typename... Args> requires (VerifyVA<Args> && ...)
+inline void FatalError(const char *strFormat, Args&&... args) {
+  FatalError_internal(strFormat, args...);
+};
 
-/* Report warning without terminating program (stops program until user responds). */
-ENGINE_API extern void WarningMessage(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2);
-/* Report information message to user (stops program until user responds). */
-ENGINE_API extern void InfoMessage(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2);
-/* Ask user for yes/no answer(stops program until user responds). */
-ENGINE_API extern BOOL YesNoMessage(const char *strFormat, ...) SE1_FORMAT_FUNC(1, 2);
+// [Cecil] Report error without terminating the program (wrapper with compile-time argument verification)
+template<typename... Args> requires (VerifyVA<Args> && ...)
+inline void ErrorMessage(const char *strFormat, Args&&... args) {
+  ErrorMessage_internal(strFormat, args...);
+};
 
-#else
+// [Cecil] Report warning without terminating program (wrapper with compile-time argument verification)
+template<typename... Args> requires (VerifyVA<Args> && ...)
+inline void WarningMessage(const char *strFormat, Args&&... args) {
+  WarningMessage_internal(strFormat, args...);
+};
 
-// [Cecil] See 'SE1_EXF_VERIFY_VA_IN_PRINTF' definition
-EXF_VERIFY_VA_FUNC(ThrowF_t);
-EXF_VERIFY_VA_FUNC(FatalError);
-EXF_VERIFY_VA_FUNC(ErrorMessage);
-EXF_VERIFY_VA_FUNC(WarningMessage);
-EXF_VERIFY_VA_FUNC(InfoMessage);
-EXF_VERIFY_VA_FUNC(YesNoMessage);
+// [Cecil] Report information message to user (wrapper with compile-time argument verification)
+template<typename... Args> requires (VerifyVA<Args> && ...)
+inline void InfoMessage(const char *strFormat, Args&&... args) {
+  InfoMessage_internal(strFormat, args...);
+};
 
-#endif // SE1_EXF_VERIFY_VA_IN_PRINTF
+// [Cecil] Ask user for yes/no answer (wrapper with compile-time argument verification)
+template<typename... Args> requires (VerifyVA<Args> && ...)
+inline BOOL YesNoMessage(const char *strFormat, Args&&... args) {
+  return YesNoMessage_internal(strFormat, args...);
+};
 
 /* Get the description string for windows error code. */
 ENGINE_API extern const CTString GetWindowsError(DWORD dwWindowsErrorCode);

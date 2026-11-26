@@ -36,12 +36,14 @@ public:
   // Get a shell symbol by its name.
   CShellSymbol *GetSymbol(const CTString &strName, BOOL bDeclaredOnly);
 
-#if !SE1_EXF_VERIFY_VA_IN_PRINTF
-  // Report error in shell script processing.
-  void ErrorF(const char *strFormat, ...) SE1_FORMAT_FUNC(2, 3);
-#else
-  EXF_VERIFY_VA_FUNC(ErrorF); // [Cecil] See 'SE1_EXF_VERIFY_VA_IN_PRINTF' definition
-#endif
+  // [Cecil] Report error in shell script processing (original method)
+  void ErrorF_internal(const char *strFormat, ...) SE1_FORMAT_FUNC(2, 3);
+
+  // [Cecil] Report error in shell script processing (wrapper with compile-time argument verification)
+  template<typename... Args> requires (VerifyVA<Args> && ...)
+  inline void ErrorF(const char *strFormat, Args&&... args) {
+    ErrorF_internal(strFormat, args...);
+  };
 
 // interface:
 

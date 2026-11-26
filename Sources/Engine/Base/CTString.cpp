@@ -543,17 +543,13 @@ void CTString::SaveKeepCRLF_t(const CTString &fnmFile)  // throw char *
   }
 }
 
-#if !SE1_EXF_VERIFY_VA_IN_PRINTF
-
 // Print formatted to a string
-INDEX CTString::PrintF(const char *strFormat, ...)
+INDEX CTString::PrintF_internal(const char *strFormat, ...)
 {
   va_list arg;
   va_start(arg, strFormat);
   return VPrintF(strFormat, arg);
 }
-
-#endif // SE1_EXF_VERIFY_VA_IN_PRINTF
 
 INDEX CTString::VPrintF(const char *strFormat, va_list arg)
 {

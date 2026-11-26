@@ -275,11 +275,13 @@ public:
   void PutLine_t(const char *strBuffer); // throw char *
   void PutString_t(const char *strString); // throw char *
 
-#if !SE1_EXF_VERIFY_VA_IN_PRINTF
-  void FPrintF_t(const char *strFormat, ...) SE1_FORMAT_FUNC(2, 3); // throw char *
-#else
-  EXF_VERIFY_VA_FUNC(FPrintF_t); // [Cecil] See 'SE1_EXF_VERIFY_VA_IN_PRINTF' definition
-#endif
+  void FPrintF_internal_t(const char *strFormat, ...) SE1_FORMAT_FUNC(2, 3); // throw char *
+
+  // [Cecil] Wrapper with compile-time argument verification
+  template<typename... Args> requires (VerifyVA<Args> && ...)
+  inline void FPrintF_t(const char *strFormat, Args&&... args) {
+    FPrintF_internal_t(strFormat, args...);
+  };
 
   /* Get a line of text from stream. */
   void GetLine_t(char *strBuffer, SLONG slBufferSize, char cDelimiter='\n'); // throw char *

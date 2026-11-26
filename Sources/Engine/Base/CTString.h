@@ -23,66 +23,13 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <Engine/Base/Types.h>
 #include <Engine/Base/Assert.h>
 
-#if SE1_EXF_VERIFY_VA_IN_PRINTF
+#include <concepts>
+#include <type_traits>
 
-// [Cecil] Special structure for verifying types of variadic arguments
-struct VATypeVerifier
-{
-  static void Bail(void) {
-    extern void CPutString(const char *);
-    ASSERTALWAYS("Do not compile the engine with SE1_EXF_VERIFY_VA_IN_PRINTF enabled!!!");
-    CPutString  ("Do not compile the engine with SE1_EXF_VERIFY_VA_IN_PRINTF enabled!!!\n");
-    exit(EXIT_FAILURE);
-  };
-
-  #define EXF_VA_TYPEFUNC(_Type) inline VATypeVerifier(_Type) { Bail(); }
-
-  // String printing
-  EXF_VA_TYPEFUNC(const char *);
-  EXF_VA_TYPEFUNC(char *);
-  EXF_VA_TYPEFUNC(const UBYTE *);
-  EXF_VA_TYPEFUNC(UBYTE *);
-  // Number printing
-  EXF_VA_TYPEFUNC(int);
-  EXF_VA_TYPEFUNC(UINT);
-  EXF_VA_TYPEFUNC(FLOAT);
-  EXF_VA_TYPEFUNC(DOUBLE);
-  EXF_VA_TYPEFUNC(UBYTE);
-  EXF_VA_TYPEFUNC(SBYTE);
-  EXF_VA_TYPEFUNC(UWORD);
-  EXF_VA_TYPEFUNC(SWORD);
-  EXF_VA_TYPEFUNC(ULONG);
-  EXF_VA_TYPEFUNC(SLONG);
-  EXF_VA_TYPEFUNC(UQUAD);
-  EXF_VA_TYPEFUNC(SQUAD);
-  // Miscellaneous printing
-  EXF_VA_TYPEFUNC(const class CEntityPointer &);
-  EXF_VA_TYPEFUNC(const CEntity *);
-  EXF_VA_TYPEFUNC(const class CChunkID &);
-
-  VATypeVerifier(const CTString &) = delete;
-  VATypeVerifier(const VATypeVerifier &) = delete;
-};
-
-// Define dummy functions for verifying variadic arguments for printing (without return type)
-#define EXF_VERIFY_VA_FUNC(_FuncName) \
-  inline \
-  void _FuncName(const char *str)                    { VATypeVerifier::Bail(); }; \
-  template<class T> inline \
-  void _FuncName(const char *str, T a)               { VATypeVerifier::Bail(); VATypeVerifier v(a); }; \
-  template<class T, class ...Args> inline \
-  void _FuncName(const char *str, T a, Args... args) { VATypeVerifier::Bail(); VATypeVerifier v(a); _FuncName(str, args...); };
-
-// Define dummy functions for verifying variadic arguments for printing (with return type)
-#define EXF_VERIFY_VA_FUNC_RETURN(_Return, _FuncName) \
-  inline \
-  _Return _FuncName(const char *str)                    { VATypeVerifier::Bail(); return _Return(); }; \
-  template<class T> inline \
-  _Return _FuncName(const char *str, T a)               { VATypeVerifier::Bail(); VATypeVerifier v(a); return _Return(); }; \
-  template<class T, class ...Args> inline \
-  _Return _FuncName(const char *str, T a, Args... args) { VATypeVerifier::Bail(); VATypeVerifier v(a); return _FuncName(str, args...); };
-
-#endif // SE1_EXF_VERIFY_VA_IN_PRINTF
+// [Cecil] Concept for verifying types of variadic arguments (only integral types, enums and raw strings)
+template<typename T>
+concept VerifyVA = std::is_arithmetic_v<std::decay_t<T>> || std::is_enum_v<std::decay_t<T>>
+  || std::same_as<std::decay_t<T>, const char *> || std::same_as<std::decay_t<T>, char *>;
 
 /*
  * Main string class
@@ -103,19 +50,11 @@ public:
   // [Cecil] Constructor from character string with optional offset and amount of characters
   inline CTString(const char *strCharString, size_t iFrom = 0, size_t ct = npos);
 
-#if !SE1_EXF_VERIFY_VA_IN_PRINTF
-  /* Constructor with formatting. */
-  inline CTString(INDEX iDummy, const char *strFormat, ...) SE1_FORMAT_FUNC(3, 4);
-
-#else
-  // [Cecil] See 'SE1_EXF_VERIFY_VA_IN_PRINTF' definition; custom definition because of the custom constructor
-  inline
-  CTString(INDEX iDummy, const char *str)                    { VATypeVerifier::Bail(); };
-  template<class T> inline
-  CTString(INDEX iDummy, const char *str, T a)               { VATypeVerifier::Bail(); VATypeVerifier v(a); };
-  template<class T, class ...Args> inline
-  CTString(INDEX iDummy, const char *str, T a, Args... args) { VATypeVerifier::Bail(); VATypeVerifier v(a); PrintF(str, args...); };
-#endif
+  // [Cecil] Constructor with formatting and compile-time argument verification
+  template<typename... Args> requires (VerifyVA<Args> && ...)
+  inline CTString(INDEX iDummy, const char *strFormat, Args&&... args) : CTString() {
+    PrintF_internal(strFormat, args...);
+  };
 
   /* Destructor. */
   inline ~CTString();
@@ -205,12 +144,14 @@ public:
   void Save_t(const CTString &fnmFile);  // throw char *
   void SaveKeepCRLF_t(const CTString &fnmFile);  // throw char *
 
-#if !SE1_EXF_VERIFY_VA_IN_PRINTF
-  // Print formatted to a string
-  INDEX PrintF(const char *strFormat, ...) SE1_FORMAT_FUNC(2, 3);
-#else
-  EXF_VERIFY_VA_FUNC_RETURN(INDEX, PrintF); // [Cecil] See 'SE1_EXF_VERIFY_VA_IN_PRINTF' definition
-#endif
+  // [Cecil] Print formatted to a string (original method)
+  INDEX PrintF_internal(const char *strFormat, ...) SE1_FORMAT_FUNC(2, 3);
+
+  // [Cecil] Print formatted to a string (wrapper with compile-time argument verification)
+  template<typename... Args> requires (VerifyVA<Args> && ...)
+  inline INDEX PrintF(const char *strFormat, Args&&... args) {
+    return PrintF_internal(strFormat, args...);
+  };
 
   INDEX VPrintF(const char *strFormat, va_list arg);
   // Scan formatted from a string

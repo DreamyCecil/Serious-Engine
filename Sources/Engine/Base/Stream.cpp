@@ -572,9 +572,7 @@ void CTStream::PutString_t(const char *strString) // throw char *
   }
 }
 
-#if !SE1_EXF_VERIFY_VA_IN_PRINTF
-
-void CTStream::FPrintF_t(const char *strFormat, ...) // throw char *
+void CTStream::FPrintF_internal_t(const char *strFormat, ...) // throw char *
 {
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
 
@@ -588,8 +586,6 @@ void CTStream::FPrintF_t(const char *strFormat, ...) // throw char *
   // print the buffer
   PutString_t(strBuffer);
 }
-
-#endif // SE1_EXF_VERIFY_VA_IN_PRINTF
 
 /////////////////////////////////////////////////////////////////////////////
 // Chunk reading/writing methods

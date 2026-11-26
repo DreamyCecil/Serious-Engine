@@ -32,13 +32,11 @@ INDEX con_bNoWarnings = 0;
 extern OS::Window _hwndCurrent;
 extern BOOL _bFullScreen;
 
-#if !SE1_EXF_VERIFY_VA_IN_PRINTF
-
 /*
  * Report error and terminate program.
  */
 static BOOL _bInFatalError = FALSE;
-void FatalError(const char *strFormat, ...)
+void FatalError_internal(const char *strFormat, ...)
 {
   // disable recursion
   if (_bInFatalError) return;
@@ -96,7 +94,7 @@ void FatalError(const char *strFormat, ...)
 }
 
 // [Cecil] Report error without terminating the program
-void ErrorMessage(const char *strFormat, ...) {
+void ErrorMessage_internal(const char *strFormat, ...) {
   // Format the message
   va_list arg;
   va_start(arg, strFormat);
@@ -117,7 +115,7 @@ void ErrorMessage(const char *strFormat, ...) {
 /*
  * Report warning without terminating program (stops program until user responds).
  */
-void WarningMessage(const char *strFormat, ...)
+void WarningMessage_internal(const char *strFormat, ...)
 {
   // format the message in buffer
   va_list arg;
@@ -140,7 +138,7 @@ void WarningMessage(const char *strFormat, ...)
   }
 }
 
-void InfoMessage(const char *strFormat, ...)
+void InfoMessage_internal(const char *strFormat, ...)
 {
   // format the message in buffer
   va_list arg;
@@ -162,7 +160,7 @@ void InfoMessage(const char *strFormat, ...)
 }
 
 /* Ask user for yes/no answer(stops program until user responds). */
-BOOL YesNoMessage(const char *strFormat, ...)
+BOOL YesNoMessage_internal(const char *strFormat, ...)
 {
   // format the message in buffer
   va_list arg;
@@ -199,7 +197,7 @@ BOOL YesNoMessage(const char *strFormat, ...)
 /*
  * Throw an exception of formatted string.
  */
-void ThrowF_t(const char *strFormat, ...)  // throws char *
+void ThrowF_internal_t(const char *strFormat, ...)  // throws char *
 {
   const SLONG slBufferSize = 256;
 
@@ -217,8 +215,6 @@ void ThrowF_t(const char *strFormat, ...)  // throws char *
   va_end(arg);
   throw strBuffer;
 }
-
-#endif // SE1_EXF_VERIFY_VA_IN_PRINTF
 
 /*
  * Get the name string for error code.

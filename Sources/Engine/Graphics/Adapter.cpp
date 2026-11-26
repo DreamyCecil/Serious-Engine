@@ -223,7 +223,7 @@ void CGfxLibrary::InitAPIs(void)
 
   EnumDisplaySettingsA(NULL, ENUM_CURRENT_SETTINGS, &devmode);
   CPrintF(TRANS("Current display: '%s' version %d - %dx%dx%d\n\n"),
-          devmode.dmDeviceName, devmode.dmDriverVersion,
+          (const char *)devmode.dmDeviceName, devmode.dmDriverVersion,
           devmode.dmPelsWidth, devmode.dmPelsHeight, devmode.dmBitsPerPel);
 
   // Detect modes for OpenGL ICD

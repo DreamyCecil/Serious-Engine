@@ -63,9 +63,7 @@ static CTString GetPred(CEntity*pen)
   } else {
     str1 = "???";
   }
-  CTString str;
-  str.PrintF("0x%p-%s", pen, str1.ConstData());
-  return str;
+  return CTString(0, "%u - %s", pen->en_ulID, str1.ConstData());
 }
 /* ====================================================
  *
