@@ -96,7 +96,8 @@ void CTexView::OnSize(UINT nType, int cx, int cy)
   INDEX iX = rc.right/2-cx/2;
   if(iX!=0 && iWidth>0)
   {
-    ::SetWindowPos(m_pViewPort->vp_hWndParent,wndTop,iX,55,iWidth,cy,SWP_NOZORDER);
+    // [Cecil] FIXME: Use SDL methods instead of passing the native handle
+    ::SetWindowPos(m_pViewPort->vp_hWndParent.GetNativeHandle(), wndTop, iX, 55, iWidth, cy, SWP_NOZORDER);
     m_pViewPort->Resize();
   }
 }

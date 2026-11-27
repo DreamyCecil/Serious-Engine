@@ -712,6 +712,16 @@ void SE_UpdateWindowHandle(OS::Window hwndMain)
   _bFullScreen = _pGfx!=NULL && (_pGfx->gl_ulFlags&GLF_FULLSCREEN);
 }
 
+#if SE1_WIN && SE1_PREFER_SDL
+
+// [Cecil] TEMP: Dummy method for SDL
+void SE_UpdateWindowHandle(HWND) {
+  ASSERTALWAYS("SE_UpdateWindowHandle() isn't compatible with HWND under Windows with SE1_PREFER_SDL");
+  FatalError("SE_UpdateWindowHandle() isn't compatible with HWND under Windows with SE1_PREFER_SDL");
+};
+
+#endif // SE1_WIN && SE1_PREFER_SDL
+
 // [Cecil] Don't care about pretouching
 BOOL _bNeedPretouch = FALSE;
 

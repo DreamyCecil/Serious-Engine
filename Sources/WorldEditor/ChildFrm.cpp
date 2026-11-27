@@ -463,12 +463,10 @@ void CChildFrame::TestGame( BOOL bFullScreen)
   pdp->SetOverlappedRendering(FALSE); // we are not rendering scene over already rendered scene (used for CSG layer)
 
   // if full screen mode is required
-  HWND hWndFullScreen=NULL;
-  HINSTANCE hInstanceFullScreen;
-  WNDCLASSEX wcFullScreen;
+  OS::Window hWndFullScreen;
   char achWindowTitle[256]; // current window title
-  if( bFullScreen) 
-  {
+
+  if (bFullScreen) {
     // get full screen display mode info
     const PIX pixSizeI = theApp.m_dmFullScreen.dm_pixSizeI;
     const PIX pixSizeJ = theApp.m_dmFullScreen.dm_pixSizeJ;
@@ -481,9 +479,14 @@ void CChildFrame::TestGame( BOOL bFullScreen)
         WarningMessage( "Unable to setup full screen display.");
         return;
       }
-    } // register the window class
-    hInstanceFullScreen = AfxGetInstanceHandle();
+    }
+
+  #if !SE1_PREFER_SDL
+    // register the window class
+    HINSTANCE hInstanceFullScreen = AfxGetInstanceHandle();
     ASSERT( hInstanceFullScreen!=NULL);
+
+    WNDCLASSEX wcFullScreen;
     wcFullScreen.cbSize = sizeof(wcFullScreen);
     wcFullScreen.style = CS_HREDRAW | CS_VREDRAW;
     wcFullScreen.lpfnWndProc = ::DefWindowProc;
@@ -510,6 +513,13 @@ void CChildFrame::TestGame( BOOL bFullScreen)
       NULL,
       hInstanceFullScreen,
       NULL);
+
+  #else
+    // [Cecil] SDL: Create fullscreen window
+    _snprintf(achWindowTitle, sizeof(achWindowTitle), "Serious Editor - Test Game (FullScreen %dx%d)", pixSizeI, pixSizeJ);
+    hWndFullScreen = SDL_CreateWindow(achWindowTitle, pixSizeI, pixSizeJ, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);
+  #endif // !SE1_PREFER_SDL
+
     // didn't make it?
     ASSERT( hWndFullScreen!=NULL);
     if( hWndFullScreen==NULL) {
@@ -521,10 +531,12 @@ void CChildFrame::TestGame( BOOL bFullScreen)
     CMainFrame* pMainFrame = STATIC_DOWNCAST(CMainFrame, AfxGetMainWnd());
     SE_UpdateWindowHandle( hWndFullScreen);
 
+  #if !SE1_PREFER_SDL
     // set window title and show it
     sprintf( achWindowTitle, "Serious Editor - Test Game (FullScreen %dx%d)", pixSizeI, pixSizeJ);
     ::SetWindowTextA( hWndFullScreen, achWindowTitle);
     ::ShowWindow(    hWndFullScreen, SW_SHOWNORMAL);
+  #endif
 
     // set Direct3D full screen (after window)
 #if SE1_DIRECT3D
@@ -532,7 +544,7 @@ void CChildFrame::TestGame( BOOL bFullScreen)
       const BOOL bRes = _pGfx->SetDisplayMode( gat, 0, pixSizeI, pixSizeJ, dd);
       if( !bRes) {
         WarningMessage( "Unable to setup full screen display.");
-        ::DestroyWindow( hWndFullScreen);
+        hWndFullScreen.Destroy();
         SE_UpdateWindowHandle( pMainFrame->m_hWnd);
         return;
       }
@@ -573,7 +585,7 @@ void CChildFrame::TestGame( BOOL bFullScreen)
   // restore default display mode and close test full screen window
   if( hWndFullScreen!=NULL) {
     _pGfx->ResetDisplayMode( (enum GfxAPIType)theApp.m_iApi);
-    ::DestroyWindow( hWndFullScreen);
+    hWndFullScreen.Destroy();
     SE_UpdateWindowHandle( pMainFrame->m_hWnd);
   }
   // redraw all views

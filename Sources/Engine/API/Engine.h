@@ -58,8 +58,12 @@ struct SeriousEngineSetup {
 ENGINE_API void SE_InitEngine(const SeriousEngineSetup &engineSetup);
 ENGINE_API void SE_EndEngine(void);
 ENGINE_API void SE_LoadDefaultFonts(void);
-ENGINE_API void SE_UpdateWindowHandle(OS::Window hwndWindowed);
+ENGINE_API void SE_UpdateWindowHandle(OS::Window hwndMain);
 ENGINE_API void SE_PretouchIfNeeded(void);
+
+#if SE1_WIN && SE1_PREFER_SDL
+ENGINE_API void SE_UpdateWindowHandle(HWND); // [Cecil] TEMP: Dummy method for SDL
+#endif
 
 // [Cecil] Separate methods for determining and restoring gamma adjustment
 ENGINE_API void SE_DetermineGamma(void);

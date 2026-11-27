@@ -1685,7 +1685,28 @@ void CGfxLibrary::DestroyWorkCanvas(CDrawPort *pdpOld)
   ::DestroyWindow(hwnd);
 }
 
-#endif // !SE1_PREFER_SDL
+#elif SE1_WIN
+
+// [Cecil] TEMP: Dummy methods for SDL
+void CGfxLibrary::CreateWorkCanvas(PIX pixWidth, PIX pixHeight, CDrawPort **ppdpNew) {
+  ASSERT(pixWidth > 0 || pixHeight > 0);
+  *ppdpNew = NULL;
+
+  ASSERTALWAYS("CGfxLibrary::CreateWorkCanvas() is not implemented under SE1_PREFER_SDL");
+  FatalError("CGfxLibrary::CreateWorkCanvas() is not implemented under SE1_PREFER_SDL");
+};
+
+void CGfxLibrary::DestroyWorkCanvas(CDrawPort *) {
+  ASSERTALWAYS("CGfxLibrary::DestroyWorkCanvas() is not implemented under SE1_PREFER_SDL");
+  FatalError("CGfxLibrary::DestroyWorkCanvas() is not implemented under SE1_PREFER_SDL");
+};
+
+void CGfxLibrary::CreateWindowCanvas(HWND, CViewPort **, CDrawPort **) {
+  ASSERTALWAYS("CGfxLibrary::CreateWindowCanvas() is not implemented under SE1_PREFER_SDL");
+  FatalError("CGfxLibrary::CreateWindowCanvas() is not implemented under SE1_PREFER_SDL");
+};
+
+#endif // SE1_WIN && SE1_PREFER_SDL
 
 // optimize memory used by cached shadow maps
 

@@ -349,8 +349,10 @@ void CDlgPlayerControls::ActivatePressKey(const char *strFirstOrSecond)
   AfxGetMainWnd()->EnableWindow();
 	AfxGetMainWnd()->SetActiveWindow();
 
+#if !SE1_PREFER_SDL // [Cecil] FIXME: CInput::EnableInput() can't take HWND under SDL
   // enable direct input
   _pInput->EnableInput(m_hWnd);
+#endif
   // initial reading of all available inputs
   _pInput->GetInput(FALSE);
   // as long as direct input is enabled
@@ -365,8 +367,10 @@ void CDlgPlayerControls::ActivatePressKey(const char *strFirstOrSecond)
         || (iButton==KID_MOUSE2 && (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0)
         || (iButton==KID_MOUSE3 && (GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0))
       {
+      #if !SE1_PREFER_SDL // [Cecil] FIXME: CInput::DisableInput() can't take HWND under SDL
         // disable direct input
         _pInput->DisableInput(m_hWnd);
+      #endif
         // if new button is mounted allready, set owner's action mounting to "key none"
         FOREACHINLIST( CButtonAction, ba_lnNode, m_ctrlControls.ctrl_lhButtonActions, itButtonAction)
         {

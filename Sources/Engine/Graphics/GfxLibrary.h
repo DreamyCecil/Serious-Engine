@@ -317,6 +317,10 @@ public:
   void CreateWorkCanvas( PIX pixWidth, PIX pixHeight, CDrawPort **ppdpNew);         // Create a work canvas
   void DestroyWorkCanvas( CDrawPort *pdpOld);                                       // Destroy a work canvas
 
+#if SE1_WIN && SE1_PREFER_SDL
+  void CreateWindowCanvas(HWND hWnd, CViewPort **ppvpNew, CDrawPort **ppdpNew); // [Cecil] TEMP: Dummy method for SDL
+#endif
+
   // simple benchmark routine
   void Benchmark( CViewPort *pvp, CDrawPort *pdp);
 };

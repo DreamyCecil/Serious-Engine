@@ -307,7 +307,8 @@ void PointToIconSpace(CPoint &pt, CTIButton *ptib)
 
 void PointToScreenSpace(CPoint &pt, CDrawPort *pdp)
 {
-  HWND hWnd=pdp->dp_Raster->ra_pvpViewPort->vp_hWnd;
+  // [Cecil] FIXME: Use SDL methods instead of passing the native handle
+  HWND hWnd = pdp->dp_Raster->ra_pvpViewPort->vp_hWnd.GetNativeHandle();
   ClientToScreen(hWnd, &pt);
 }
 
