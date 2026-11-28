@@ -323,8 +323,19 @@ public:
   void GetLine_t(char *strBuffer, SLONG slBufferSize, char cDelimiter='\n'); // throw char *
   void GetLine_t(CTString &strLine, char cDelimiter='\n'); // throw char *
 
-  CChunkID GetID_t(void); // throw char *
+  // [Cecil] Retrieve chunk ID as a raw value
+  ULONG GetRawID_t(void);
+
+  // [Cecil] Wrapper for compatibility
+  __forceinline CChunkID GetID_t(void) {
+    return CChunkID(GetRawID_t());
+  };
+
   CChunkID PeekID_t(void); // throw char *
+
+  // [Cecil] Checks whether the stream is currently at some chunk and advances forward if it is
+  bool PassID_t(CChunkID cid);
+
   void ExpectID_t(CChunkID cidExpected); // throw char *
   void ExpectKeyword_t(const CTString &strKeyword); // throw char *
   SLONG ReadChunkSize_t(void); // throw char *

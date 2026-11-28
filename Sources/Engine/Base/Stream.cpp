@@ -590,14 +590,14 @@ void CTStream::FPrintF_internal_t(const char *strFormat, ...) // throw char *
 /////////////////////////////////////////////////////////////////////////////
 // Chunk reading/writing methods
 
-CChunkID CTStream::GetID_t(void) // throws char *
-{
-  CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
+// [Cecil] Retrieve chunk ID as a raw value
+ULONG CTStream::GetRawID_t(void) {
+  CTSingleLock slStrm(&_csStreams, TRUE);
 
   ULONG ulID;
   *this >> ulID;
-  return CChunkID(ulID);
-}
+  return ulID;
+};
 
 CChunkID CTStream::PeekID_t(void) // throw char *
 {
@@ -612,6 +612,22 @@ CChunkID CTStream::PeekID_t(void) // throw char *
 
   return CChunkID(ulID);
 }
+
+// [Cecil] Checks whether the stream is currently at some chunk and advances forward if it is
+bool CTStream::PassID_t(CChunkID cid) {
+  CTSingleLock slStrm(&_csStreams, TRUE);
+
+  // Read the chunk ID
+  ULONG ulID;
+  *this >> ulID;
+
+  // Matching
+  if (cid == CChunkID(ulID)) return true;
+
+  // Go back if mismatching
+  Seek_t(-(SLONG)sizeof(ulID), SD_CUR);
+  return false;
+};
 
 void CTStream::ExpectID_t(CChunkID cidExpected) // throws char *
 {
