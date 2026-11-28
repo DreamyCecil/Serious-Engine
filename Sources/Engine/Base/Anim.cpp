@@ -1102,9 +1102,9 @@ void CAnimObject::Write_t( CTStream *pstr) // throw char *
 {
   (*pstr).WriteID_t("ANOB");
   *pstr << (FLOAT)ao_tmAnimStart;
-	(*pstr).WriteRawChunk_t( &ao_iCurrentAnim, sizeof( INDEX));
-	(*pstr).WriteRawChunk_t( &ao_iLastAnim, sizeof( INDEX));
-	(*pstr).WriteRawChunk_t( &ao_ulFlags, sizeof( INDEX));
+  *pstr << ao_iCurrentAnim;
+  *pstr << ao_iLastAnim;
+  *pstr << ao_ulFlags;
 };
 
 void CAnimObject::Read_t( CTStream *pstr) // throw char *
@@ -1114,15 +1114,15 @@ void CAnimObject::Read_t( CTStream *pstr) // throw char *
     *pstr >> fDummy;
     ao_tmAnimStart = (SECOND)fDummy;
 
-	  (*pstr).ReadRawChunk_t( &ao_iCurrentAnim, sizeof( INDEX));
-	  (*pstr).ReadRawChunk_t( &ao_iLastAnim, sizeof( INDEX));
-	  (*pstr).ReadRawChunk_t( &ao_ulFlags, sizeof( INDEX));
+    *pstr >> ao_iCurrentAnim;
+    *pstr >> ao_iLastAnim;
+    *pstr >> ao_ulFlags;
   } else {
     FLOAT fDummy;
     *pstr >> fDummy;
     ao_tmAnimStart = (SECOND)fDummy;
 
-	  (*pstr).ReadRawChunk_t( &ao_iCurrentAnim, sizeof( INDEX));
+    *pstr >> ao_iCurrentAnim;
     ao_iLastAnim = ao_iCurrentAnim;
     ao_ulFlags = 0;
   }

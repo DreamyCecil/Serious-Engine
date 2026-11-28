@@ -340,7 +340,10 @@ void CShadowMap::Read_old_t(CTStream *pstrm) // throw char *
   Clear();
   // read shadow map header
   //  pstrm->ExpectID_t("CTSM"); // read in Read_t()
-  if( pstrm->ReadChunkSize_t() != 5*4) throw( TRANS("Invalid shadow cluster map file."));
+
+  SLONG slSize;
+  *pstrm >> slSize;
+  if (slSize != 5 * 4) ThrowF_t("%s", TRANS("Invalid shadow cluster map file."));
 
   *pstrm >> sm_iFirstMipLevel;
   INDEX iNoOfMipmaps;

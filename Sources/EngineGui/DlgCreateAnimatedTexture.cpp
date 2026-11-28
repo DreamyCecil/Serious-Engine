@@ -92,7 +92,7 @@ void CDlgCreateAnimatedTexture::RefreshTexture(void)
     CTString strEditScript = MfcStringToCT(m_strEditScript);
     char *pScript = (char *)AllocMemory(strEditScript.Length() + 1);
     strcpy(pScript, strEditScript.ConstData());
-    fileScript.WriteRawChunk_t(pScript, strEditScript.Length() + 1);
+    fileScript.Write_t(pScript, strEditScript.Length() + 1);
     fileScript.Close();
     FreeMemory( pScript);
   

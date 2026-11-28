@@ -590,7 +590,7 @@ void CTStream::FPrintF_internal_t(const char *strFormat, ...) // throw char *
 /////////////////////////////////////////////////////////////////////////////
 // Chunk reading/writing methods
 
-// [Cecil] Retrieve chunk ID as a raw value
+// [Cecil] Read chunk ID as a raw value
 ULONG CTStream::GetRawID_t(void) {
   CTSingleLock slStrm(&_csStreams, TRUE);
 
@@ -599,8 +599,8 @@ ULONG CTStream::GetRawID_t(void) {
   return ulID;
 };
 
-CChunkID CTStream::PeekID_t(void) // throw char *
-{
+// Read chunk ID as FourCC and rewind back for checking incoming data
+CChunkID CTStream::PeekID_t(void) {
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
 
   // read the chunk id
@@ -611,9 +611,9 @@ CChunkID CTStream::PeekID_t(void) // throw char *
   Seek_t(-(SLONG)sizeof(ulID), SD_CUR);
 
   return CChunkID(ulID);
-}
+};
 
-// [Cecil] Checks whether the stream is currently at some chunk and advances forward if it is
+// [Cecil] Check whether the stream is currently at some chunk and advance forward if it is
 bool CTStream::PassID_t(CChunkID cid) {
   CTSingleLock slStrm(&_csStreams, TRUE);
 
@@ -629,8 +629,8 @@ bool CTStream::PassID_t(CChunkID cid) {
   return false;
 };
 
-void CTStream::ExpectID_t(CChunkID cidExpected) // throws char *
-{
+// Read chunk ID as FourCC and verify it against the expected chunk ID
+void CTStream::ExpectID_t(CChunkID cidExpected) {
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
 
   CChunkID cidToCompare;
@@ -640,9 +640,10 @@ void CTStream::ExpectID_t(CChunkID cidExpected) // throws char *
     ThrowF_t(TRANS("Chunk ID validation failed.\nExpected ID \"%s\" but found \"%s\"\n"),
       cidExpected.ToChars().data(), cidToCompare.ToChars().data());
   }
-}
-void CTStream::ExpectKeyword_t(const CTString &strKeyword) // throw char *
-{
+};
+
+// Read a certain string at the current position in text data and throw if it doesn't match
+void CTStream::ExpectKeyword_t(const CTString &strKeyword) {
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
 
   // check that the keyword is present
@@ -655,107 +656,35 @@ void CTStream::ExpectKeyword_t(const CTString &strKeyword) // throw char *
       ThrowF_t(TRANS("Expected keyword %s not found"), strKeyword.ConstData());
     }
   }
-}
-
-
-SLONG CTStream::ReadChunkSize_t(void) // throws char *
-{
-  CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
-
-  SLONG chunkSize;
-
-  Read_t( (char *) &chunkSize, sizeof( SLONG));
-  return( chunkSize);
-}
-
-void CTStream::ReadRawChunk_t(void *pvBuffer, SLONG slSize)  // throws char *
-{
-  CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
-
-  Read_t((char *)pvBuffer, slSize);
-}
-
-void CTStream::ReadChunk_t(void *pvBuffer, SLONG slExpectedSize) // throws char *
-{
-  CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
-
-  if( slExpectedSize != ReadChunkSize_t())
-    throw TRANS("Chunk size not equal as expected size");
-  Read_t((char *)pvBuffer, slExpectedSize);
-}
-
-void CTStream::ReadFullChunk_t(CChunkID cidExpected, void *pvBuffer, SLONG slExpectedSize) // throws char *
-{
-  CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
-
-  ExpectID_t( cidExpected);
-  ReadChunk_t( pvBuffer, slExpectedSize);
 };
 
-void* CTStream::ReadChunkAlloc_t(SLONG slSize) // throws char *
-{
+// Read size of written data and ensure that it matches expected size before reading a block of data of that size
+void CTStream::ReadSizedData_t(void *pvBuffer, size_t ctExpectedSize) {
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
 
-  UBYTE *buffer;
-  SLONG chunkSize;
+  // [Cecil] Read as 32-bit for compatibility
+  ULONG ulSize;
+  *this >> ulSize;
+  ASSERT(ulSize <= 0x7FFFFFFFUL); // [Cecil] SLONG limit
 
-  if( slSize != 0)
-    chunkSize = slSize;
-  else
-    chunkSize = ReadChunkSize_t(); // throws char *
-  buffer = (UBYTE *) AllocMemory( chunkSize);
-  if( buffer == NULL)
-    throw TRANS("ReadChunkAlloc: Unable to allocate needed amount of memory.");
-  Read_t((char *)buffer, chunkSize); // throws char *
-  return buffer;
-}
-void CTStream::ReadStream_t(CTStream &strmOther) // throw char *
-{
+  if (ctExpectedSize != ulSize) ThrowF_t("%s", TRANS("Chunk size not equal as expected size"));
+  Read_t(pvBuffer, ctExpectedSize);
+};
+
+// Write chunk ID as FourCC
+void CTStream::WriteID_t(CChunkID cidSave) {
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
-
-  // implement this !!!! @@@@
-}
-
-void CTStream::WriteID_t(CChunkID cidSave) // throws char *
-{
-  CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
-
   *this << cidSave;
-}
+};
 
-void CTStream::WriteSize_t(SLONG slSize) // throws char *
-{
+// Write specified size followed by a block of data of that size
+void CTStream::WriteSizedData_t(void *pvBuffer, size_t ctSize) {
   CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
+  ASSERT(ctSize <= 0x7FFFFFFFUL); // [Cecil] SLONG limit
 
-  Write_t( (char *)&slSize, sizeof( SLONG));
-}
-
-void CTStream::WriteRawChunk_t(void *pvBuffer, SLONG slSize) // throws char *
-{
-  CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
-
-  Write_t( (char *)pvBuffer, slSize);
-}
-
-void CTStream::WriteChunk_t(void *pvBuffer, SLONG slSize) // throws char *
-{
-  CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
-
-  WriteSize_t( slSize);
-  WriteRawChunk_t( pvBuffer, slSize);
-}
-
-void CTStream::WriteFullChunk_t(CChunkID cidSave, void *pvBuffer, SLONG slSize) // throws char *
-{
-  CTSingleLock slStrm(&_csStreams, TRUE); // [Cecil]
-
-  WriteID_t( cidSave); // throws char *
-  WriteChunk_t( pvBuffer, slSize); // throws char *
-}
-void CTStream::WriteStream_t(CTStream &strmOther) // throw char *
-{
-  // implement this !!!! @@@@
-}
+  *this << static_cast<ULONG>(ctSize); // [Cecil] Written as 32-bit for compatibility
+  Write_t(pvBuffer, ctSize);
+};
 
 // whether or not the given pointer is coming from this stream (mainly used for exception handling)
 BOOL CTStream::PointerInStream(void* pPointer)

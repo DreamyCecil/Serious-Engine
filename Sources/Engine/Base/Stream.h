@@ -323,7 +323,7 @@ public:
   void GetLine_t(char *strBuffer, SLONG slBufferSize, char cDelimiter='\n'); // throw char *
   void GetLine_t(CTString &strLine, char cDelimiter='\n'); // throw char *
 
-  // [Cecil] Retrieve chunk ID as a raw value
+  // [Cecil] Read chunk ID as a raw value
   ULONG GetRawID_t(void);
 
   // [Cecil] Wrapper for compatibility
@@ -331,26 +331,26 @@ public:
     return CChunkID(GetRawID_t());
   };
 
-  CChunkID PeekID_t(void); // throw char *
+  // Read chunk ID as FourCC and rewind back for checking incoming data
+  CChunkID PeekID_t(void);
 
-  // [Cecil] Checks whether the stream is currently at some chunk and advances forward if it is
+  // [Cecil] Check whether the stream is currently at some chunk and advance forward if it is
   bool PassID_t(CChunkID cid);
 
-  void ExpectID_t(CChunkID cidExpected); // throw char *
-  void ExpectKeyword_t(const CTString &strKeyword); // throw char *
-  SLONG ReadChunkSize_t(void); // throw char *
-  void ReadRawChunk_t(void *pvBuffer, SLONG slSize); // throw char *
-  void ReadChunk_t(void *pvBuffer, SLONG slExpectedSize); // throw char *
-  void ReadFullChunk_t(CChunkID cidExpected, void *pvBuffer, SLONG slExpectedSize); // throw char *
-  void *ReadChunkAlloc_t(SLONG slSize=0); // throw char *
-  void ReadStream_t(CTStream &strmOther); // throw char *
+  // Read chunk ID as FourCC and verify it against the expected chunk ID
+  void ExpectID_t(CChunkID cidExpected);
 
-  void WriteID_t(CChunkID cidSave); // throw char *
-  void WriteSize_t(SLONG slSize); // throw char *
-  void WriteRawChunk_t(void *pvBuffer, SLONG slSize); // throw char *  // doesn't write length
-  void WriteChunk_t(void *pvBuffer, SLONG slSize); // throw char *
-  void WriteFullChunk_t(CChunkID cidSave, void *pvBuffer, SLONG slSize); // throw char *
-  void WriteStream_t(CTStream &strmOther); // throw char *
+  // Read a certain string at the current position in text data and throw if it doesn't match
+  void ExpectKeyword_t(const CTString &strKeyword);
+
+  // Read size of written data and ensure that it matches expected size before reading a block of data of that size
+  void ReadSizedData_t(void *pvBuffer, size_t ctExpectedSize);
+
+  // Write chunk ID as FourCC
+  void WriteID_t(CChunkID cidSave);
+
+  // Write specified size followed by a block of data of that size
+  void WriteSizedData_t(void *pvBuffer, size_t ctSize);
 
   // whether or not the given pointer is coming from this stream (mainly used for exception handling)
   virtual BOOL PointerInStream(void* pPointer);

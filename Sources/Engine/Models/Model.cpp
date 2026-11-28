@@ -517,7 +517,9 @@ void ModelPolygon::Read_t( CTStream *pFile)  // throw char *
   ULONG ulDummy;
 
   if (pFile->PassID_t("MDPL")) {
-    pFile->ReadFullChunk_t("IMPV", &ctVertices, sizeof(INDEX));
+    pFile->ExpectID_t("IMPV");
+    pFile->ReadSizedData_t(&ctVertices, sizeof(INDEX));
+
     mp_PolygonVertices.New( ctVertices);
 
     {FOREACHINSTATICARRAY(mp_PolygonVertices, ModelPolygonVertex, it)
@@ -863,15 +865,17 @@ void ModelMipInfo::Write_t( CTStream *pFile)  // throw char *
   INDEX iMembersCt;
 
   // Save count, call write for array of model polygons
-  pFile->WriteFullChunk_t("IPOL", &mmpi_PolygonsCt, sizeof(INDEX));
+  pFile->WriteID_t("IPOL");
+  pFile->WriteSizedData_t(&mmpi_PolygonsCt, sizeof(INDEX)); // [Cecil] FIXME: Redundant size serialization
+
   {FOREACHINSTATICARRAY(mmpi_Polygons, ModelPolygon, it)
     { it.Current().Write_t( pFile);}}
 
   // Save count, array of texture vertices
   iMembersCt = mmpi_TextureVertices.Count();
   (*pFile) << iMembersCt;
-  pFile->WriteFullChunk_t("TXV2", &mmpi_TextureVertices[ 0], iMembersCt *
-                           sizeof(struct ModelTextureVertex));
+  pFile->WriteID_t("TXV2");
+  pFile->WriteSizedData_t(&mmpi_TextureVertices[0], iMembersCt * sizeof(ModelTextureVertex));
 
   // Save count, call write for array of mapping surfaces
   iMembersCt = mmpi_MappingSurfaces.Count();
@@ -890,10 +894,10 @@ void ModelMipInfo::Write_t( CTStream *pFile)  // throw char *
     // write no of occupied polygons
     INDEX ctOccupied = mmpi_aPolygonsPerPatch[iPatch].ppp_iPolygons.Count();
     (*pFile) << ctOccupied;
-    if( ctOccupied != 0)
-    {
-      pFile->WriteFullChunk_t("OCPL",
-        &mmpi_aPolygonsPerPatch[iPatch].ppp_iPolygons[ 0], ctOccupied * sizeof(INDEX));
+
+    if (ctOccupied != 0) {
+      pFile->WriteID_t("OCPL");
+      pFile->WriteSizedData_t(&mmpi_aPolygonsPerPatch[iPatch].ppp_iPolygons[0], ctOccupied * sizeof(INDEX));
     }
   }
 }
@@ -909,7 +913,9 @@ void ModelMipInfo::Read_t(CTStream *pFile,
   INDEX iMembersCt;
 
   // Load count, allocate array and call Read for array of model polygons
-  pFile->ReadFullChunk_t("IPOL", &mmpi_PolygonsCt, sizeof(INDEX));
+  pFile->ExpectID_t("IPOL");
+  pFile->ReadSizedData_t(&mmpi_PolygonsCt, sizeof(INDEX));
+
   mmpi_Polygons.New( mmpi_PolygonsCt);
   {FOREACHINSTATICARRAY(mmpi_Polygons, ModelPolygon, it)
   {
@@ -928,8 +934,8 @@ void ModelMipInfo::Read_t(CTStream *pFile,
     (*pFile) >> ulDummySize;
     // if bump normals are saved (new format)
     if (idChunk == "TXV2") {
-      pFile->ReadRawChunk_t( &mmpi_TextureVertices[ 0], iMembersCt *
-                             sizeof(struct ModelTextureVertex));
+      pFile->Read_t(&mmpi_TextureVertices[0], iMembersCt * sizeof(ModelTextureVertex));
+
     } else {
       // bump normals are not saved
       for( INDEX iVertex = 0; iVertex<iMembersCt; iVertex++)
@@ -1005,8 +1011,9 @@ void ModelMipInfo::Read_t(CTStream *pFile,
         if( ctOccupied != 0)
         {
           mmpi_aPolygonsPerPatch[iPatch].ppp_iPolygons.New( ctOccupied);
-          pFile->ReadFullChunk_t("OCPL",
-            &mmpi_aPolygonsPerPatch[iPatch].ppp_iPolygons[ 0], ctOccupied * sizeof(INDEX));
+
+          pFile->ExpectID_t("OCPL");
+          pFile->ReadSizedData_t(&mmpi_aPolygonsPerPatch[iPatch].ppp_iPolygons[0], ctOccupied * sizeof(INDEX));
         }
       }
     }
@@ -1165,31 +1172,40 @@ void CModelData::Write_t( CTStream *pFile)  // throw char *
   pFile->Write_t( &md_Flags, sizeof(ULONG));
 
   // Save vertices and frames ct
-  pFile->WriteFullChunk_t("IVTX", &md_VerticesCt, sizeof(INDEX));
-  pFile->WriteFullChunk_t("IFRM", &md_FramesCt, sizeof(INDEX));
+  pFile->WriteID_t("IVTX");
+  pFile->WriteSizedData_t(&md_VerticesCt, sizeof(INDEX)); // [Cecil] FIXME: Redundant size serialization
+
+  pFile->WriteID_t("IFRM");
+  pFile->WriteSizedData_t(&md_FramesCt, sizeof(INDEX)); // [Cecil] FIXME: Redundant size serialization
 
   // write array of 8-bit or 16-bit compressed vertices
   if (md_Flags & MF_COMPRESSED_16BIT) {
-    pFile->WriteFullChunk_t("AV17", &md_FrameVertices16[ 0], md_VerticesCt * md_FramesCt *
-                           sizeof(struct ModelFrameVertex16));
+    pFile->WriteID_t("AV17");
+    pFile->WriteSizedData_t(&md_FrameVertices16[0], md_VerticesCt * md_FramesCt * sizeof(ModelFrameVertex16));
   } else {
-    pFile->WriteFullChunk_t("AFVX", &md_FrameVertices8[ 0], md_VerticesCt * md_FramesCt *
-                           sizeof(struct ModelFrameVertex8));
+    pFile->WriteID_t("AFVX");
+    pFile->WriteSizedData_t(&md_FrameVertices8[0], md_VerticesCt * md_FramesCt * sizeof(ModelFrameVertex8));
   }
+
   // Save frame info array
-  pFile->WriteFullChunk_t("AFIN", &md_FrameInfos[ 0], md_FramesCt *
-                         sizeof(struct ModelFrameInfo));
+  pFile->WriteID_t("AFIN");
+  pFile->WriteSizedData_t(&md_FrameInfos[0], md_FramesCt * sizeof(ModelFrameInfo));
+
   // Save frame main mip vertices array
-  pFile->WriteFullChunk_t("AMMV", &md_MainMipVertices[ 0], md_VerticesCt *
-                         sizeof(FLOAT3D));
+  pFile->WriteID_t("AMMV");
+  pFile->WriteSizedData_t(&md_MainMipVertices[0], md_VerticesCt * sizeof(FLOAT3D));
+
   // Save vertex mip-mask array
-  pFile->WriteFullChunk_t("AVMK", &md_VertexMipMask[ 0], md_VerticesCt *
-                         sizeof(ULONG));
+  pFile->WriteID_t("AVMK");
+  pFile->WriteSizedData_t(&md_VertexMipMask[0], md_VerticesCt * sizeof(ULONG));
+
   // Save mip levels counter
-  pFile->WriteFullChunk_t("IMIP", &md_MipCt, sizeof(INDEX));
+  pFile->WriteID_t("IMIP");
+  pFile->WriteSizedData_t(&md_MipCt, sizeof(INDEX)); // [Cecil] FIXME: Redundant size serialization
 
   // Save mip factors array
-  pFile->WriteFullChunk_t("FMIP", &md_MipSwitchFactors[ 0], MAX_MODELMIPS * sizeof(float));
+  pFile->WriteID_t("FMIP");
+  pFile->WriteSizedData_t(md_MipSwitchFactors, sizeof(md_MipSwitchFactors));
 
   // Save all model mip infos
   for( i=0; i<md_MipCt; i++) md_MipInfos[ i].Write_t( pFile);
@@ -1199,8 +1215,11 @@ void CModelData::Write_t( CTStream *pFile)  // throw char *
   for( INDEX iPatch=0; iPatch<MAX_TEXTUREPATCHES; iPatch++) md_mpPatches[ iPatch].Write_t(pFile);
 
   // Save texture width and height in MEX-es
-  pFile->WriteFullChunk_t("STXW", &md_Width, sizeof(MEX));
-  pFile->WriteFullChunk_t("STXH", &md_Height, sizeof(MEX));
+  pFile->WriteID_t("STXW");
+  pFile->WriteSizedData_t(&md_Width, sizeof(MEX)); // [Cecil] FIXME: Redundant size serialization
+
+  pFile->WriteID_t("STXH");
+  pFile->WriteSizedData_t(&md_Height, sizeof(MEX)); // [Cecil] FIXME: Redundant size serialization
 
   // Save value for shading type
   pFile->Write_t( &md_ShadowQuality, sizeof(SLONG));
@@ -1237,16 +1256,17 @@ void CModelData::Write_t( CTStream *pFile)  // throw char *
 
   // Save color names (get count of valid names, write count and then write existing names)
   INDEX iValidColorsCt = 0;
-  for( i=0; i<MAX_COLOR_NAMES; i++)
-    if( md_ColorNames[ i] != "")
-      iValidColorsCt++;
-  pFile->WriteFullChunk_t("ICLN", &iValidColorsCt, sizeof(INDEX));
-  for( i=0; i<MAX_COLOR_NAMES; i++)
-  {
-    if( md_ColorNames[ i] != "")
-    {
-      *pFile << i;
-      *pFile << md_ColorNames[ i];
+
+  for (i = 0; i < MAX_COLOR_NAMES; i++) {
+    if (md_ColorNames[i] != "") iValidColorsCt++;
+  }
+
+  pFile->WriteID_t("ICLN");
+  pFile->WriteSizedData_t(&iValidColorsCt, sizeof(INDEX)); // [Cecil] FIXME: Redundant size serialization
+
+  for (i = 0; i < MAX_COLOR_NAMES; i++) {
+    if (md_ColorNames[i] != "") {
+      *pFile << i << md_ColorNames[i];
     }
   }
 
@@ -1360,63 +1380,69 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
   }
 
   // Read vertices and frames ct
-  pFile->ReadFullChunk_t("IVTX", &md_VerticesCt, sizeof(INDEX));
+  pFile->ExpectID_t("IVTX");
+  pFile->ReadSizedData_t(&md_VerticesCt, sizeof(INDEX));
+
   md_TransformedVertices.New( md_VerticesCt);
-  pFile->ReadFullChunk_t("IFRM", &md_FramesCt, sizeof(INDEX));
+
+  pFile->ExpectID_t("IFRM");
+  pFile->ReadSizedData_t(&md_FramesCt, sizeof(INDEX));
 
   // read array of 8-bit or 16-bit compressed vertices
   if( md_Flags & MF_COMPRESSED_16BIT)
   {
     md_FrameVertices16.New( md_VerticesCt * md_FramesCt);
-    CChunkID cidVerticesChunk = pFile->PeekID_t();
+
     // if we are loading model in old 16-bit compressed format (normals use 1 byte)
-    if (cidVerticesChunk == "AV16")
-    {
-      CChunkID cidDummy = pFile->GetID_t();
+    if (pFile->PassID_t("AV16")) {
       ULONG ulDummy;
       // skip chunk size
       *pFile >> ulDummy;
       for( INDEX iVtx=0; iVtx<md_VerticesCt * md_FramesCt; iVtx++)
       {
-        pFile->ReadRawChunk_t( &md_FrameVertices16[iVtx], sizeof(struct ModelFrameVertex16_old));
+        pFile->Read_t(&md_FrameVertices16[iVtx], sizeof(ModelFrameVertex16_old));
         // convert 8-bit normal from index into normal defined using heading and pitch
         INDEX i8BitNormalIndex = md_FrameVertices16[iVtx].mfv_ubNormH;
         const FLOAT3D &vNormal = avGouraudNormals[i8BitNormalIndex];
         CompressNormal_HQ( vNormal, md_FrameVertices16[iVtx].mfv_ubNormH, md_FrameVertices16[iVtx].mfv_ubNormP);
       }
-    }
+
     // load new 16-bit compressed format (normals use 2 byte) model
-    else if (cidVerticesChunk == "AV17")
-    {
-      pFile->ReadFullChunk_t("AV17", &md_FrameVertices16[ 0], md_VerticesCt * md_FramesCt *
-                             sizeof(struct ModelFrameVertex16));
+    } else if (pFile->PassID_t("AV17")) {
+      pFile->ReadSizedData_t(&md_FrameVertices16[0], md_VerticesCt * md_FramesCt * sizeof(ModelFrameVertex16));
+
+    } else {
+      ThrowF_t(TRANS("Expecting chunk ID for model frame vertices but found %s"), pFile->GetID_t().ToChars().data());
     }
-    else
-    {
-      ThrowF_t(TRANS("Expecting chunk ID for model frame vertices but found %s"), cidVerticesChunk.ToChars().data());
-    }
-  }
-  else
-  {
+
+  } else {
     md_FrameVertices8.New( md_VerticesCt * md_FramesCt);
-    pFile->ReadFullChunk_t("AFVX", &md_FrameVertices8[ 0], md_VerticesCt * md_FramesCt *
-                           sizeof(struct ModelFrameVertex8));
+    pFile->ExpectID_t("AFVX");
+    pFile->ReadSizedData_t(&md_FrameVertices8[0], md_VerticesCt * md_FramesCt * sizeof(ModelFrameVertex8));
   }
 
   // Allocate and Read frame info array
   md_FrameInfos.New( md_FramesCt);
-  pFile->ReadFullChunk_t("AFIN", &md_FrameInfos[0], md_FramesCt * sizeof(struct ModelFrameInfo));
+  pFile->ExpectID_t("AFIN");
+  pFile->ReadSizedData_t(&md_FrameInfos[0], md_FramesCt * sizeof(struct ModelFrameInfo));
+
   // Allocate Read frame main mip vertices array
   md_MainMipVertices.New( md_VerticesCt);
-  pFile->ReadFullChunk_t("AMMV", &md_MainMipVertices[0], md_VerticesCt * sizeof(FLOAT3D));
+  pFile->ExpectID_t("AMMV");
+  pFile->ReadSizedData_t(&md_MainMipVertices[0], md_VerticesCt * sizeof(FLOAT3D));
+
   // Allocate and Read vertex mip-mask array
   md_VertexMipMask.New( md_VerticesCt);
-  pFile->ReadFullChunk_t("AVMK", &md_VertexMipMask[0], md_VerticesCt * sizeof(ULONG));
+  pFile->ExpectID_t("AVMK");
+  pFile->ReadSizedData_t(&md_VertexMipMask[0], md_VerticesCt * sizeof(ULONG));
 
   // Read mip levels counter
-  pFile->ReadFullChunk_t("IMIP", &md_MipCt, sizeof(INDEX));
+  pFile->ExpectID_t("IMIP");
+  pFile->ReadSizedData_t(&md_MipCt, sizeof(INDEX));
+
   // Read mip factors array
-  pFile->ReadFullChunk_t("FMIP", &md_MipSwitchFactors[0], MAX_MODELMIPS * sizeof(float));
+  pFile->ExpectID_t("FMIP");
+  pFile->ReadSizedData_t(md_MipSwitchFactors, sizeof(md_MipSwitchFactors));
 
   // Read all model mip infos
   INDEX ctMipsRejected=0;
@@ -1444,7 +1470,8 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
   if (cidPatchChunkID == "STMK")
   {
     ULONG ulOldExistingPatches;
-    pFile->ReadFullChunk_t("STMK", &ulOldExistingPatches, sizeof(ULONG));
+    pFile->ExpectID_t("STMK");
+    pFile->ReadSizedData_t(&ulOldExistingPatches, sizeof(ULONG));
 
     for( INDEX iPatch=0; iPatch<MAX_TEXTUREPATCHES; iPatch++)
     {
@@ -1485,8 +1512,11 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
   }
 
   // Read texture width and height in MEX-es
-  pFile->ReadFullChunk_t("STXW", &md_Width, sizeof(MEX));
-  pFile->ReadFullChunk_t("STXH", &md_Height, sizeof(MEX));
+  pFile->ExpectID_t("STXW");
+  pFile->ReadSizedData_t(&md_Width, sizeof(MEX));
+
+  pFile->ExpectID_t("STXH");
+  pFile->ReadSizedData_t(&md_Height, sizeof(MEX));
 
   // in old patch format, now patch postiions are loaded
   if (cidPatchChunkID == "STMK")
@@ -1611,7 +1641,9 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
 
   // Read color names (Read count, read existing names)
   INDEX iValidColorsCt;
-  pFile->ReadFullChunk_t("ICLN", &iValidColorsCt, sizeof(INDEX));
+  pFile->ExpectID_t("ICLN");
+  pFile->ReadSizedData_t(&iValidColorsCt, sizeof(INDEX));
+
   for( i=0; i<iValidColorsCt; i++)
   {
     INDEX iExistingColorName;

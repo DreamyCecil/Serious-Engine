@@ -31,12 +31,12 @@ CEmittedParticle::CEmittedParticle(void)
 
 void CEmittedParticle::Write_t( CTStream &strm)
 {
-  strm.WriteRawChunk_t( this, sizeof(CEmittedParticle));
+  strm.Write_t(this, sizeof(CEmittedParticle));
 }
 
 void CEmittedParticle::Read_t( CTStream &strm)
 {
-  strm.ReadRawChunk_t( this, sizeof(CEmittedParticle));
+  strm.Read_t(this, sizeof(CEmittedParticle));
 }
 
 CEmiter::CEmiter(void)
