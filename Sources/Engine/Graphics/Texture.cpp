@@ -668,7 +668,8 @@ static BOOL IsGray( ULONG *pulMipmap, INDEX pixMipSize)
   return TRUE;
 }
 
-
+// [Cecil] Current texture data version
+static constexpr INDEX _iTextureDataVersion = 4;
 
 // reads 32/24-bit texture from file and eventually converts it to 8-bit pixel format
 void CTextureData::Read_t( CTStream *inFile)
@@ -684,212 +685,248 @@ void CTextureData::Read_t( CTStream *inFile)
   const BOOL bHasContext = (_pGfx->gl_ctRealTextureUnits>0);
 
   // read version
-  INDEX iVersion;
-  inFile->ExpectID_t( "TVER");
-  *inFile >> iVersion;
+  INDEX iCheckVersion;
+  inFile->ExpectID_t("TVER");
+  *inFile >> iCheckVersion;
 
   // check currently supported versions
-  if( iVersion!=4 && iVersion!=3) throw( TRANS("Invalid texture format version."));
-  
+  static_assert(_iTextureDataVersion == 4); // [Cecil] Sanity check for the current "new" format
+  if (iCheckVersion != 4 && iCheckVersion != 3) ThrowF_t("%s", TRANS("Invalid texture format version."));
+
+  // [Cecil] Version flag to replace comparison checks
+  const bool bOldVersion = (iCheckVersion != _iTextureDataVersion);
+
   // mark if this texture was loaded form the old format
-  if( iVersion==3) td_ulFlags |= TEX_WASOLD;
+  if (bOldVersion) td_ulFlags |= TEX_WASOLD;
   BOOL bResetEffectBuffers = FALSE;
   BOOL bFramesLoaded = FALSE;
   BOOL bAlphaChannel = FALSE;
-  // loop trough file and react according to chunk ID
-  do
-  {
-    // [Cecil] TODO: Replace with switch-case for each chunk ID
-    // obtain chunk id
-    CChunkID idChunk = inFile->GetID_t();
-    if (idChunk == "    ") {
-      // we should stop reading when an invalid chunk has been encountered
-      break;
-    }
 
-    // if this is chunk containing texture data
-    if (idChunk == "TDAT")
-    {
-      // read data describing texture
-      ULONG ulFlags=0;
-      INDEX ctMipLevels;
-      *inFile >> ulFlags;
-      *inFile >> td_mexWidth;
-      *inFile >> td_mexHeight;
-      *inFile >> td_ctFineMipLevels;
-      if( iVersion!=4) *inFile >> ctMipLevels;
-      *inFile >> td_iFirstMipLevel;
-      if( iVersion!=4) *inFile >> td_slFrameSize;
-      *inFile >> td_ctFrames;
-      // combine flags
-      td_ulFlags |= ulFlags;
-      bAlphaChannel = td_ulFlags&TEX_ALPHACHANNEL;
-      // determine frame size
-      if( iVersion==4) td_slFrameSize = GetMipmapOffset( 15, GetPixWidth(), GetPixHeight())
-                                      * BYTES_PER_TEXEL;
-    }
-    // if this is chunk containing raw frames
-    else if (idChunk == "FRMS") 
-    { 
-      // if no driver is present and texture is not static
-      if( !(bHasContext || td_ulFlags&TEX_STATIC))
-      { // determine frames' size
-        SLONG slSkipSize = td_slFrameSize;
-        if( iVersion==4) {
-          slSkipSize = GetPixWidth()*GetPixHeight();
-          if( bAlphaChannel) slSkipSize *=4;
-          else slSkipSize *=3;
-        } 
-        // just seek over frames (skip it)
-        inFile->Seek_t( slSkipSize*td_ctFrames, CTStream::SD_CUR);
-        continue;
-      }
-      // calculate texture size for corresponding texture format and allocate memory
-      SLONG slTexSize = td_slFrameSize * td_ctFrames;
-      td_pulFrames = (ULONG*)AllocMemory( slTexSize);
-      // if older version
-      if( iVersion==3) {
-        // alloc memory block and read mip-maps
-        inFile->Read_t( td_pulFrames, slTexSize);
-      } 
-      // if current version
-      else {
-        PIX pixFrameSizeOnDisk = GetPixWidth()*GetPixHeight();
-        for( INDEX iFr=0; iFr<td_ctFrames; iFr++)
-        { // loop thru frames
-          ULONG *pulCurrentFrame = td_pulFrames + (iFr * td_slFrameSize/BYTES_PER_TEXEL);
-          if( bAlphaChannel) {
-            // read texture with alpha channel from file
-            inFile->Read_t( pulCurrentFrame, pixFrameSizeOnDisk *4);
-          } else {
-            // read texture without alpha channel from file
-            inFile->Read_t( pulCurrentFrame, pixFrameSizeOnDisk *3);
-            // add opaque alpha channel
-            AddAlphaChannel( (UBYTE*)pulCurrentFrame, pulCurrentFrame, pixFrameSizeOnDisk);
+  // loop trough file and react according to chunk ID
+  do {
+    // [Cecil] Replaced with switch-case for each chunk ID
+    const ULONG ulID = inFile->GetRawID_t();
+
+    switch (ulID) {
+      // if this is chunk containing texture data
+      case CChunkID("TDAT").GetValue(): {
+        // read data describing texture
+        ULONG ulFlags;
+        INDEX ctDummyMipLevels;
+        *inFile >> ulFlags;
+        *inFile >> td_mexWidth;
+        *inFile >> td_mexHeight;
+        *inFile >> td_ctFineMipLevels;
+        if (bOldVersion) *inFile >> ctDummyMipLevels;
+        *inFile >> td_iFirstMipLevel;
+        if (bOldVersion) *inFile >> td_slFrameSize;
+        *inFile >> td_ctFrames;
+
+        // combine flags
+        td_ulFlags |= ulFlags;
+        bAlphaChannel = td_ulFlags&TEX_ALPHACHANNEL;
+
+        // determine frame size
+        if (!bOldVersion) {
+          td_slFrameSize = GetMipmapOffset(15, GetPixWidth(), GetPixHeight()) * BYTES_PER_TEXEL;
+        }
+      } break;
+
+      // if this is chunk containing raw frames
+      case CChunkID("FRMS").GetValue(): {
+        // if no driver is present and texture is not static
+        if (!bHasContext && !(td_ulFlags & TEX_STATIC)) {
+          // determine frames' size
+          SLONG slSkipSize = td_slFrameSize;
+
+          if (!bOldVersion) {
+            slSkipSize = GetPixWidth() * GetPixHeight();
+            slSkipSize *= (bAlphaChannel ? 4 : 3);
+          } 
+
+          // just seek over frames (skip it)
+          inFile->Seek_t(slSkipSize * td_ctFrames, CTStream::SD_CUR);
+          continue;
+        }
+
+        // calculate texture size for corresponding texture format and allocate memory
+        const SLONG slTexSize = td_slFrameSize * td_ctFrames;
+        td_pulFrames = (ULONG *)AllocMemory(slTexSize);
+
+        // if older version
+        if (bOldVersion) {
+          // alloc memory block and read mip-maps
+          inFile->Read_t(td_pulFrames, slTexSize);
+
+        // if current version
+        } else {
+          const PIX pixFrameSizeOnDisk = GetPixWidth() * GetPixHeight();
+
+          // loop thru frames
+          for (INDEX iFr = 0; iFr < td_ctFrames; iFr++) {
+            ULONG *pulCurrentFrame = td_pulFrames + (iFr * td_slFrameSize / BYTES_PER_TEXEL);
+
+            if (bAlphaChannel) {
+              // read texture with alpha channel from file
+              inFile->Read_t(pulCurrentFrame, pixFrameSizeOnDisk * 4);
+
+            } else {
+              // read texture without alpha channel from file
+              inFile->Read_t(pulCurrentFrame, pixFrameSizeOnDisk * 3);
+              // add opaque alpha channel
+              AddAlphaChannel((UBYTE*)pulCurrentFrame, pulCurrentFrame, pixFrameSizeOnDisk);
+            }
           }
         }
-      }
-      bFramesLoaded = TRUE;
-    }
-    // if this is chunk containing texture animation data
-    else if (idChunk == "ANIM")
-    {
-      // read corresponding animation(s)
-      CAnimData::Read_t( inFile);
-    }
-    // if this is chunk containing base texture name
-    else if (idChunk == "BAST")
-    {
-      CTFileName fnBaseTexture;
-      // read file name of base texture
-      inFile->ReadFileName(fnBaseTexture);
-      // if there is base texture, obtain it
-      if( fnBaseTexture != "") {
-        // must not be the same as base texture
-        CTFileName fnTex = inFile->GetFilePath(); // [Cecil] Relative file path
-        if( fnTex == fnBaseTexture) {
-          // generate exception
-          ThrowF_t(TRANS("Texture \"%s\" has same name as its base texture."), fnTex.ConstData());
-        } else {
-          // obtain base texture
-          td_ptdBaseTexture = _pTextureStock->Obtain_t( fnBaseTexture);
-        }
-      }
-      // force base to be static by default
-      td_ptdBaseTexture->Force(TEX_STATIC);
-    }
-    // if this is chunk containing saved effect buffers
-    else if (idChunk == "FXBF") 
-    { // skip chunk in old versions
-      bResetEffectBuffers = TRUE;
-      if( iVersion!=4) {
-        inFile->Seek_t( 2* GetPixWidth()*GetPixHeight() *sizeof(SWORD), CTStream::SD_CUR);
-      } else {
-        ASSERT( td_pixBufferWidth>0 && td_pixBufferHeight>0);
-        ULONG ulSize = AllocEffectBuffers(this);
-        if( td_ptegEffect->IsWater()) ulSize*=2;
-        inFile->Seek_t( 2*ulSize, CTStream::SD_CUR);
-      }
-    }
-    else if (idChunk == "FXB2") 
-    { // read effect buffers
-      ASSERT( td_pixBufferWidth>0 && td_pixBufferHeight>0);
-      ULONG ulSize = AllocEffectBuffers(this);
-      inFile->Read_t( td_pubBuffer1, ulSize);
-      inFile->Read_t( td_pubBuffer2, ulSize);
-    }
-    // if this is chunk containing effect data
-    else if (idChunk == "FXDT")
-    { // read effect class
-      ULONG ulGlobalEffect;
-      *inFile >> ulGlobalEffect;
-      // read effect buffer dimensions
-      if( iVersion==4) *inFile >> td_pixBufferWidth;
-      if( iVersion==4) *inFile >> td_pixBufferHeight;
-      // allocate memory for texture effect struct
-      td_ptegEffect = new CTextureEffectGlobal(this, ulGlobalEffect);
-      // skip global properties for old format effect texture
-      if( iVersion!=4) inFile->Seek_t( 64*sizeof(char), CTStream::SD_CUR);
-      // read count of effect sources
-      INDEX ctEffectSources;
-      *inFile >> ctEffectSources;
-      // add requested number of members to effect source array
-      CTextureEffectSource *pEffectSources = td_ptegEffect->teg_atesEffectSources.New( ctEffectSources);
 
-      // read whole dynamic array of effect sources
-      FOREACHINDYNAMICARRAY( td_ptegEffect->teg_atesEffectSources, CTextureEffectSource, itEffectSource)
-      {
-        // read type of effect source
-        *inFile >> itEffectSource->tes_ulEffectSourceType;
-        // read structure holding effect source properties
-        inFile->Read_t( &itEffectSource->tes_tespEffectSourceProperties, sizeof(struct TextureEffectSourceProperties));
-        // remember pointer to global effect
-        itEffectSource->tes_ptegGlobalEffect = td_ptegEffect;
-        // read count of effect pixels
-        INDEX ctEffectSourcePixels;
-        *inFile >> ctEffectSourcePixels;
-        // if there are any effect pixels
-        if (ctEffectSourcePixels>0) {
-          // alocate needed ammount of members
-          itEffectSource->tes_atepPixels.New( ctEffectSourcePixels);
-          // read all effect pixels in one block
-          inFile->Read_t( &itEffectSource->tes_atepPixels[0], sizeof(struct TextureEffectPixel)*ctEffectSourcePixels);
+        bFramesLoaded = TRUE;
+      } break;
+
+      // if this is chunk containing texture animation data
+      case CChunkID("ANIM").GetValue(): {
+        // read corresponding animation(s)
+        CAnimData::Read_t( inFile);
+      } break;
+
+      // if this is chunk containing base texture name
+      case CChunkID("BAST").GetValue(): {
+        // read file name of base texture
+        CTFileName fnBaseTexture;
+        inFile->ReadFileName(fnBaseTexture);
+
+        // if there is base texture, obtain it
+        if (fnBaseTexture != "") {
+          // must not be the same as base texture
+          CTFileName fnTex = inFile->GetFilePath(); // [Cecil] Relative file path
+
+          if (fnTex == fnBaseTexture) {
+            ThrowF_t(TRANS("Texture \"%s\" has same name as its base texture."), fnTex.ConstData());
+          } else {
+            // obtain base texture
+            td_ptdBaseTexture = _pTextureStock->Obtain_t(fnBaseTexture);
+          }
         }
+
+        // force base to be static by default
+        td_ptdBaseTexture->Force(TEX_STATIC);
+      } break;
+
+      // if this is chunk containing saved effect buffers
+      case CChunkID("FXBF").GetValue(): {
+        // skip chunk in old versions
+        bResetEffectBuffers = TRUE;
+
+        if (bOldVersion) {
+          inFile->Seek_t(2 * GetPixWidth() * GetPixHeight() * sizeof(SWORD), CTStream::SD_CUR);
+
+        } else {
+          ASSERT(td_pixBufferWidth > 0 && td_pixBufferHeight > 0);
+
+          ULONG ulSize = AllocEffectBuffers(this);
+          if (td_ptegEffect->IsWater()) ulSize *= 2;
+
+          inFile->Seek_t(2 * ulSize, CTStream::SD_CUR);
+        }
+      } break;
+
+      case CChunkID("FXB2").GetValue(): {
+        // read effect buffers
+        ASSERT(td_pixBufferWidth > 0 && td_pixBufferHeight > 0);
+
+        ULONG ulSize = AllocEffectBuffers(this);
+        inFile->Read_t(td_pubBuffer1, ulSize);
+        inFile->Read_t(td_pubBuffer2, ulSize);
+      } break;
+
+      // if this is chunk containing effect data
+      case CChunkID("FXDT").GetValue(): {
+        // read effect class
+        ULONG ulGlobalEffect;
+        *inFile >> ulGlobalEffect;
+
+        // read effect buffer dimensions
+        if (!bOldVersion) {
+          *inFile >> td_pixBufferWidth;
+          *inFile >> td_pixBufferHeight;
+        }
+
+        // allocate memory for texture effect struct
+        td_ptegEffect = new CTextureEffectGlobal(this, ulGlobalEffect);
+
+        // skip global properties for old format effect texture
+        if (bOldVersion) inFile->Seek_t(64, CTStream::SD_CUR);
+
+        // read count of effect sources
+        INDEX ctEffectSources;
+        *inFile >> ctEffectSources;
+
+        // add requested number of members to effect source array
+        CTextureEffectSource *pEffectSources = td_ptegEffect->teg_atesEffectSources.New(ctEffectSources);
+
+        // read whole dynamic array of effect sources
+        FOREACHINDYNAMICARRAY(td_ptegEffect->teg_atesEffectSources, CTextureEffectSource, itEffectSource) {
+          // read type of effect source
+          *inFile >> itEffectSource->tes_ulEffectSourceType;
+
+          // read structure holding effect source properties
+          inFile->Read_t( &itEffectSource->tes_tespEffectSourceProperties, sizeof(TextureEffectSourceProperties));
+
+          // remember pointer to global effect
+          itEffectSource->tes_ptegGlobalEffect = td_ptegEffect;
+
+          // read count of effect pixels
+          INDEX ctEffectSourcePixels;
+          *inFile >> ctEffectSourcePixels;
+
+          // if there are any effect pixels
+          if (ctEffectSourcePixels > 0) {
+            // alocate needed ammount of members
+            itEffectSource->tes_atepPixels.New(ctEffectSourcePixels);
+
+            // read all effect pixels in one block
+            inFile->Read_t(&itEffectSource->tes_atepPixels[0], sizeof(TextureEffectPixel) * ctEffectSourcePixels);
+          }
+        }
+
+        // allocate memory for effect frame buffer
+        const SLONG slFrameSize = GetMipmapOffset(15, GetPixWidth(), GetPixHeight()) * BYTES_PER_TEXEL;
+        td_pulFrames = (ULONG*)AllocMemory(slFrameSize);
+
+        // remember once again new frame size just for the sake of old effect textures
+        td_slFrameSize = slFrameSize;
+
+        // mark that effect texture needs to be static
+        td_ulFlags |= TEX_STATIC;
+      } break;
+
+      // if this is chunk containing data about detail texture
+      case CChunkID("DTLT").GetValue(): {
+        // skip chunk (this is here only for compatibility reasons)
+        CTFileName fnTmp;
+        inFile->ReadFileName(fnTmp);
+      } break;
+
+      default: {
+        ThrowF_t(TRANS("Unrecognisable chunk ID (\"%s\") found while reading texture \"%s\"."),
+          CChunkID(ulID).ToChars().data(), inFile->GetDescription().ConstData());
       }
-      // allocate memory for effect frame buffer
-      SLONG slFrameSize = GetMipmapOffset( 15, GetPixWidth(), GetPixHeight()) *BYTES_PER_TEXEL;
-      td_pulFrames = (ULONG*)AllocMemory( slFrameSize);
-      // remember once again new frame size just for the sake of old effect textures
-      td_slFrameSize = slFrameSize;
-      // mark that effect texture needs to be static
-      td_ulFlags |= TEX_STATIC;
     }
-    // if this is chunk containing data about detail texture
-    else if (idChunk == "DTLT")
-    { // skip chunk (this is here only for compatibility reasons)
-      CTFileName fnTmp;
-      inFile->ReadFileName(fnTmp);
-    }
-    else
-    {
-      ThrowF_t(TRANS("Unrecognisable chunk ID (\"%s\") found while reading texture \"%s\"."),
-        idChunk.ToChars().data(), inFile->GetDescription().ConstData());
-    }
-  }
+
   // until we didn't reach end of file
-  while( !inFile->AtEOF());
+  } while (!inFile->AtEOF());
 
   // reset effect buffers if needed
-  if( bResetEffectBuffers) {
+  if (bResetEffectBuffers) {
     InitEffectBufferDimensions(this);
     AllocEffectBuffers(this);
   }
 
   // were done if frames weren't loaded or effect texture has been read
-  if( !bFramesLoaded || td_ptegEffect!=NULL) return;
+  if (!bFramesLoaded || td_ptegEffect != NULL) return;
 
   // if texture is in old format, convert it to current format
-  if( iVersion==3) Convert(this);
+  if (bOldVersion) Convert(this);
+
   PIX pixWidth  = GetPixWidth();
   PIX pixHeight = GetPixHeight();
   PIX pixTexSize = pixWidth*pixHeight;
@@ -1009,9 +1046,8 @@ void CTextureData::Write_t( CTStream *outFile)   // throw char *
   }
 
   // write version
-  INDEX iVersion = 4;
   outFile->WriteID_t("TVER");
-  *outFile << iVersion;
+  *outFile << _iTextureDataVersion;
 
   // isolate required flags
   ULONG ulFlags = td_ulFlags & (TEX_ALPHACHANNEL|TEX_32BIT);
