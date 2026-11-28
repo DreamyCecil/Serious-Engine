@@ -193,11 +193,7 @@ void CBrushMip::Read_old_t( CTStream *pistrm) // throw char *
 void CBrushMip::Read_new_t( CTStream *pistrm) // throw char *
 {
   // read mip factor
-  BOOL bWithMipDistance = FALSE;
-  if (pistrm->PeekID_t()==CChunkID("BRMP")) {
-    pistrm->ExpectID_t("BRMP");
-    bWithMipDistance = TRUE;
-  }
+  bool bWithMipDistance = pistrm->PassID_t("BRMP");
   (*pistrm)>>bm_fMaxDistance;
   // if old mip-factor instead max distance
   if (!bWithMipDistance) {
@@ -376,8 +372,7 @@ void CBrushSector::Read_t( CTStream *pistrm) // throw char *
   LockAll();
 
   INDEX iBSCVersion=BSCV_OLD;
-  if ((*pistrm).PeekID_t()==CChunkID("BSC ")) {
-    (*pistrm).ExpectID_t("BSC "); // 'brush sector'
+  if (pistrm->PassID_t("BSC ")) { // 'brush sector'
     (*pistrm)>>iBSCVersion;
     if (iBSCVersion<BSCV_OLD) {
       ThrowF_t(TRANS("Brush sector version too old (%d)."), iBSCVersion);
@@ -617,9 +612,8 @@ void CBrushSector::Read_t( CTStream *pistrm) // throw char *
 
   bsc_ulTempFlags&=~BSCTF_PRELOADEDBSP;
   // if there is current version of bsp saved
-  if ((*pistrm).PeekID_t()==CChunkID("BSP0")) {
+  if (pistrm->PassID_t("BSP0")) {
     _pfWorldEditingProfile.StartTimer(CWorldEditingProfile::PTI_READBSP);
-    (*pistrm).ExpectID_t("BSP0");
     // read it
     bsc_bspBSPTree.Read_t(*pistrm);
     // if read ok

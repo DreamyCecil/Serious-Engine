@@ -339,7 +339,7 @@ void CShadowMap::Read_old_t(CTStream *pstrm) // throw char *
 {
   Clear();
   // read shadow map header
-  //  pstrm->ExpectID_t( CChunkID("CTSM")); // read in Read_t()
+  //  pstrm->ExpectID_t("CTSM"); // read in Read_t()
   if( pstrm->ReadChunkSize_t() != 5*4) throw( TRANS("Invalid shadow cluster map file."));
 
   *pstrm >> sm_iFirstMipLevel;
@@ -380,12 +380,12 @@ void CShadowMap::Read_t( CTStream *pstrm)   // throw char *
   // read the header chunk ID
   CChunkID cidHeader = pstrm->GetID_t();
   // if it is the old shadow format
-  if (cidHeader==CChunkID("CTSM")) {
+  if (cidHeader == "CTSM") {
     // read shadows in old format
     Read_old_t(pstrm);
     return;
   // if it is not the new shadow format
-  } else if (!(cidHeader==CChunkID("LSHM"))) { // layered shadow map
+  } else if (cidHeader != "LSHM") { // layered shadow map
     // error
     FatalError(TRANS("Error loading shadow map! Wrong header chunk."));
   }

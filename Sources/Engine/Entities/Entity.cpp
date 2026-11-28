@@ -3311,37 +3311,35 @@ void CEntity::Read_t( CTStream *istr) // throw char *
   ASSERT(GetFPUPrecision()==FPT_24BIT);
 
   // read base class data from stream
-  if (istr->PeekID_t()==CChunkID("ENT4")) { // entity v4
-    istr->ExpectID_t("ENT4");
-    ULONG ulID;
-    SLONG slSize;
-    (*istr)>>ulID>>slSize;    // skip id and size
-    (*istr)>>(ULONG &)en_RenderType
-           >>en_ulPhysicsFlags
-           >>en_ulCollisionFlags
-           >>en_ulSpawnFlags
-           >>en_ulFlags;
-    (*istr).Read_t(&en_mRotation, sizeof(en_mRotation));
-  } else if (istr->PeekID_t()==CChunkID("ENT3")) { // entity v3
-    istr->ExpectID_t("ENT3");
-    (*istr)>>(ULONG &)en_RenderType
-           >>en_ulPhysicsFlags
-           >>en_ulCollisionFlags
-           >>en_ulSpawnFlags
-           >>en_ulFlags;
-    (*istr).Read_t(&en_mRotation, sizeof(en_mRotation));
-  } else if (istr->PeekID_t()==CChunkID("ENT2")) { // entity v2
-    istr->ExpectID_t("ENT2");
-    (*istr)>>(ULONG &)en_RenderType
-           >>en_ulPhysicsFlags
-           >>en_ulCollisionFlags
-           >>en_ulSpawnFlags
-           >>en_ulFlags;
-  } else {
-    (*istr)>>(ULONG &)en_RenderType
-           >>en_ulPhysicsFlags
-           >>en_ulCollisionFlags
-           >>en_ulFlags;
+  const ULONG ulChunkID = istr->GetRawID_t();
+
+  switch (ulChunkID) {
+    // Entity v4
+    case CChunkID("ENT4").GetValue(): {
+      // Skip ID and size (ULONG and SLONG)
+      istr->Seek_t(sizeof(ULONG) + sizeof(SLONG), CTStream::SD_CUR);
+
+      *istr >> (ULONG &)en_RenderType >> en_ulPhysicsFlags >> en_ulCollisionFlags >> en_ulSpawnFlags >> en_ulFlags;
+      istr->Read_t(&en_mRotation, sizeof(en_mRotation));
+    } break;
+
+    // Entity v3
+    case CChunkID("ENT3").GetValue(): {
+      *istr >> (ULONG &)en_RenderType >> en_ulPhysicsFlags >> en_ulCollisionFlags >> en_ulSpawnFlags >> en_ulFlags;
+      istr->Read_t(&en_mRotation, sizeof(en_mRotation));
+    } break;
+
+    // Entity v2
+    case CChunkID("ENT2").GetValue(): {
+      *istr >> (ULONG &)en_RenderType >> en_ulPhysicsFlags >> en_ulCollisionFlags >> en_ulSpawnFlags >> en_ulFlags;
+    } break;
+
+    // Entity v1 (no distinct chunk ID)
+    default: {
+      // [Cecil] No chunk ID for the legacy format, so what actually got read instead is the render type
+      en_RenderType = static_cast<RenderType>(ulChunkID);
+      *istr >> en_ulPhysicsFlags >> en_ulCollisionFlags >> en_ulFlags;
+    }
   }
 
   // clear flags for selection and caching info
@@ -3388,9 +3386,8 @@ void CEntity::Read_t( CTStream *istr) // throw char *
   }
 
   // if the entity has a parent
-  if (istr->PeekID_t()==CChunkID("PART")) { // parent
+  if (istr->PassID_t("PART")) { // parent
     // read the parent pointer and relative offset
-    istr->ExpectID_t("PART");
     INDEX iParent;
     *istr>>iParent;
     extern BOOL _bReadEntitiesByID;
@@ -3790,7 +3787,7 @@ void CRationalEntity::Copy(CEntity &enOther, ULONG ulFlags)
 }
 
 // [Cecil] New ticks chunk
-static const CChunkID _cidTicks("TCKS");
+static constinit CChunkID _cidTicks("TCKS");
 
 /* Read from stream. */
 void CRationalEntity::Read_t( CTStream *istr) // throw char *
@@ -3798,8 +3795,7 @@ void CRationalEntity::Read_t( CTStream *istr) // throw char *
   CLiveEntity::Read_t(istr);
 
   // [Cecil] Read new time in ticks
-  if (istr->PeekID_t() == _cidTicks) {
-    istr->ExpectID_t(_cidTicks);
+  if (istr->PassID_t(_cidTicks)) {
     *istr >> en_tckTimer;
 
   } else {

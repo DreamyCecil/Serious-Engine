@@ -1381,7 +1381,7 @@ void CValuesForPrimitive::CalculatePrimitiveBase(void)
 
 void CValuesForPrimitive::Write_t(CTStream &strmFile)
 {
-  strmFile.WriteID_t( CChunkID(VALUES_FOR_PRIMITIVE_VERSION3));
+  strmFile.WriteID_t(VALUES_FOR_PRIMITIVE_VERSION3);
 
   strmFile << (INDEX) vfp_ptPrimitiveType;
   INDEX ctBaseVtx = vfp_avVerticesOnBaseOfPrimitive.Count();
@@ -1433,8 +1433,7 @@ void CValuesForPrimitive::Read_t(CTStream &strmFile)
 {
 
   CChunkID cidVersion = strmFile.GetID_t();
-  if( !((cidVersion == CChunkID(VALUES_FOR_PRIMITIVE_VERSION2)) ||
-        (cidVersion == CChunkID(VALUES_FOR_PRIMITIVE_VERSION3))) )
+  if (cidVersion != VALUES_FOR_PRIMITIVE_VERSION2 && cidVersion != VALUES_FOR_PRIMITIVE_VERSION3)
   {
     throw( "Only versions 2 and 3 of primitive value files is supported!");
   }
@@ -1489,7 +1488,7 @@ void CValuesForPrimitive::Read_t(CTStream &strmFile)
 
   strmFile >> vfp_fAmplitude;
   strmFile.ReadFileName(vfp_fnDisplacement);
-  if( cidVersion == CChunkID(VALUES_FOR_PRIMITIVE_VERSION3))
+  if (cidVersion == VALUES_FOR_PRIMITIVE_VERSION3)
   {
     strmFile >> vfp_fMipStart;
     strmFile >> vfp_fMipStep;
@@ -1665,9 +1664,9 @@ BOOL CWorldEditorApp::LoadRenderingPreferences()
     // open binary file to read rendering preferences
     strmFile.Open_t( fnRenderingPrefs);
     // read file ID
-    strmFile.ExpectID_t( CChunkID( "RPRF"));  // rendering preferences
+    strmFile.ExpectID_t("RPRF"); // rendering preferences
     // check version number
-    if( !(CChunkID( VIEW_PREFERENCES_VER) == strmFile.GetID_t()) )
+    if (strmFile.GetID_t() != VIEW_PREFERENCES_VER)
     {
       throw( "Invalid version of rendering preferences, switching to defaults.");
     }
@@ -1683,7 +1682,7 @@ BOOL CWorldEditorApp::LoadRenderingPreferences()
       m_vpViewPrefs[i].ClearInvalidConfigPointers();
     }
     // read ID for end of rendering prefs
-    strmFile.ExpectID_t( CChunkID( "RPED"));  // rendering preferences end
+    strmFile.ExpectID_t("RPED"); // rendering preferences end
   }
   catch( char *err_str)
   {
@@ -1706,9 +1705,9 @@ void CWorldEditorApp::SaveRenderingPreferences(void)
   	CTFileName fnRenderingPrefs = ExpandPath::ToUser("Editor\\WEDRenderingPrefs.bin");
     strmFile.Create_t(fnRenderingPrefs);
     // write file ID
-    strmFile.WriteID_t( CChunkID( "RPRF"));  // child configurations
+    strmFile.WriteID_t("RPRF"); // child configurations
     // write version number
-    strmFile.WriteID_t( CChunkID( VIEW_PREFERENCES_VER));
+    strmFile.WriteID_t(VIEW_PREFERENCES_VER);
 
     // [Cecil] Write length of data
     const SLONG slData = sizeof(m_vpViewPrefs);
@@ -1717,7 +1716,7 @@ void CWorldEditorApp::SaveRenderingPreferences(void)
     // write child configurations array
     strmFile.Write_t( &m_vpViewPrefs, slData);
     // write ID for end of rendering prefs
-    strmFile.WriteID_t( CChunkID( "RPED"));  // rendering preferences end
+    strmFile.WriteID_t("RPED"); // rendering preferences end
   }
   catch( char *err_str)
   {
@@ -1769,9 +1768,9 @@ BOOL CWorldEditorApp::LoadChildConfigurations(void)
     // create binary file to receive child configurations
     strmFile.Open_t( fnChildConfigurations);
     // read file ID
-    strmFile.ExpectID_t( CChunkID( "CCFG"));  // child configurations
+    strmFile.ExpectID_t("CCFG"); // child configurations
     // check version number
-    if( !( CChunkID(CHILD_CONFIGURATION_VER) == strmFile.GetID_t()) )
+    if (strmFile.GetID_t() != CHILD_CONFIGURATION_VER)
     {
       throw( "Invalid version of child configurations file, switching to defaults.");
     }
@@ -1786,7 +1785,7 @@ BOOL CWorldEditorApp::LoadChildConfigurations(void)
     // read child configurations array
     strmFile.Read_t( &m_ccChildConfigurations, slData);
     // read end of file ID
-    strmFile.ExpectID_t( CChunkID( "CCED"));  // end of child configurations ID
+    strmFile.ExpectID_t("CCED"); // end of child configurations ID
   }
   catch( char *err_str)
   {
@@ -1811,9 +1810,9 @@ void CWorldEditorApp::SaveChildConfigurations(void)
     // create binary file to receive child configurations
     strmFile.Create_t(fnChildConfigurations);
     // write file ID
-    strmFile.WriteID_t( CChunkID( "CCFG"));  // child configurations
+    strmFile.WriteID_t("CCFG"); // child configurations
     // write version number
-    strmFile.WriteID_t( CChunkID( CHILD_CONFIGURATION_VER));
+    strmFile.WriteID_t(CHILD_CONFIGURATION_VER);
 
     // [Cecil] Write length of data
     const SLONG slData = sizeof(m_ccChildConfigurations);
@@ -1822,7 +1821,7 @@ void CWorldEditorApp::SaveChildConfigurations(void)
     // write child configurations array
     strmFile.Write_t( &m_ccChildConfigurations, slData);
     // write end of file ID
-    strmFile.WriteID_t( CChunkID( "CCED"));  // end of child configurations ID
+    strmFile.WriteID_t("CCED"); // end of child configurations ID
   }
   catch( char *err_str)
   {

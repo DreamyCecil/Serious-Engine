@@ -699,15 +699,16 @@ void CTextureData::Read_t( CTStream *inFile)
   // loop trough file and react according to chunk ID
   do
   {
+    // [Cecil] TODO: Replace with switch-case for each chunk ID
     // obtain chunk id
     CChunkID idChunk = inFile->GetID_t();
-    if( idChunk == CChunkID("    ")) {
+    if (idChunk == "    ") {
       // we should stop reading when an invalid chunk has been encountered
       break;
     }
 
     // if this is chunk containing texture data
-    if( idChunk == CChunkID("TDAT"))
+    if (idChunk == "TDAT")
     {
       // read data describing texture
       ULONG ulFlags=0;
@@ -728,7 +729,7 @@ void CTextureData::Read_t( CTStream *inFile)
                                       * BYTES_PER_TEXEL;
     }
     // if this is chunk containing raw frames
-    else if( idChunk == CChunkID("FRMS")) 
+    else if (idChunk == "FRMS") 
     { 
       // if no driver is present and texture is not static
       if( !(bHasContext || td_ulFlags&TEX_STATIC))
@@ -771,13 +772,13 @@ void CTextureData::Read_t( CTStream *inFile)
       bFramesLoaded = TRUE;
     }
     // if this is chunk containing texture animation data
-    else if( idChunk == CChunkID("ANIM"))
+    else if (idChunk == "ANIM")
     {
       // read corresponding animation(s)
       CAnimData::Read_t( inFile);
     }
     // if this is chunk containing base texture name
-    else if( idChunk == CChunkID("BAST"))
+    else if (idChunk == "BAST")
     {
       CTFileName fnBaseTexture;
       // read file name of base texture
@@ -798,7 +799,7 @@ void CTextureData::Read_t( CTStream *inFile)
       td_ptdBaseTexture->Force(TEX_STATIC);
     }
     // if this is chunk containing saved effect buffers
-    else if( idChunk == CChunkID("FXBF")) 
+    else if (idChunk == "FXBF") 
     { // skip chunk in old versions
       bResetEffectBuffers = TRUE;
       if( iVersion!=4) {
@@ -810,7 +811,7 @@ void CTextureData::Read_t( CTStream *inFile)
         inFile->Seek_t( 2*ulSize, CTStream::SD_CUR);
       }
     }
-    else if( idChunk == CChunkID("FXB2")) 
+    else if (idChunk == "FXB2") 
     { // read effect buffers
       ASSERT( td_pixBufferWidth>0 && td_pixBufferHeight>0);
       ULONG ulSize = AllocEffectBuffers(this);
@@ -818,7 +819,7 @@ void CTextureData::Read_t( CTStream *inFile)
       inFile->Read_t( td_pubBuffer2, ulSize);
     }
     // if this is chunk containing effect data
-    else if( idChunk == CChunkID("FXDT"))
+    else if (idChunk == "FXDT")
     { // read effect class
       ULONG ulGlobalEffect;
       *inFile >> ulGlobalEffect;
@@ -864,7 +865,7 @@ void CTextureData::Read_t( CTStream *inFile)
       td_ulFlags |= TEX_STATIC;
     }
     // if this is chunk containing data about detail texture
-    else if( idChunk == CChunkID("DTLT"))
+    else if (idChunk == "DTLT")
     { // skip chunk (this is here only for compatibility reasons)
       CTFileName fnTmp;
       inFile->ReadFileName(fnTmp);
@@ -1017,7 +1018,7 @@ void CTextureData::Write_t( CTStream *outFile)   // throw char *
   BOOL bAlphaChannel = td_ulFlags&TEX_ALPHACHANNEL;
 
   // write chunk containing texture data
-  outFile->WriteID_t( CChunkID("TDAT"));
+  outFile->WriteID_t("TDAT");
   // write data describing texture
   *outFile << ulFlags;
   *outFile << td_mexWidth;
@@ -1031,7 +1032,7 @@ void CTextureData::Write_t( CTStream *outFile)   // throw char *
   { // write chunk containing raw frames
     ASSERT( td_ctFrames>0);
     ASSERT( td_pulFrames!=NULL);
-    outFile->WriteID_t( CChunkID("FRMS"));
+    outFile->WriteID_t("FRMS");
     PIX pixFrSize = GetPixWidth()*GetPixHeight();
     // eventually prepare temp buffer in case of frames without alpha channel
     UBYTE *pubTmp = NULL;
@@ -1053,7 +1054,7 @@ void CTextureData::Write_t( CTStream *outFile)   // throw char *
   // if exists global effect struct in texture
   else 
   { // write chunk containing effect data
-    outFile->WriteID_t( CChunkID("FXDT"));
+    outFile->WriteID_t("FXDT");
     // write effect class
     *outFile << td_ptegEffect->teg_ulEffectType;
     // write effect buffer dimensions
@@ -1080,7 +1081,7 @@ void CTextureData::Write_t( CTStream *outFile)   // throw char *
     // if effect buffers are valid
     if( td_pubBuffer1!=NULL && td_pubBuffer2!=NULL)
     { // write chunk containing effect buffers
-      outFile->WriteID_t( CChunkID("FXB2"));
+      outFile->WriteID_t("FXB2");
       ULONG ulSize = GetEffectBufferSize(this);
       // write effect buffers
       outFile->Write_t( td_pubBuffer1, ulSize);
@@ -1088,14 +1089,14 @@ void CTextureData::Write_t( CTStream *outFile)   // throw char *
     }
   }
   // write chunk containing texture animation data
-  outFile->WriteID_t( CChunkID("ANIM"));
+  outFile->WriteID_t("ANIM");
   // write corresponding animation(s)
   CAnimData::Write_t( outFile);
 
   // if this texture has base texture
   if( td_ptdBaseTexture != NULL)
   { // write chunk containing base texture file name
-    outFile->WriteID_t( CChunkID("BAST"));
+    outFile->WriteID_t("BAST");
     // write file name of base texture
     outFile->WriteFileName(td_ptdBaseTexture->GetName());
   }

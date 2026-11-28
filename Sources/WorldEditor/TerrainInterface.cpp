@@ -129,9 +129,9 @@ void LoadSurface(CTFileName fnSurface)
     CTFileStream strmFile;
     strmFile.Open_t( fnSurface);
 
-    strmFile.ExpectID_t( CChunkID( "TRSF"));  // terrain surface
+    strmFile.ExpectID_t("TRSF"); // terrain surface
     // check version number
-    if( !( CChunkID(TERRAIN_SURFACE_VER) == strmFile.GetID_t()) )
+    if (strmFile.GetID_t() != TERRAIN_SURFACE_VER)
     {
       throw( "Invalid version of terrain surface file. Unable to load");
     }
@@ -229,7 +229,7 @@ void SaveSurface(CTFileName fnSurface)
     CTFileStream strmFile;
     strmFile.Create_t( fnSurface);
 
-    strmFile.WriteID_t( CChunkID( "TRSF"));  // terrain surface
+    strmFile.WriteID_t("TRSF"); // terrain surface
     // write version number
     strmFile.WriteID_t(TERRAIN_SURFACE_VER);
 

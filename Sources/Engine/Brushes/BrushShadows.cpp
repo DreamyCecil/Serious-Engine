@@ -200,9 +200,7 @@ void CBrushShadowMap::ReadLayers_t( CTStream *pstrm)  // throw char *
 {
   BOOL bUncalculated = FALSE;
   // if the old version of layers information is really saved here
-  if (pstrm->PeekID_t()==CChunkID("SHLY")) {  // shadow layers
-    pstrm->ExpectID_t("SHLY");
-
+  if (pstrm->PassID_t("SHLY")) {  // shadow layers
     // read number of layers
     INDEX ctLayers;
     *pstrm>>ctLayers;
@@ -255,8 +253,7 @@ void CBrushShadowMap::ReadLayers_t( CTStream *pstrm)  // throw char *
       }
     }
   // if the new version of layers information is really saved here
-  } else if (pstrm->PeekID_t()==CChunkID("SHLA")) {  // shadow layers
-    pstrm->ExpectID_t("SHLA");
+  } else if (pstrm->PassID_t("SHLA")) {  // shadow layers
     // read polygon size
     *pstrm>>sm_pixPolygonSizeU;
     *pstrm>>sm_pixPolygonSizeV;
@@ -294,8 +291,7 @@ void CBrushShadowMap::ReadLayers_t( CTStream *pstrm)  // throw char *
 
     }
   // if the new version of layers information is really saved here
-  } else if (pstrm->PeekID_t()==CChunkID("SHAL")) {  // shadow layers
-    pstrm->ExpectID_t("SHAL");
+  } else if (pstrm->PassID_t("SHAL")) {  // shadow layers
     // read version number
     INDEX iVersion;
     *pstrm>>iVersion;

@@ -508,15 +508,15 @@ void CBrowser::SaveVirtualTree(CTFileName fnSave, CVirtualTreeNode *pvtn)
   try
   {
     File.Create_t(fnSave);
-    File.WriteID_t( CChunkID("VRTT"));
-    File.WriteID_t( CChunkID(VIRTUAL_TREE_VERSION));
+    File.WriteID_t("VRTT");
+    File.WriteID_t(VIRTUAL_TREE_VERSION);
     pvtn->Write_t( &File);         // This will recursivly save tree beneath given tree node
-  
+
     // Now we will try to save selected item's path
-    File.WriteID_t( CChunkID("SELC"));
+    File.WriteID_t("SELC");
 
     // write ID of virtual tree buffer
-    File.WriteID_t( CChunkID("VTBF"));
+    File.WriteID_t("VTBF");
     // obtain selected directpry's path
     CTString strArray[ 32];
     INDEX iSubDirsCt = GetSelectedDirectory( strArray);
@@ -533,7 +533,7 @@ void CBrowser::SaveVirtualTree(CTFileName fnSave, CVirtualTreeNode *pvtn)
     for( i=0; i<DIRECTORY_SHORTCT_CT; i++)
     {
       // write ID of virtual tree buffer
-      File.WriteID_t( CChunkID("VTBF"));
+      File.WriteID_t("VTBF");
       // write count of sub-directories
       INDEX iSubDirsCt = m_aiSubDirectoriesCt[ i];
       File << iSubDirsCt;
@@ -545,7 +545,7 @@ void CBrowser::SaveVirtualTree(CTFileName fnSave, CVirtualTreeNode *pvtn)
     }
 
     // save marker for end of virtual tree
-    File.WriteID_t( CChunkID("END_"));
+    File.WriteID_t("END_");
     // close the file
     File.Close();
   }
@@ -681,11 +681,11 @@ void CBrowser::LoadVirtualTree_t( CTFileName fnVirtulTree, CVirtualTreeNode *pvt
 
   CTFileStream File;
   File.Open_t( fnVirtulTree, CTStream::OM_READ);
-  if( !(CChunkID("VRTT") == File.GetID_t()))
+  if (File.GetID_t() != "VRTT")
   {
     throw( "This is not valid virtual tree file");
   }
-  if( !(CChunkID(VIRTUAL_TREE_VERSION) == File.GetID_t()))
+  if (File.GetID_t() != VIRTUAL_TREE_VERSION)
   {
     throw( "Invalid version of virtual tree file.");
   }
@@ -712,10 +712,10 @@ void CBrowser::LoadVirtualTree_t( CTFileName fnVirtulTree, CVirtualTreeNode *pvt
   }
 
   // Now we will try to load selected directory definition
-  File.ExpectID_t( CChunkID("SELC"));
+  File.ExpectID_t("SELC");
 
   // expect ID for virtual tree buffer
-  File.ExpectID_t( CChunkID("VTBF"));
+  File.ExpectID_t("VTBF");
   INDEX iSubDirsCt;
   // read count of sub-directories
   File >> iSubDirsCt;
@@ -737,7 +737,7 @@ void CBrowser::LoadVirtualTree_t( CTFileName fnVirtulTree, CVirtualTreeNode *pvt
   for( i=0; i<DIRECTORY_SHORTCT_CT; i++)
   {
     // expect ID for virtual tree buffer
-    File.ExpectID_t( CChunkID("VTBF"));
+    File.ExpectID_t("VTBF");
     // read count of sub-directories
     File >> iSubDirsCt;
     // store it in array of counters
@@ -752,7 +752,7 @@ void CBrowser::LoadVirtualTree_t( CTFileName fnVirtulTree, CVirtualTreeNode *pvt
     }
   }
 
-  File.ExpectID_t( CChunkID("END_"));
+  File.ExpectID_t("END_");
   File.Close();
 }
 

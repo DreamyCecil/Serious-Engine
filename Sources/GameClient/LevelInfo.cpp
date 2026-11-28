@@ -56,9 +56,7 @@ BOOL GetLevelInfo(CLevelInfo &li, const CTFileName &fnm)
     strm>>iDummy; // the version number
     strm.ExpectID_t("WRLD"); // 'world'
     strm.ExpectID_t("WLIF"); // 'world info'
-    if (strm.PeekID_t()==CChunkID("DTRS")) {
-      strm.ExpectID_t("DTRS"); // 'world info'
-    }
+    strm.PassID_t("DTRS"); // skip eventual translation chunk
     // read the name
     strm>>li.li_strName;
     // read the flags

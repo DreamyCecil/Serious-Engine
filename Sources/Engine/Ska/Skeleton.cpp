@@ -164,7 +164,7 @@ void CSkeleton::Write_t(CTStream *ostrFile)
 {
   INDEX ctslods = skl_aSkeletonLODs.Count();
   // write id
-  ostrFile->WriteID_t(CChunkID(SKELETON_ID));
+  ostrFile->WriteID_t(SKELETON_ID);
   // write version
   (*ostrFile)<<(INDEX)SKELETON_VERSION;
   // write lods count
@@ -209,7 +209,7 @@ void CSkeleton::Read_t(CTStream *istrFile)
   INDEX iFileVersion;
   INDEX ctslods;
   // read chunk id
-  istrFile->ExpectID_t(CChunkID(SKELETON_ID));
+  istrFile->ExpectID_t(SKELETON_ID);
   // check file version
   (*istrFile)>>iFileVersion;
   if(iFileVersion != SKELETON_VERSION) {

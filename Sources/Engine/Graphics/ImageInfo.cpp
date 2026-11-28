@@ -90,7 +90,7 @@ void CImageInfo::Read_t( CTStream *inFile)   // throw char *
   Clear();
 
   // read image info header
-  inFile->ExpectID_t( CChunkID("CTII"));
+  inFile->ExpectID_t("CTII");
   if( inFile->ReadChunkSize_t() != 5*4) throw( "Invalid image info file.");
 
   *inFile >> ii_Width;
@@ -100,14 +100,14 @@ void CImageInfo::Read_t( CTStream *inFile)   // throw char *
   // read image contents (all channels)
   ULONG pic_size = ii_Width*ii_Height * ii_BitsPerPixel/8;
   ii_Picture = (UBYTE*)AllocMemory( pic_size);
-  inFile->ReadFullChunk_t( CChunkID("IPIC"), ii_Picture, pic_size);
+  inFile->ReadFullChunk_t("IPIC", ii_Picture, pic_size);
 }
 
 // writes image info raw format to file
 void CImageInfo::Write_t( CTStream *outFile) const  // throw char *
 {
   // write image info header
-  outFile->WriteID_t( CChunkID("CTII"));
+  outFile->WriteID_t("CTII");
   outFile->WriteSize_t( 5*4);
 
   *outFile << ii_Width;
@@ -116,7 +116,7 @@ void CImageInfo::Write_t( CTStream *outFile) const  // throw char *
 
   // write image contents (all channels)
   ULONG pic_size = ii_Width*ii_Height * ii_BitsPerPixel/8;
-  outFile->WriteFullChunk_t( CChunkID("IPIC"), ii_Picture, pic_size);
+  outFile->WriteFullChunk_t("IPIC", ii_Picture, pic_size);
 }
 
 

@@ -621,13 +621,9 @@ void CAttachedModel::Read_t( CTStream *pstrmFile) // throw char *
   pstrmFile->ReadFileName(fnModel);
   
   // new attached model format has saved index of animation
-  if( pstrmFile->PeekID_t() == CChunkID("AMAN"))
-  {
-    pstrmFile->ExpectID_t( CChunkID( "AMAN"));
+  if (pstrmFile->PassID_t("AMAN")) {
     *pstrmFile >> am_iAnimation;
-  }
-  else
-  {
+  } else {
     pstrmFile->ReadFileName(fnDummy); // ex model's texture
   }
 
@@ -656,7 +652,7 @@ void CAttachedModel::Write_t( CTStream *pstrmFile) // throw char *
   pstrmFile->WriteFileName(am_moAttachedModel.GetName());
 
   // new attached model format has saved index of animation
-  pstrmFile->WriteID_t( CChunkID("AMAN"));
+  pstrmFile->WriteID_t("AMAN");
   *pstrmFile << am_iAnimation;
 }
 
@@ -702,7 +698,7 @@ void CEditModel::Read_t( CTStream *pFile) // throw char *
   CTFileName fnFileName;
   INDEX i, iWorkingTexturesCt;
 
-  pFile->ExpectID_t( CChunkID( "WTEX"));
+  pFile->ExpectID_t("WTEX");
   *pFile >> iWorkingTexturesCt;
 
   for( i=0; i<iWorkingTexturesCt; i++)
@@ -717,9 +713,7 @@ void CEditModel::Read_t( CTStream *pFile) // throw char *
   }
 
   // skip patches saved in old format (patches do not exist inside EditModel any more)
-  if( pFile->PeekID_t() == CChunkID("PATM"))
-  {
-    pFile->GetID_t();
+  if (pFile->PassID_t("PATM")) {
     ULONG ulDummySizeOfLong;
     ULONG ulOldExistingPatches;
 
@@ -738,7 +732,7 @@ void CEditModel::Read_t( CTStream *pFile) // throw char *
   // try to load attached models
   try
   {
-    pFile->ExpectID_t( CChunkID( "ATTM"));
+    pFile->ExpectID_t("ATTM");
     INDEX ctSavedModels;
     *pFile >> ctSavedModels;
 
@@ -778,7 +772,7 @@ void CEditModel::Read_t( CTStream *pFile) // throw char *
   // try to load attached sounds
   try
   {
-    pFile->ExpectID_t( CChunkID( "ATSD"));
+    pFile->ExpectID_t("ATSD");
     INDEX ctAttachedSounds;
     *pFile >> ctAttachedSounds;
     INDEX ctExisting = edm_aasAttachedSounds.Count();
@@ -807,7 +801,7 @@ void CEditModel::Read_t( CTStream *pFile) // throw char *
   try
   {
     // load last taken thumbnail settings
-    pFile->ExpectID_t( CChunkID( "TBST"));
+    pFile->ExpectID_t("TBST");
     edm_tsThumbnailSettings.Read_t( pFile);
   }
   catch( char *strError)
@@ -819,26 +813,26 @@ void CEditModel::Read_t( CTStream *pFile) // throw char *
   // load names of effect textures
   // --- specular texture
   try {
-    pFile->ExpectID_t( CChunkID( "FXTS"));
+    pFile->ExpectID_t("FXTS");
     pFile->ReadFileName(edm_fnSpecularTexture);
   } catch( char *strError) { (void) strError; }
 
   // --- reflection texture
   try {
-    pFile->ExpectID_t( CChunkID( "FXTR"));
+    pFile->ExpectID_t("FXTR");
     pFile->ReadFileName(edm_fnReflectionTexture);
   } catch( char *strError) { (void) strError; }
 
   // --- bump texture
   try {
-    pFile->ExpectID_t( CChunkID( "FXTB"));
+    pFile->ExpectID_t("FXTB");
     pFile->ReadFileName(edm_fnBumpTexture);
   } catch( char *strError) { (void) strError; }
 }
 
 void CEditModel::Write_t( CTStream *pFile) // throw char *
 {
-  pFile->WriteID_t( CChunkID( "WTEX"));
+  pFile->WriteID_t("WTEX");
 
   INDEX iWorkingTexturesCt = edm_WorkingSkins.Count();
   *pFile << iWorkingTexturesCt;
@@ -850,7 +844,7 @@ void CEditModel::Write_t( CTStream *pFile) // throw char *
 
   // CEditModel class has no patches in new patch data format
 
-  pFile->WriteID_t( CChunkID( "ATTM"));
+  pFile->WriteID_t("ATTM");
   INDEX ctAttachedModels = edm_aamAttachedModels.Count();
   *pFile << ctAttachedModels;
   // write all attached models
@@ -859,7 +853,7 @@ void CEditModel::Write_t( CTStream *pFile) // throw char *
     itam->Write_t(pFile);
   }
 
-  pFile->WriteID_t( CChunkID( "ATSD"));
+  pFile->WriteID_t("ATSD");
   INDEX ctAttachedSounds = edm_aasAttachedSounds.Count();
   *pFile << ctAttachedSounds;
   // write all attached models
@@ -869,18 +863,18 @@ void CEditModel::Write_t( CTStream *pFile) // throw char *
   }
 
   // save last taken thumbnail settings
-  pFile->WriteID_t( CChunkID( "TBST"));
+  pFile->WriteID_t("TBST");
   edm_tsThumbnailSettings.Write_t( pFile);
 
   // save names of effect textures
   // --- specular texture
-  pFile->WriteID_t( CChunkID( "FXTS"));
+  pFile->WriteID_t("FXTS");
   pFile->WriteFileName(edm_fnSpecularTexture);
   // --- reflection texture
-  pFile->WriteID_t( CChunkID( "FXTR"));
+  pFile->WriteID_t("FXTR");
   pFile->WriteFileName(edm_fnReflectionTexture);
   // --- bump texture
-  pFile->WriteID_t( CChunkID( "FXTB"));
+  pFile->WriteID_t("FXTB");
   pFile->WriteFileName(edm_fnBumpTexture);
 }
 //----------------------------------------------------------------------------------------------
@@ -2366,7 +2360,7 @@ void CEditModel::WriteMipSettings_t( CTStream *ostrFile, INDEX iMip)
   ASSERT( iMip < edm_md.md_MipCt);
 
   // write indetification of one mip's mapping info
-  ostrFile->WriteID_t( CChunkID( "MIPS"));
+  ostrFile->WriteID_t("MIPS");
 
   // get count
   INDEX iSurfacesCt = edm_md.md_MipInfos[ iMip].mmpi_MappingSurfaces.Count();
@@ -2390,7 +2384,7 @@ void CEditModel::ReadMipSettings_t(CTStream *istrFile, INDEX iMip)
   ASSERT( iMip < edm_md.md_MipCt);
 
   // check chunk
-  istrFile->ExpectID_t( CChunkID( "MIPS"));
+  istrFile->ExpectID_t("MIPS");
   // get count
   INDEX iSurfacesCt;
   *istrFile >> iSurfacesCt;
@@ -2433,9 +2427,9 @@ void CEditModel::SaveMapping_t( CTFileName fnFileName, INDEX iMip /*=-1*/)
   // create file
   strmMappingFile.Create_t(fnFileName);
   // write file ID
-  strmMappingFile.WriteID_t( CChunkID( "MPNG"));
+  strmMappingFile.WriteID_t("MPNG");
   // write version
-  strmMappingFile.WriteID_t( CChunkID(MAPPING_VERSION));
+  strmMappingFile.WriteID_t(MAPPING_VERSION);
 
   // set as we have only one mip
   INDEX iStartCt = iMip;
@@ -2510,47 +2504,48 @@ void CEditModel::LoadMapping_t( CTFileName fnFileName, INDEX iMip /*=-1*/)
   // open binary file
   strmMappingFile.Open_t( fnFileName);
   // recognize file ID
-  strmMappingFile.ExpectID_t( CChunkID( "MPNG"));
+  strmMappingFile.ExpectID_t("MPNG");
+
   // get version of mapping file
-  CChunkID cidVersion = strmMappingFile.GetID_t();
+  const ULONG ulVersion = strmMappingFile.GetRawID_t();
+
   // act acording to version of mapping file
-  if( cidVersion == CChunkID(MAPPING_VERSION_WITHOUT_POLYGONS_PER_SURFACE) )
-  {
+  switch (ulVersion) {
+    case CChunkID(MAPPING_VERSION_WITHOUT_POLYGONS_PER_SURFACE).GetValue(): break;
+
+    case CChunkID(MAPPING_VERSION_WITHOUT_SOUNDS_AND_ATTACHMENTS).GetValue(): {
+      bReadPolygonsPerSurface = TRUE;
+    } break;
+
+    case CChunkID(MAPPING_VERSION_WITHOUT_COLLISION).GetValue(): {
+      bReadPolygonsPerSurface = TRUE;
+      bReadSoundsAndAttachments = TRUE;
+    } break;
+
+    case CChunkID(MAPPING_VERSION_WITHOUT_PATCHES).GetValue(): {
+      bReadPolygonsPerSurface = TRUE;
+      bReadSoundsAndAttachments = TRUE;
+      bReadCollision = TRUE;
+    } break;
+
+    case CChunkID(MAPPING_WITHOUT_SURFACE_COLORS).GetValue(): {
+      bReadPolygonsPerSurface = TRUE;
+      bReadSoundsAndAttachments = TRUE;
+      bReadCollision = TRUE;
+      bReadPatches = TRUE;
+    } break;
+
+    case CChunkID(MAPPING_VERSION).GetValue(): {
+      bReadPolygonsPerSurface = TRUE;
+      bReadSoundsAndAttachments = TRUE;
+      bReadCollision = TRUE;
+      bReadPatches = TRUE;
+      bReadSurfaceColors = TRUE;
+    } break;
+
+    default: ThrowF_t("Invalid version of mapping file.");
   }
-  else if( cidVersion == CChunkID( MAPPING_VERSION_WITHOUT_SOUNDS_AND_ATTACHMENTS))
-  {
-    bReadPolygonsPerSurface = TRUE;
-  }
-  else if( cidVersion == CChunkID( MAPPING_VERSION_WITHOUT_COLLISION))
-  {
-    bReadPolygonsPerSurface = TRUE;
-    bReadSoundsAndAttachments = TRUE;
-  }
-  else if( cidVersion == CChunkID( MAPPING_VERSION_WITHOUT_PATCHES))
-  {
-    bReadPolygonsPerSurface = TRUE;
-    bReadSoundsAndAttachments = TRUE;
-    bReadCollision = TRUE;
-  }
-  else if( cidVersion == CChunkID( MAPPING_WITHOUT_SURFACE_COLORS))
-  {
-    bReadPolygonsPerSurface = TRUE;
-    bReadSoundsAndAttachments = TRUE;
-    bReadCollision = TRUE;
-    bReadPatches = TRUE;
-  }
-  else if( cidVersion == CChunkID( MAPPING_VERSION))
-  {
-    bReadPolygonsPerSurface = TRUE;
-    bReadSoundsAndAttachments = TRUE;
-    bReadCollision = TRUE;
-    bReadPatches = TRUE;
-    bReadSurfaceColors = TRUE;
-  }
-  else
-  {
-    throw( "Invalid version of mapping file.");
-  }
+
   // set as we have only one mip
   INDEX iStartCt = iMip;
   INDEX iMaxCt = iMip+1;
@@ -2565,8 +2560,7 @@ void CEditModel::LoadMapping_t( CTFileName fnFileName, INDEX iMip /*=-1*/)
   // for wanted mip models
   for( INDEX iMipCt=iStartCt; iMipCt<iMaxCt; iMipCt++)
   {
-    if( strmMappingFile.PeekID_t()==CChunkID("MIPS"))
-    {
+    if (strmMappingFile.PeekID_t() == "MIPS") {
       // read mapping for current mip
       ReadMipSettings_t( &strmMappingFile, iMipCt);
     }
@@ -2574,10 +2568,8 @@ void CEditModel::LoadMapping_t( CTFileName fnFileName, INDEX iMip /*=-1*/)
 
   // skip data for mip models that were saved but haven't been
   // readed in previous loop
-  while( strmMappingFile.PeekID_t()==CChunkID("MIPS"))
-  {
+  while (strmMappingFile.PassID_t("MIPS")) {
     MappingSurface msDummy;
-    strmMappingFile.ExpectID_t( CChunkID( "MIPS"));
     // for all saved surfaces
     INDEX iSurfacesCt;
     strmMappingFile >> iSurfacesCt;

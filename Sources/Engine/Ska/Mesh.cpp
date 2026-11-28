@@ -522,7 +522,7 @@ void CMesh::Write_t(CTStream *ostrFile)
   INDEX ctmlods = msh_aMeshLODs.Count();
 
   // write id
-  ostrFile->WriteID_t(CChunkID(MESH_ID));
+  ostrFile->WriteID_t(MESH_ID);
   // write version
   (*ostrFile)<<(INDEX)MESH_VERSION;
   // write mlod count
@@ -678,7 +678,7 @@ void CMesh::Read_t(CTStream *istrFile)
   INDEX ctmlods;
   INDEX iFileVersion;
   // read chunk id
-  istrFile->ExpectID_t(CChunkID(MESH_ID));
+  istrFile->ExpectID_t(MESH_ID);
   // check file version
   (*istrFile)>>iFileVersion;
   

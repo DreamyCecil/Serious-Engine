@@ -536,7 +536,7 @@ void CDependencyList::Read_t( CTStream *istrFile)
   // count of files
   INDEX ctFiles;
   // expect file ID
-  istrFile->ExpectID_t( CChunkID( "DEPD"));
+  istrFile->ExpectID_t("DEPD");
   // read number of entries in list
   *istrFile >> ctFiles;
   // load all list members
@@ -555,7 +555,7 @@ void CDependencyList::Read_t( CTStream *istrFile)
 void CDependencyList::Write_t( CTStream *ostrFile)
 {
   // write file ID
-  ostrFile->WriteID_t( CChunkID( "DEPD"));
+  ostrFile->WriteID_t("DEPD");
   // write number of entries in list
   *ostrFile << dl_ListHead.Count();
   // for all members in dependency list

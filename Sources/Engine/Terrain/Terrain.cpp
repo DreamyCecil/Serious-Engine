@@ -1850,9 +1850,7 @@ void CTerrain::ReadVersion_t( CTStream *istrFile, INDEX iSavedVersion)
 
 
     // if there is edge map saved
-    if(istrFile->PeekID_t()==CChunkID("TREM")) { // 'Terrain edge map'
-      // Read terrain edge map
-      istrFile->ExpectID_t("TREM"); // 'Terrain edge map'
+    if (istrFile->PassID_t("TREM")) { // 'Terrain edge map'
       // read edge map
       istrFile->Read_t(&tr_aubEdgeMap[0],tr_pixHeightMapWidth*tr_pixHeightMapHeight);
       istrFile->ExpectID_t("TEEN"); // 'Terrain edge map end'

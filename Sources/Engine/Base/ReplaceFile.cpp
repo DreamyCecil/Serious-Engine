@@ -232,9 +232,8 @@ void ReadModelObject_t(CTStream &strm, CModelObject &mo)
   mo.Read_t(&strm);
 
   // if model object has multiple textures
-  if (strm.PeekID_t() == CChunkID("MTEX")) { // 'multi-texturing'
+  if (strm.PassID_t("MTEX")) { // 'multi-texturing'
     // read all textures
-    strm.ExpectID_t("MTEX");  // 'multi-texturing''
     ReadTextureObject_t(strm, mo.mo_toTexture);
     ReadTextureObject_t(strm, mo.mo_toBump);
     ReadTextureObject_t(strm, mo.mo_toReflection);
@@ -247,9 +246,8 @@ void ReadModelObject_t(CTStream &strm, CModelObject &mo)
   }
 
   // if model object has attachments
-  if (strm.PeekID_t() == CChunkID("ATCH")) { // 'attachments'
+  if (strm.PassID_t("ATCH")) { // 'attachments'
     // read attachments header
-    strm.ExpectID_t("ATCH");  // 'attachments'
     INDEX ctAttachments;
     strm>>ctAttachments;
     // for each attachment
@@ -282,9 +280,8 @@ void SkipModelObject_t(CTStream &strm)
   moDummy.Read_t(&strm);
 
   // if model object has multiple textures
-  if (strm.PeekID_t() == CChunkID("MTEX")) { // 'multi-texturing'
+  if (strm.PassID_t("MTEX")) { // 'multi-texturing'
     // skip all textures
-    strm.ExpectID_t("MTEX");  // 'multi-texturing''
     SkipTextureObject_t(strm);  // texture
     SkipTextureObject_t(strm);  // bump
     SkipTextureObject_t(strm);  // reflection
@@ -297,9 +294,8 @@ void SkipModelObject_t(CTStream &strm)
   }
 
   // if model object has attachments
-  if (strm.PeekID_t() == CChunkID("ATCH")) { // 'attachments'
+  if (strm.PassID_t("ATCH")) { // 'attachments'
     // read attachments header
-    strm.ExpectID_t("ATCH");  // 'attachments'
     INDEX ctAttachments;
     strm>>ctAttachments;
     // for each attachment
@@ -758,9 +754,9 @@ void ReadAnimQueue_t(CTStream &strm, CModelInstance &mi)
       CTString strPlayedAnimID;
       strm>>strPlayedAnimID;
       pa.pa_iAnimID = ska_GetIDFromStringTable(strPlayedAnimID);
-      if(strm.PeekID_t()==CChunkID("PASP")) {
-        strm.ExpectID_t("PASP");  // played animation speed
 
+      // played animation speed
+      if (strm.PassID_t("PASP")) {
         strm >> fDummy;
         pa.pa_tmSpeedMul = (DOUBLE)fDummy;
       }
@@ -821,9 +817,7 @@ void ReadModelInstanceNew_t(CTStream &strm, CModelInstance &mi, BOOL bMarkInStoc
   strm.ExpectID_t("MI03");  // model instance 03
 
   // [Cecil] Read optional "Model Instance Source File" chunk
-  if (strm.PeekID_t() == CChunkID("MISF")) {
-    strm.ExpectID_t("MISF");
-
+  if (strm.PassID_t("MISF")) {
     CTString fnmSourceFile;
     strm.ReadFileName(fnmSourceFile);
 
@@ -861,10 +855,10 @@ void ReadModelInstanceNew_t(CTStream &strm, CModelInstance &mi, BOOL bMarkInStoc
 void ReadModelInstance_t(CTStream &strm, CModelInstance &mi, BOOL bMarkInStock)
 {
   // is model instance writen in old format
-  if(strm.PeekID_t() == CChunkID("SKMI")) {
+  if(strm.PeekID_t() == "SKMI") {
     ReadModelInstanceOld_t(strm, mi);
   // is model instance writen in new format
-  } else if(strm.PeekID_t() == CChunkID("MI03")) {
+  } else if(strm.PeekID_t() == "MI03") {
     ReadModelInstanceNew_t(strm, mi, bMarkInStock); // [Cecil] Pass flag
   // unknown format
   } else {

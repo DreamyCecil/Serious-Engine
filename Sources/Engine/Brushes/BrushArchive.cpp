@@ -240,14 +240,13 @@ void CBrushArchive::ReadPortalSectorLinks_t( CTStream &strm)  // throw char *
   MakeIndices();
 
   // if the chunk is not there
-  if (!(strm.PeekID_t()==CChunkID("PSLS"))) {   // portal-sector links
+  if (!strm.PassID_t("PSLS")) {   // portal-sector links
     // do nothing;
     _pfWorldEditingProfile.StopTimer(CWorldEditingProfile::PTI_READPORTALSECTORLINKS);
     return;
   }
 
   // read the version
-  strm.ExpectID_t("PSLS");   // portal-sector links
   INDEX iVersion;
   strm>>iVersion;
   ASSERT(iVersion==1);
@@ -306,14 +305,13 @@ void CBrushArchive::ReadEntitySectorLinks_t( CTStream &strm)  // throw char *
   MakeIndices();
 
   // if the chunk is not there
-  if (!(strm.PeekID_t()==CChunkID("ESL2"))) {   // entity-sector links v2
+  if (!strm.PassID_t("ESL2")) {   // entity-sector links v2
     // do nothing;
     _pfWorldEditingProfile.StopTimer(CWorldEditingProfile::PTI_READPORTALSECTORLINKS);
     return;
   }
 
   // read the version
-  strm.ExpectID_t("ESL2");   // entity-sector links v2
   INDEX iVersion;
   strm>>iVersion;
   ASSERT(iVersion==1);

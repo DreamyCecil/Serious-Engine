@@ -357,7 +357,7 @@ void CAnimSet::RemoveAnimation(Animation *pan)
 void CAnimSet::Write_t(CTStream *ostrFile)
 {
   // write id
-  ostrFile->WriteID_t(CChunkID(ANIMSET_ID));
+  ostrFile->WriteID_t(ANIMSET_ID);
   // write version
   (*ostrFile)<<(INDEX)ANIMSET_VERSION;
 
@@ -448,7 +448,7 @@ void CAnimSet::Read_t(CTStream *istrFile)
 {
   INDEX iFileVersion;
   // read chunk id
-  istrFile->ExpectID_t(CChunkID(ANIMSET_ID));
+  istrFile->ExpectID_t(ANIMSET_ID);
   // check file version
   (*istrFile)>>iFileVersion;
   if(iFileVersion != ANIMSET_VERSION)

@@ -453,7 +453,7 @@ void CAnimData::Write_t( CTStream *ostrFile)  // throw char *
 {
 	SLONG i;
 	// First we save main ID
-	ostrFile->WriteID_t( CChunkID( "ADAT"));
+	ostrFile->WriteID_t("ADAT");
 	// Then we save number of how many animations do we have and then save them all
 	ostrFile->Write_t( &ad_NumberOfAnims, sizeof( INDEX));
 	for( i=0; i<ad_NumberOfAnims; i++)
@@ -572,7 +572,7 @@ void CAnimData::Read_t( CTStream *istrFile) // throw char *
 	ASSERT( ad_Anims == NULL);
 	SLONG i;
 	// First we recognize main ID
-	istrFile->ExpectID_t( CChunkID( "ADAT"));
+	istrFile->ExpectID_t("ADAT");
 	// Then we load and create number of animations
 	istrFile->Read_t( &ad_NumberOfAnims, sizeof( INDEX));
 	ad_Anims = new COneAnim[ ad_NumberOfAnims];
@@ -1109,9 +1109,7 @@ void CAnimObject::Write_t( CTStream *pstr) // throw char *
 
 void CAnimObject::Read_t( CTStream *pstr) // throw char *
 {
-  if ((*pstr).PeekID_t()==CChunkID("ANOB")) {
-    (*pstr).ExpectID_t("ANOB");
-
+  if (pstr->PassID_t("ANOB")) {
     FLOAT fDummy;
     *pstr >> fDummy;
     ao_tmAnimStart = (SECOND)fDummy;

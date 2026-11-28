@@ -180,7 +180,7 @@ void CWorld::ReadBrushes_t( CTStream *istrm)// throw char *
 
   // must be in 53bit mode when managing brushes
   CSetFPUPrecision FPUPrecision(FPT_53BIT);
-  
+
   ReadInfo_t(istrm, FALSE);
 
   SetProgressDescription(TRANS("loading world textures"));
@@ -196,7 +196,7 @@ void CWorld::ReadBrushes_t( CTStream *istrm)// throw char *
   CallProgressHook_t(1.0f);
 
   // if there are some terrais in world
-  if(istrm->PeekID_t()==CChunkID("TRAR")) { // 'terrain archive'
+  if (istrm->PeekID_t() == "TRAR") { // 'terrain archive'
     SetProgressDescription(TRANS("loading terrains"));
     CallProgressHook_t(0.0f);
     wo_taTerrains.Read_t(istrm);
@@ -303,9 +303,8 @@ void CWorld::ReadState_veryold_t( CTStream *istr) // throw char *
 
   INDEX ienBackgroundViewer = -1;
   // if background viewer entity is saved here
-  if (istr->PeekID_t() == CChunkID("BGVW")) {
+  if (istr->PassID_t("BGVW")) {
     // read background viewer entity index
-    istr->ExpectID_t("BGVW"); // background viewer
     (*istr)>>ienBackgroundViewer;
   } else {
     BOOL bUseBackgroundTexture;
@@ -325,9 +324,8 @@ void CWorld::ReadState_veryold_t( CTStream *istr) // throw char *
   }
 
   // if backdrop image data is saved here
-  if (istr->PeekID_t() == CChunkID("BRDP")) {
+  if (istr->PassID_t("BRDP")) {
     // read backdrop image data
-    istr->ExpectID_t("BRDP"); // backdrop
     (*istr)>>wo_strBackdropUp;
     (*istr)>>wo_strBackdropFt;
     (*istr)>>wo_strBackdropRt;
@@ -337,15 +335,13 @@ void CWorld::ReadState_veryold_t( CTStream *istr) // throw char *
   }
 
   // if backdrop object name is saved here
-  if (istr->PeekID_t() == CChunkID("BDRO")) {
+  if (istr->PassID_t("BDRO")) {
     // read backdrop object name
-    istr->ExpectID_t("BDRO"); // backdrop object
     (*istr)>>wo_strBackdropObject;
   }
 
   // if viewer position should be loaded
-  if (istr->PeekID_t() == CChunkID("VWPS")) {
-    istr->ExpectID_t("VWPS"); // viewer position
+  if (istr->PassID_t("VWPS")) {
     (*istr)>>wo_plFocus;
     (*istr)>>wo_fTargetDistance;
   }
@@ -458,8 +454,7 @@ void CWorld::ReadState_old_t( CTStream *istr) // throw char *
   (*istr)>>wo_fTargetDistance;
 
   // if thumbnail saving position should be loaded
-  if (istr->PeekID_t() == CChunkID("TBPS")) {
-    istr->ExpectID_t("TBPS"); // thumbnail position
+  if (istr->PassID_t("TBPS")) { // thumbnail position
     (*istr)>>wo_plThumbnailFocus;
     (*istr)>>wo_fThumbnailTargetDistance;
   }
@@ -554,8 +549,7 @@ void CWorld::ReadState_new_t( CTStream *istr) // throw char *
   (*istr)>>wo_colBackground;
 
   // read entity ID counter
-  if (istr->PeekID_t()==CChunkID("NFID")) {
-    istr->ExpectID_t("NFID");
+  if (istr->PassID_t("NFID")) {
     (*istr)>>wo_ulNextEntityID;
   } else {
     wo_ulNextEntityID = 1;
@@ -584,8 +578,7 @@ void CWorld::ReadState_new_t( CTStream *istr) // throw char *
   (*istr)>>wo_fTargetDistance;
 
   // if thumbnail saving position should be loaded
-  if (istr->PeekID_t() == CChunkID("TBPS")) {
-    istr->ExpectID_t("TBPS"); // thumbnail position
+  if (istr->PassID_t("TBPS")) { // thumbnail position
     (*istr)>>wo_plThumbnailFocus;
     (*istr)>>wo_fThumbnailTargetDistance;
   }
@@ -593,9 +586,7 @@ void CWorld::ReadState_new_t( CTStream *istr) // throw char *
   /* NOTE: Entities must be loaded in two passes, since all entities must be created
    * before any entity pointer properties can be loaded.
    */
-  if (istr->PeekID_t()== CChunkID("ENTs")) {
-    istr->ExpectID_t("ENTs"); // entities
-  } else {
+  if (!istr->PassID_t("ENTs")) { // entities
     istr->ExpectID_t("ENs2"); // entities v2
     _bReadEntitiesByID = TRUE;
   }
@@ -666,8 +657,7 @@ void CWorld::ReadState_new_t( CTStream *istr) // throw char *
   wo_cenEntities.Lock();
 
   // if version with entity order
-  if (istr->PeekID_t()==CChunkID("ENOR")) { // entity order
-    istr->ExpectID_t(CChunkID("ENOR")); // entity order
+  if (istr->PassID_t("ENOR")) { // entity order
     INDEX ctEntities;
     *istr>>ctEntities;
     wo_cenEntities.Clear();
@@ -794,7 +784,7 @@ void CWorld::WriteState_t( CTStream *ostr, BOOL bImportDictionary /* = FALSE */)
     ostr->SetPos_t(slOffsetAfter);
   }}
 
-  ostr->WriteID_t(CChunkID("ENOR")); // entity order
+  ostr->WriteID_t("ENOR"); // entity order
   *ostr<<wo_cenEntities.Count();
   // for each non-deleted entity
   {FOREACHINDYNAMICCONTAINER(wo_cenEntities, CEntity, iten) {
@@ -811,13 +801,10 @@ void CWorld::WriteState_t( CTStream *ostr, BOOL bImportDictionary /* = FALSE */)
 void CWorld::ReadInfo_t(CTStream *strm, BOOL bMaybeDescription) // throw char *
 {
   // if version with world info
-  if (strm->PeekID_t()==CChunkID("WLIF")) { // world info
-    strm->ExpectID_t(CChunkID("WLIF")); // world info
+  if (strm->PassID_t("WLIF")) { // world info
 
     // skip eventual translation chunk
-    if (strm->PeekID_t()==CChunkID("DTRS")) {
-      strm->ExpectID_t("DTRS");
-    }
+    strm->PassID_t("DTRS");
     // read the name
     (*strm)>>wo_strName;
     // read the flags
@@ -834,9 +821,9 @@ void CWorld::ReadInfo_t(CTStream *strm, BOOL bMaybeDescription) // throw char *
 
 void CWorld::WriteInfo_t(CTStream *strm) // throw char *
 {
-  strm->WriteID_t(CChunkID("WLIF"));  // world info
+  strm->WriteID_t("WLIF");  // world info
   // write the name
-  strm->WriteID_t(CChunkID("DTRS"));
+  strm->WriteID_t("DTRS");
   (*strm)<<wo_strName;
   // write the flags
   (*strm)<<wo_ulSpawnFlags;

@@ -80,7 +80,7 @@ void CFontData::Read_t( CTStream *inFile) // throw char *
   Clear();
 
   // read the filename of the corresponding texture file.
-  inFile->ExpectID_t( CChunkID("FTTF"));
+  inFile->ExpectID_t("FTTF");
   inFile->ReadFileName(fd_fnTexture);
   // read maximum width and height of all letters
   *inFile >> fd_pixCharWidth;
@@ -106,7 +106,7 @@ void CFontData::Write_t( CTStream *outFile) // throw char *
 {
   ASSERT( fd_ptdTextureData != NULL);
   // write the filename of the corresponding texture file
-  outFile->WriteID_t( CChunkID("FTTF"));
+  outFile->WriteID_t("FTTF");
   outFile->WriteFileName(fd_fnTexture);
   // write max letter width and height of all letters
   *outFile << fd_pixCharWidth;

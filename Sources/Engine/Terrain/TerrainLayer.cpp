@@ -353,10 +353,8 @@ void CTerrainLayer::Read_t(CTStream *istrFile,INDEX iSavedVersion)
   SetLayerSize(iMaskWidth,iMaskHeight);
   (*istrFile).Read_t(&tl_aubColors[0],sizeof(UBYTE) * tl_iMaskWidth * tl_iMaskHeight);
   
-  if(istrFile->PeekID_t()==CChunkID("TLPA")) { // 'Terrain edge map'
+  if (istrFile->PassID_t("TLPA")) { // 'Terrain layer params'
     // Read terrain layer params
-    (*istrFile).ExpectID_t("TLPA"); // 'Terrain layer params'
-
     (*istrFile)>>tl_strName;
     (*istrFile)>>tl_bVisible;
     FLOAT fDummy;
@@ -377,6 +375,7 @@ void CTerrainLayer::Read_t(CTStream *istrFile,INDEX iSavedVersion)
     (*istrFile)>>tl_fMaxSlope;
     (*istrFile)>>fDummy;
     (*istrFile)>>fDummy;
+
   } else {
     // Read terrain layer params
     (*istrFile).ExpectID_t("TLPR"); // 'Terrain layer params'

@@ -1338,8 +1338,7 @@ void CNetworkLibrary::StartDemoPlay_t(const CTFileName &fnDemo)  // throw char *
   try {
     // read initial info to stream
     ga_strmDemoPlay.ExpectID_t("DEMO");
-    if (ga_strmDemoPlay.PeekID_t()==CChunkID("MVER")) {
-      ga_strmDemoPlay.ExpectID_t("MVER");
+    if (ga_strmDemoPlay.PassID_t("MVER")) {
       ga_strmDemoPlay>>ga_ulDemoMinorVersion;
     } else {
       ga_ulDemoMinorVersion = 2;
@@ -2274,12 +2273,12 @@ void CNetworkLibrary::WriteVersion_t(CTStream &strm)
 void CNetworkLibrary::CheckVersion_t(CTStream &strm, BOOL bAllowReinit, BOOL &bNeedsReinit)
 {
   // if not saved
-  if (strm.PeekID_t()!=CChunkID("BUIV")) { // build version
+  if (!strm.PassID_t("BUIV")) { // build version
     // behave as if everything is ok (for old versions)
     bNeedsReinit = FALSE;
     return;
   }
-  strm.ExpectID_t("BUIV"); // build version
+
   // read the saved one
   INDEX iSaved;
   strm>>iSaved;

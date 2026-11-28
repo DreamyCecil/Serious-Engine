@@ -69,9 +69,7 @@ CLightSource::~CLightSource(void)
 void CLightSource::Read_t( CTStream *pstrm)        // throw char *
 {
   // if the light information is really saved here
-  if (pstrm->PeekID_t()==CChunkID("LIGH")) { // light source
-    pstrm->ExpectID_t("LIGH");
-
+  if (pstrm->PassID_t("LIGH")) { // light source
     // this light source must not be non-persistent
     ASSERT(!(ls_ulFlags&LSF_NONPERSISTENT));
 

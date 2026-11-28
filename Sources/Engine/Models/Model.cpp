@@ -501,7 +501,7 @@ void ModelPolygonVertex::SetTexVertex(ModelMipInfo *mmpi, INDEX iVtx) {
 //------------------------------------------ WRITE
 void ModelPolygon::Write_t( CTStream *pFile) // throw char *
 {
-  pFile->WriteID_t( CChunkID("MDP2"));
+  pFile->WriteID_t("MDP2");
   INDEX ctVertices = mp_PolygonVertices.Count();
   (*pFile) << ctVertices;
   {FOREACHINSTATICARRAY(mp_PolygonVertices, ModelPolygonVertex, it)
@@ -515,10 +515,9 @@ void ModelPolygon::Read_t( CTStream *pFile)  // throw char *
 {
   INDEX ctVertices;
   ULONG ulDummy;
-  if( pFile->PeekID_t() == CChunkID("MDPL"))
-  {
-    pFile->ExpectID_t( CChunkID("MDPL"));
-    pFile->ReadFullChunk_t( CChunkID("IMPV"), &ctVertices, sizeof(INDEX));
+
+  if (pFile->PassID_t("MDPL")) {
+    pFile->ReadFullChunk_t("IMPV", &ctVertices, sizeof(INDEX));
     mp_PolygonVertices.New( ctVertices);
 
     {FOREACHINSTATICARRAY(mp_PolygonVertices, ModelPolygonVertex, it)
@@ -528,10 +527,9 @@ void ModelPolygon::Read_t( CTStream *pFile)  // throw char *
     (*pFile) >> mp_Surface;
     (*pFile) >> ulDummy;  // ex on color
     (*pFile) >> ulDummy;  // ex off color
-  }
-  else
-  {
-    pFile->ExpectID_t( CChunkID("MDP2"));
+
+  } else {
+    pFile->ExpectID_t("MDP2");
     (*pFile) >> ctVertices;
     mp_PolygonVertices.New( ctVertices);
 
@@ -865,14 +863,14 @@ void ModelMipInfo::Write_t( CTStream *pFile)  // throw char *
   INDEX iMembersCt;
 
   // Save count, call write for array of model polygons
-  pFile->WriteFullChunk_t( CChunkID("IPOL"), &mmpi_PolygonsCt, sizeof(INDEX));
+  pFile->WriteFullChunk_t("IPOL", &mmpi_PolygonsCt, sizeof(INDEX));
   {FOREACHINSTATICARRAY(mmpi_Polygons, ModelPolygon, it)
     { it.Current().Write_t( pFile);}}
 
   // Save count, array of texture vertices
   iMembersCt = mmpi_TextureVertices.Count();
   (*pFile) << iMembersCt;
-  pFile->WriteFullChunk_t( CChunkID("TXV2"), &mmpi_TextureVertices[ 0], iMembersCt *
+  pFile->WriteFullChunk_t("TXV2", &mmpi_TextureVertices[ 0], iMembersCt *
                            sizeof(struct ModelTextureVertex));
 
   // Save count, call write for array of mapping surfaces
@@ -894,7 +892,7 @@ void ModelMipInfo::Write_t( CTStream *pFile)  // throw char *
     (*pFile) << ctOccupied;
     if( ctOccupied != 0)
     {
-      pFile->WriteFullChunk_t( CChunkID("OCPL"),
+      pFile->WriteFullChunk_t("OCPL",
         &mmpi_aPolygonsPerPatch[iPatch].ppp_iPolygons[ 0], ctOccupied * sizeof(INDEX));
     }
   }
@@ -911,7 +909,7 @@ void ModelMipInfo::Read_t(CTStream *pFile,
   INDEX iMembersCt;
 
   // Load count, allocate array and call Read for array of model polygons
-  pFile->ReadFullChunk_t( CChunkID("IPOL"), &mmpi_PolygonsCt, sizeof(INDEX));
+  pFile->ReadFullChunk_t("IPOL", &mmpi_PolygonsCt, sizeof(INDEX));
   mmpi_Polygons.New( mmpi_PolygonsCt);
   {FOREACHINSTATICARRAY(mmpi_Polygons, ModelPolygon, it)
   {
@@ -929,8 +927,7 @@ void ModelMipInfo::Read_t(CTStream *pFile,
     ULONG ulDummySize;
     (*pFile) >> ulDummySize;
     // if bump normals are saved (new format)
-    if( idChunk == CChunkID("TXV2"))
-    {
+    if (idChunk == "TXV2") {
       pFile->ReadRawChunk_t( &mmpi_TextureVertices[ 0], iMembersCt *
                              sizeof(struct ModelTextureVertex));
     } else {
@@ -948,7 +945,7 @@ void ModelMipInfo::Read_t(CTStream *pFile,
   }
   else
   {
-    pFile->ExpectID_t( CChunkID("TXVT"));
+    pFile->ExpectID_t("TXVT");
     // jump over chunk size
     ULONG ulDummySize;
     (*pFile) >> ulDummySize;
@@ -1008,7 +1005,7 @@ void ModelMipInfo::Read_t(CTStream *pFile,
         if( ctOccupied != 0)
         {
           mmpi_aPolygonsPerPatch[iPatch].ppp_iPolygons.New( ctOccupied);
-          pFile->ReadFullChunk_t( CChunkID("OCPL"),
+          pFile->ReadFullChunk_t("OCPL",
             &mmpi_aPolygonsPerPatch[iPatch].ppp_iPolygons[ 0], ctOccupied * sizeof(INDEX));
         }
       }
@@ -1159,54 +1156,51 @@ void CModelData::Write_t( CTStream *pFile)  // throw char *
 
   PtrsToIndices();
   // Save main ID
-  pFile->WriteID_t( CChunkID("MDAT"));
+  pFile->WriteID_t("MDAT");
 
   // Save version number
-  pFile->WriteID_t( CChunkID( MODEL_VERSION));
+  pFile->WriteID_t(MODEL_VERSION);
 
   // Save flags
   pFile->Write_t( &md_Flags, sizeof(ULONG));
 
   // Save vertices and frames ct
-  pFile->WriteFullChunk_t( CChunkID("IVTX"), &md_VerticesCt, sizeof(INDEX));
-  pFile->WriteFullChunk_t( CChunkID("IFRM"), &md_FramesCt, sizeof(INDEX));
+  pFile->WriteFullChunk_t("IVTX", &md_VerticesCt, sizeof(INDEX));
+  pFile->WriteFullChunk_t("IFRM", &md_FramesCt, sizeof(INDEX));
 
   // write array of 8-bit or 16-bit compressed vertices
-  if( md_Flags & MF_COMPRESSED_16BIT)
-  {
-    pFile->WriteFullChunk_t( CChunkID("AV17"), &md_FrameVertices16[ 0], md_VerticesCt * md_FramesCt *
+  if (md_Flags & MF_COMPRESSED_16BIT) {
+    pFile->WriteFullChunk_t("AV17", &md_FrameVertices16[ 0], md_VerticesCt * md_FramesCt *
                            sizeof(struct ModelFrameVertex16));
-  }
-  else
-  {
-    pFile->WriteFullChunk_t( CChunkID("AFVX"), &md_FrameVertices8[ 0], md_VerticesCt * md_FramesCt *
+  } else {
+    pFile->WriteFullChunk_t("AFVX", &md_FrameVertices8[ 0], md_VerticesCt * md_FramesCt *
                            sizeof(struct ModelFrameVertex8));
   }
   // Save frame info array
-  pFile->WriteFullChunk_t( CChunkID("AFIN"), &md_FrameInfos[ 0], md_FramesCt *
+  pFile->WriteFullChunk_t("AFIN", &md_FrameInfos[ 0], md_FramesCt *
                          sizeof(struct ModelFrameInfo));
   // Save frame main mip vertices array
-  pFile->WriteFullChunk_t( CChunkID("AMMV"), &md_MainMipVertices[ 0], md_VerticesCt *
+  pFile->WriteFullChunk_t("AMMV", &md_MainMipVertices[ 0], md_VerticesCt *
                          sizeof(FLOAT3D));
   // Save vertex mip-mask array
-  pFile->WriteFullChunk_t( CChunkID("AVMK"), &md_VertexMipMask[ 0], md_VerticesCt *
+  pFile->WriteFullChunk_t("AVMK", &md_VertexMipMask[ 0], md_VerticesCt *
                          sizeof(ULONG));
   // Save mip levels counter
-  pFile->WriteFullChunk_t( CChunkID("IMIP"), &md_MipCt, sizeof(INDEX));
+  pFile->WriteFullChunk_t("IMIP", &md_MipCt, sizeof(INDEX));
 
   // Save mip factors array
-  pFile->WriteFullChunk_t( CChunkID("FMIP"), &md_MipSwitchFactors[ 0], MAX_MODELMIPS * sizeof(float));
+  pFile->WriteFullChunk_t("FMIP", &md_MipSwitchFactors[ 0], MAX_MODELMIPS * sizeof(float));
 
   // Save all model mip infos
   for( i=0; i<md_MipCt; i++) md_MipInfos[ i].Write_t( pFile);
 
   // Save patches
-  pFile->WriteID_t( CChunkID("PTC2"));
+  pFile->WriteID_t("PTC2");
   for( INDEX iPatch=0; iPatch<MAX_TEXTUREPATCHES; iPatch++) md_mpPatches[ iPatch].Write_t(pFile);
 
   // Save texture width and height in MEX-es
-  pFile->WriteFullChunk_t( CChunkID("STXW"), &md_Width, sizeof(MEX));
-  pFile->WriteFullChunk_t( CChunkID("STXH"), &md_Height, sizeof(MEX));
+  pFile->WriteFullChunk_t("STXW", &md_Width, sizeof(MEX));
+  pFile->WriteFullChunk_t("STXH", &md_Height, sizeof(MEX));
 
   // Save value for shading type
   pFile->Write_t( &md_ShadowQuality, sizeof(SLONG));
@@ -1230,7 +1224,7 @@ void CModelData::Write_t( CTStream *pFile)  // throw char *
   md_acbCollisionBox.Unlock();
 
   // save boolean defining collision type for this model
-  pFile->WriteID_t( CChunkID( "COLI"));
+  pFile->WriteID_t("COLI");
   *pFile << md_bCollideAsCube;
 
   // Save count of attached positions
@@ -1246,7 +1240,7 @@ void CModelData::Write_t( CTStream *pFile)  // throw char *
   for( i=0; i<MAX_COLOR_NAMES; i++)
     if( md_ColorNames[ i] != "")
       iValidColorsCt++;
-  pFile->WriteFullChunk_t( CChunkID("ICLN"), &iValidColorsCt, sizeof(INDEX));
+  pFile->WriteFullChunk_t("ICLN", &iValidColorsCt, sizeof(INDEX));
   for( i=0; i<MAX_COLOR_NAMES; i++)
   {
     if( md_ColorNames[ i] != "")
@@ -1274,7 +1268,7 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
 
   _bHasAlpha = FALSE;
   // Read main ID
-  pFile->ExpectID_t( CChunkID("MDAT"));
+  pFile->ExpectID_t("MDAT");
 
   // Check version number
   BOOL bHasSavedCenter = FALSE;
@@ -1285,80 +1279,79 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
   BOOL bHasSavedFlagsOnStart = FALSE;
   BOOL bHasColorForReflectionAndSpecularity = FALSE;
   BOOL bHasDiffuseColor = FALSE;
+
   // get version ID
-  CChunkID idVersion = pFile->GetID_t();
-  // if this is version without stretch center then it doesn't contain multiple
-  // collision boxes also
-  if( CChunkID( MODEL_VERSION_WITHOUT_STRETCH_CENTER) == idVersion)
-  {
-  }
-  // if model has stretch center but does not have multiple collision boxes
-  else if( CChunkID( MODEL_VERSION_WITHOUT_MULTIPLE_COLLISION_BOXES) == idVersion)
-  {
-    bHasSavedCenter = TRUE;
-  }
-  else if( CChunkID( MODEL_VERSION_WITHOUT_ATTACHED_POSITIONS) == idVersion)
-  {
-    bHasSavedCenter = TRUE;
-    bHasMultipleCollisionBoxes = TRUE;
-  }
-  else if( CChunkID( MODEL_VERSION_WITHOUT_POLYGONAL_PATCHES) == idVersion)
-  {
-    bHasSavedCenter = TRUE;
-    bHasMultipleCollisionBoxes = TRUE;
-    bHasAttachedPositions = TRUE;
-  }
-  else if( CChunkID( MODEL_VERSION_WITHOUT_POLYGONS_PER_SURFACE) == idVersion)
-  {
-    bHasSavedCenter = TRUE;
-    bHasMultipleCollisionBoxes = TRUE;
-    bHasAttachedPositions = TRUE;
-    bHasPolygonalPatches = TRUE;
-  }
-  else if( CChunkID( MODEL_VERSION_WITHOUT_16_BIT_COMPRESSION) == idVersion)
-  {
-    bHasSavedCenter = TRUE;
-    bHasMultipleCollisionBoxes = TRUE;
-    bHasAttachedPositions = TRUE;
-    bHasPolygonalPatches = TRUE;
-    bHasPolygonsPerSurface = TRUE;
-  }
-  // if has saved flags on start - because 16-bit compression
-  else if( CChunkID( MODEL_VERSION_WITHOUT_REFLECTION_AND_SPECULARITY) == idVersion)
-  {
-    bHasSavedCenter = TRUE;
-    bHasMultipleCollisionBoxes = TRUE;
-    bHasAttachedPositions = TRUE;
-    bHasPolygonalPatches = TRUE;
-    bHasPolygonsPerSurface = TRUE;
-    bHasSavedFlagsOnStart = TRUE;
-  }
-  // has saved color for reflection and specularity
-  else if( CChunkID( MODEL_VERSION_WITHOUT_DIFFUSE_COLOR) == idVersion)
-  {
-    bHasSavedCenter = TRUE;
-    bHasMultipleCollisionBoxes = TRUE;
-    bHasAttachedPositions = TRUE;
-    bHasPolygonalPatches = TRUE;
-    bHasPolygonsPerSurface = TRUE;
-    bHasSavedFlagsOnStart = TRUE;
-    bHasColorForReflectionAndSpecularity = TRUE;
-  }
-  // has saved diffuse color
-  else if( CChunkID( MODEL_VERSION) == idVersion)
-  {
-    bHasSavedCenter = TRUE;
-    bHasMultipleCollisionBoxes = TRUE;
-    bHasAttachedPositions = TRUE;
-    bHasPolygonalPatches = TRUE;
-    bHasPolygonsPerSurface = TRUE;
-    bHasSavedFlagsOnStart = TRUE;
-    bHasColorForReflectionAndSpecularity = TRUE;
-    bHasDiffuseColor = TRUE;
-  }
-  else
-  {
-    throw(TRANS("Invalid model version."));
+  const ULONG ulVersion = pFile->GetRawID_t();
+
+  switch (ulVersion) {
+    // if this is version without stretch center then it doesn't contain multiple collision boxes also
+    case CChunkID(MODEL_VERSION_WITHOUT_STRETCH_CENTER).GetValue(): break;
+
+    // if model has stretch center but does not have multiple collision boxes
+    case CChunkID(MODEL_VERSION_WITHOUT_MULTIPLE_COLLISION_BOXES).GetValue(): {
+      bHasSavedCenter = TRUE;
+    } break;
+
+    case CChunkID(MODEL_VERSION_WITHOUT_ATTACHED_POSITIONS).GetValue(): {
+      bHasSavedCenter = TRUE;
+      bHasMultipleCollisionBoxes = TRUE;
+    } break;
+
+    case CChunkID(MODEL_VERSION_WITHOUT_POLYGONAL_PATCHES).GetValue(): {
+      bHasSavedCenter = TRUE;
+      bHasMultipleCollisionBoxes = TRUE;
+      bHasAttachedPositions = TRUE;
+    } break;
+
+    case CChunkID(MODEL_VERSION_WITHOUT_POLYGONS_PER_SURFACE).GetValue(): {
+      bHasSavedCenter = TRUE;
+      bHasMultipleCollisionBoxes = TRUE;
+      bHasAttachedPositions = TRUE;
+      bHasPolygonalPatches = TRUE;
+    } break;
+
+    case CChunkID(MODEL_VERSION_WITHOUT_16_BIT_COMPRESSION).GetValue(): {
+      bHasSavedCenter = TRUE;
+      bHasMultipleCollisionBoxes = TRUE;
+      bHasAttachedPositions = TRUE;
+      bHasPolygonalPatches = TRUE;
+      bHasPolygonsPerSurface = TRUE;
+    } break;
+
+    // if has saved flags on start - because 16-bit compression
+    case CChunkID(MODEL_VERSION_WITHOUT_REFLECTION_AND_SPECULARITY).GetValue(): {
+      bHasSavedCenter = TRUE;
+      bHasMultipleCollisionBoxes = TRUE;
+      bHasAttachedPositions = TRUE;
+      bHasPolygonalPatches = TRUE;
+      bHasPolygonsPerSurface = TRUE;
+      bHasSavedFlagsOnStart = TRUE;
+    } break;
+
+    // has saved color for reflection and specularity
+    case CChunkID(MODEL_VERSION_WITHOUT_DIFFUSE_COLOR).GetValue(): {
+      bHasSavedCenter = TRUE;
+      bHasMultipleCollisionBoxes = TRUE;
+      bHasAttachedPositions = TRUE;
+      bHasPolygonalPatches = TRUE;
+      bHasPolygonsPerSurface = TRUE;
+      bHasSavedFlagsOnStart = TRUE;
+      bHasColorForReflectionAndSpecularity = TRUE;
+    } break;
+
+    // has saved diffuse color
+    case CChunkID(MODEL_VERSION).GetValue(): {
+      bHasSavedCenter = TRUE;
+      bHasMultipleCollisionBoxes = TRUE;
+      bHasAttachedPositions = TRUE;
+      bHasPolygonalPatches = TRUE;
+      bHasPolygonsPerSurface = TRUE;
+      bHasSavedFlagsOnStart = TRUE;
+      bHasColorForReflectionAndSpecularity = TRUE;
+      bHasDiffuseColor = TRUE;
+    } break;
+
+    default: ThrowF_t("%s", TRANS("Invalid model version."));
   }
 
   if( bHasSavedFlagsOnStart)
@@ -1367,9 +1360,9 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
   }
 
   // Read vertices and frames ct
-  pFile->ReadFullChunk_t( CChunkID("IVTX"), &md_VerticesCt, sizeof(INDEX));
+  pFile->ReadFullChunk_t("IVTX", &md_VerticesCt, sizeof(INDEX));
   md_TransformedVertices.New( md_VerticesCt);
-  pFile->ReadFullChunk_t( CChunkID("IFRM"), &md_FramesCt, sizeof(INDEX));
+  pFile->ReadFullChunk_t("IFRM", &md_FramesCt, sizeof(INDEX));
 
   // read array of 8-bit or 16-bit compressed vertices
   if( md_Flags & MF_COMPRESSED_16BIT)
@@ -1377,7 +1370,7 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
     md_FrameVertices16.New( md_VerticesCt * md_FramesCt);
     CChunkID cidVerticesChunk = pFile->PeekID_t();
     // if we are loading model in old 16-bit compressed format (normals use 1 byte)
-    if( cidVerticesChunk == CChunkID("AV16"))
+    if (cidVerticesChunk == "AV16")
     {
       CChunkID cidDummy = pFile->GetID_t();
       ULONG ulDummy;
@@ -1393,9 +1386,9 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
       }
     }
     // load new 16-bit compressed format (normals use 2 byte) model
-    else if( cidVerticesChunk == CChunkID("AV17"))
+    else if (cidVerticesChunk == "AV17")
     {
-      pFile->ReadFullChunk_t( CChunkID("AV17"), &md_FrameVertices16[ 0], md_VerticesCt * md_FramesCt *
+      pFile->ReadFullChunk_t("AV17", &md_FrameVertices16[ 0], md_VerticesCt * md_FramesCt *
                              sizeof(struct ModelFrameVertex16));
     }
     else
@@ -1406,24 +1399,24 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
   else
   {
     md_FrameVertices8.New( md_VerticesCt * md_FramesCt);
-    pFile->ReadFullChunk_t( CChunkID("AFVX"), &md_FrameVertices8[ 0], md_VerticesCt * md_FramesCt *
+    pFile->ReadFullChunk_t("AFVX", &md_FrameVertices8[ 0], md_VerticesCt * md_FramesCt *
                            sizeof(struct ModelFrameVertex8));
   }
 
   // Allocate and Read frame info array
   md_FrameInfos.New( md_FramesCt);
-  pFile->ReadFullChunk_t( CChunkID("AFIN"), &md_FrameInfos[0], md_FramesCt * sizeof(struct ModelFrameInfo));
+  pFile->ReadFullChunk_t("AFIN", &md_FrameInfos[0], md_FramesCt * sizeof(struct ModelFrameInfo));
   // Allocate Read frame main mip vertices array
   md_MainMipVertices.New( md_VerticesCt);
-  pFile->ReadFullChunk_t( CChunkID("AMMV"), &md_MainMipVertices[0], md_VerticesCt * sizeof(FLOAT3D));
+  pFile->ReadFullChunk_t("AMMV", &md_MainMipVertices[0], md_VerticesCt * sizeof(FLOAT3D));
   // Allocate and Read vertex mip-mask array
   md_VertexMipMask.New( md_VerticesCt);
-  pFile->ReadFullChunk_t( CChunkID("AVMK"), &md_VertexMipMask[0], md_VerticesCt * sizeof(ULONG));
+  pFile->ReadFullChunk_t("AVMK", &md_VertexMipMask[0], md_VerticesCt * sizeof(ULONG));
 
   // Read mip levels counter
-  pFile->ReadFullChunk_t( CChunkID("IMIP"), &md_MipCt, sizeof(INDEX));
+  pFile->ReadFullChunk_t("IMIP", &md_MipCt, sizeof(INDEX));
   // Read mip factors array
-  pFile->ReadFullChunk_t( CChunkID("FMIP"), &md_MipSwitchFactors[0], MAX_MODELMIPS * sizeof(float));
+  pFile->ReadFullChunk_t("FMIP", &md_MipSwitchFactors[0], MAX_MODELMIPS * sizeof(float));
 
   // Read all model mip infos
   INDEX ctMipsRejected=0;
@@ -1448,10 +1441,10 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
 
   // if patches are saved in old format
   CChunkID cidPatchChunkID = pFile->PeekID_t();
-  if( cidPatchChunkID == CChunkID("STMK"))
+  if (cidPatchChunkID == "STMK")
   {
     ULONG ulOldExistingPatches;
-    pFile->ReadFullChunk_t( CChunkID("STMK"), &ulOldExistingPatches, sizeof(ULONG));
+    pFile->ReadFullChunk_t("STMK", &ulOldExistingPatches, sizeof(ULONG));
 
     for( INDEX iPatch=0; iPatch<MAX_TEXTUREPATCHES; iPatch++)
     {
@@ -1471,9 +1464,9 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
     }
   }
   // if patches are saved in new format
-  else if( cidPatchChunkID == CChunkID("PTC2"))
+  else if (cidPatchChunkID == "PTC2")
   {
-    pFile->ExpectID_t( CChunkID("PTC2"));
+    pFile->ExpectID_t("PTC2");
     for( INDEX iPatch=0; iPatch<MAX_TEXTUREPATCHES; iPatch++)
     {
       try
@@ -1492,13 +1485,13 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
   }
 
   // Read texture width and height in MEX-es
-  pFile->ReadFullChunk_t( CChunkID("STXW"), &md_Width, sizeof(MEX));
-  pFile->ReadFullChunk_t( CChunkID("STXH"), &md_Height, sizeof(MEX));
+  pFile->ReadFullChunk_t("STXW", &md_Width, sizeof(MEX));
+  pFile->ReadFullChunk_t("STXH", &md_Height, sizeof(MEX));
 
   // in old patch format, now patch postiions are loaded
-  if( cidPatchChunkID == CChunkID("STMK"))
+  if (cidPatchChunkID == "STMK")
   {
-    pFile->ExpectID_t( CChunkID("POSS"));
+    pFile->ExpectID_t("POSS");
     ULONG ulChunkSize;
     *pFile >> ulChunkSize;
     for( INDEX iPatch=0; iPatch<MAX_TEXTUREPATCHES; iPatch++)
@@ -1593,13 +1586,9 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
   }
 
   // peek chunk ID and see if we should read boolean defining collision type (speheres or cube)
-  if ( pFile->PeekID_t()==CChunkID("COLI"))
-  {
-    pFile->ExpectID_t("COLI");
+  if (pFile->PassID_t("COLI")) {
     *pFile >> md_bCollideAsCube;
-  }
-  else
-  {
+  } else {
     md_bCollideAsCube = FALSE;
   }
 
@@ -1622,7 +1611,7 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
 
   // Read color names (Read count, read existing names)
   INDEX iValidColorsCt;
-  pFile->ReadFullChunk_t( CChunkID("ICLN"), &iValidColorsCt, sizeof(INDEX));
+  pFile->ReadFullChunk_t("ICLN", &iValidColorsCt, sizeof(INDEX));
   for( i=0; i<iValidColorsCt; i++)
   {
     INDEX iExistingColorName;
@@ -1867,7 +1856,7 @@ void CModelObject::Write_t( CTStream *pFile)  // throw char *
 {
   CAnimObject::Write_t( pFile);
 
-  pFile->WriteID_t( CChunkID( "MODT"));
+  pFile->WriteID_t("MODT");
   *pFile << mo_colBlendColor;
   pFile->Write_t( &mo_PatchMask, sizeof(ULONG));
   pFile->Write_t( &mo_Stretch, sizeof(FLOAT3D));
@@ -1878,14 +1867,10 @@ void CModelObject::Read_t( CTStream *pFile) // throw char *
 {
   CAnimObject::Read_t( pFile);
 
-  if( pFile->PeekID_t()==CChunkID("MODT"))
-  {
-    pFile->ExpectID_t( CChunkID( "MODT"));
+  if (pFile->PassID_t("MODT")) {
     *pFile >> mo_colBlendColor;
-  }
-  // model object is saved without dynamic blend color
-  else
-  {
+  } else {
+    // model object is saved without dynamic blend color
     mo_colBlendColor = 0xFFFFFFFF;
   }
 
@@ -2791,31 +2776,29 @@ void CModelObject::AutoSetTextures(void)
     // NEVER!NEVER! read after EOF
     while(strmIni.GetPos_t()<(slFileSize-4))
     {
-      CChunkID id = strmIni.PeekID_t();
-      if( id == CChunkID("WTEX"))
-      {
-        CChunkID idDummy = strmIni.GetID_t();
-        strmIni >> ctDiffuseTextures;
-        strmIni.ReadFileName(fnDiffuse);
-      }
-      else if( id == CChunkID("FXTR"))
-      {
-        CChunkID idDummy = strmIni.GetID_t();
-        strmIni.ReadFileName(fnReflection);
-      }
-      else if( id == CChunkID("FXTS"))
-      {
-        CChunkID idDummy = strmIni.GetID_t();
-        strmIni.ReadFileName(fnSpecular);
-      }
-      else if( id == CChunkID("FXTB"))
-      {
-        CChunkID idDummy = strmIni.GetID_t();
-        strmIni.ReadFileName(fnBump);
-      }
-      else
-      {
-        strmIni.Seek_t(1,CTStream::SD_CUR);
+      // [Cecil] Read 4 bytes with the ID
+      const ULONG ulID = strmIni.GetRawID_t();
+
+      switch (ulID) {
+        case CChunkID("WTEX").GetValue(): {
+          strmIni >> ctDiffuseTextures;
+          strmIni.ReadFileName(fnDiffuse);
+        } break;
+
+        case CChunkID("FXTR").GetValue(): {
+          strmIni.ReadFileName(fnReflection);
+        } break;
+
+        case CChunkID("FXTS").GetValue(): {
+          strmIni.ReadFileName(fnSpecular);
+        } break;
+
+        case CChunkID("FXTB").GetValue(): {
+          strmIni.ReadFileName(fnBump);
+        } break;
+
+        // [Cecil] If it was none of the chunks, rewind by 3 bytes to try any of the chunks again from the next byte
+        default: strmIni.Seek_t(-3, CTStream::SD_CUR);
       }
     }
   }
@@ -2846,10 +2829,7 @@ void CModelObject::AutoSetAttachments(void)
     // NEVER!NEVER! read after EOF
     while(strmIni.GetPos_t()<(slFileSize-4))
     {
-      CChunkID id = strmIni.PeekID_t();
-      if( id == CChunkID("ATTM"))
-      {
-        CChunkID idDummy = strmIni.GetID_t();
+      if (strmIni.PassID_t("ATTM")) {
         // try to load attached models
         INDEX ctAttachedModels;
         strmIni >> ctAttachedModels;
@@ -2866,13 +2846,9 @@ void CModelObject::AutoSetAttachments(void)
 
           INDEX iAnimation = 0;
           // new attached model format has saved index of animation
-          if( strmIni.PeekID_t() == CChunkID("AMAN"))
-          {
-            strmIni.ExpectID_t( CChunkID( "AMAN"));
+          if (strmIni.PassID_t("AMAN")) {
             strmIni >> iAnimation;
-          }
-          else
-          {
+          } else {
             strmIni.ReadFileName(fnDummy); // ex model's texture
           }
 

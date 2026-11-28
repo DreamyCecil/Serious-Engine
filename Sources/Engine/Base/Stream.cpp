@@ -910,9 +910,8 @@ SLONG CTStream::DictionaryReadBegin_t(void)
 
   SLONG slImportOffset = 0;
   // if there is imported dictionary
-  if (PeekID_t()==CChunkID("DIMP")) {  // dictionary import
+  if (PassID_t("DIMP")) {  // dictionary import
     // read dictionary importing data
-    ExpectID_t("DIMP");  // dictionary import
     CTFileName fnmImportFrom;
     ReadFileName(fnmImportFrom);
     *this >> slImportOffset;
@@ -927,13 +926,12 @@ SLONG CTStream::DictionaryReadBegin_t(void)
   }
 
   // if the dictionary is not here
-  if (PeekID_t()!=CChunkID("DPOS")) {  // dictionary position
+  if (!PassID_t("DPOS")) {  // dictionary position
     // do nothing
     return 0;
   }
 
   // read dictionary position
-  ExpectID_t("DPOS"); // dictionary position
   SLONG slDictBeg;
   *this>>slDictBeg;
 

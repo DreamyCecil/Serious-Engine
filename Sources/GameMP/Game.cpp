@@ -1547,12 +1547,13 @@ void CGame::Load_t( void)
   // open file with saved CGameObject
   strmFile.Open_t( gm_fnSaveFileName,CTStream::OM_READ);
   // read file ID
-  strmFile.ExpectID_t( CChunkID( "GAME"));  // game
+  strmFile.ExpectID_t("GAME");  // game
+
   // check version number
-  if( !( CChunkID(GAME_SHELL_VER) == strmFile.GetID_t()) )
-  {
-    throw( TRANS("Invalid version of game shell."));
+  if (!strmFile.PassID_t(GAME_SHELL_VER)) {
+    ThrowF_t("%s", TRANS("Invalid version of game shell."));
   }
+
   // load all of the class members
   strmFile>>gm_strNetworkProvider;
   strmFile>>gm_iWEDSinglePlayer;
@@ -1599,9 +1600,9 @@ void CGame::Save_t( void)
   // create file to save CGameObject
   strmFile.Create_t( gm_fnSaveFileName);
   // write file ID
-  strmFile.WriteID_t( CChunkID( "GAME"));  // game shell
+  strmFile.WriteID_t("GAME");  // game shell
   // write version number
-  strmFile.WriteID_t( CChunkID(GAME_SHELL_VER));
+  strmFile.WriteID_t(GAME_SHELL_VER);
 
   // save all of the class members
   strmFile<<gm_strNetworkProvider;

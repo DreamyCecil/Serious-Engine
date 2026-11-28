@@ -1117,9 +1117,7 @@ void CSessionState::ProcessGameStream(void)
       // try to
       try {
         // read a stream block from the demo
-        CChunkID cid = _pNetwork->ga_strmDemoPlay.PeekID_t();
-        if (cid == CChunkID("DTCK")) {
-          _pNetwork->ga_strmDemoPlay.ExpectID_t("DTCK");// demo tick
+        if (_pNetwork->ga_strmDemoPlay.PassID_t("DTCK")) { // demo tick
           CNetworkStreamBlock nsbBlock;
           nsbBlock.Read_t(_pNetwork->ga_strmDemoPlay);
           ses_nsGameStream.AddBlock(nsbBlock);
@@ -1583,10 +1581,11 @@ void CSessionState::Read_t(CTStream *pstr)  // throw char *
   // read time information and random seed
 
   INDEX iVersion = SESSIONSTATEVERSION_OLD;
-  if (pstr->PeekID_t()==CChunkID("SESV")) {
-    pstr->ExpectID_t("SESV");
+
+  if (pstr->PassID_t("SESV")) {
     (*pstr)>>iVersion;
   }
+
   (*pstr)>>ses_tckLastProcessedTick;
   (*pstr)>>ses_iLastProcessedSequence;
   (*pstr)>>ses_iLevel;

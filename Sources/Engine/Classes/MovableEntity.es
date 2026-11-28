@@ -511,9 +511,7 @@ functions:
     ClearTemporaryData();
 
     // old version didn't load this
-    if (istr->PeekID_t()==CChunkID("MENT")) { // 'movable entity'
-      istr->ExpectID_t("MENT"); // 'movable entity'
-
+    if (istr->PassID_t("MENT")) { // 'movable entity'
       INDEX ibpo;
       (*istr)>>ibpo;
       en_pbpoStandOn = GetWorldPolygonPointer(ibpo);

@@ -153,8 +153,8 @@ void CEmiter::RenderParticles(void)
 
 void CEmiter::Read_t( CTStream &strm)
 {
-  if (strm.PeekID_t()!=CChunkID(ID_EMITER_VER)) return;
-  strm.GetID_t();
+  if (!strm.PassID_t(ID_EMITER_VER)) return;
+
   INDEX ctMaxParticles;
   strm>>ctMaxParticles;
   
@@ -182,7 +182,7 @@ void CEmiter::Write_t( CTStream &strm)
 {
   if( !em_bInitialized) return;
   INDEX ctMaxParticles=em_aepParticles.Count();
-  strm.WriteID_t(CChunkID(ID_EMITER_VER));
+  strm.WriteID_t(ID_EMITER_VER);
   strm<<ctMaxParticles;
 
   strm<<INDEX(em_etType);
