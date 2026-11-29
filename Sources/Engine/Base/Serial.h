@@ -83,6 +83,8 @@ public:
   virtual void AddToCRCTable(void);
 };
 
+// [Cecil] Post-use lifetime of stock resources
+ENGINE_API extern INDEX fil_iPostUseStockLifetime;
 
 #endif  /* include-once check. */
 

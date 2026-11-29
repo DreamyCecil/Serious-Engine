@@ -486,6 +486,10 @@ void SE_InitEngine(const SeriousEngineSetup &engineSetup) {
   _pShell->DeclareSymbol("user INDEX wld_bFastObjectOptimization;", &wld_bFastObjectOptimization);
   _pShell->DeclareSymbol("user FLOAT mth_fCSGEpsilon;", &mth_fCSGEpsilon);
   _pShell->DeclareSymbol("persistent user INDEX fil_bPreferZips;", &fil_bPreferZips);
+
+  // [Cecil] Post-use lifetime of stock resources
+  _pShell->DeclareSymbol("persistent user INDEX fil_iPostUseStockLifetime;", &fil_iPostUseStockLifetime);
+
   // OS info
   _pShell->DeclareSymbol("user const CTString sys_strOS    ;", &sys_strOS);
   _pShell->DeclareSymbol("user const INDEX sys_iOSMajor    ;", &sys_iOSMajor);

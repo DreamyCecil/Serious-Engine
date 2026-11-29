@@ -78,9 +78,9 @@ void CResourceStock<Type>::Release_internal(Type *ptObject) {
 
 // Free all unused elements from the stock
 template<class Type>
-void CResourceStock<Type>::FreeUnused_internal(bool bDisregardLifeTime)
-{
-  bool bAnyRemoved;
+void CResourceStock<Type>::FreeUnused_internal(bool bDisregardLifeTime) {
+  // [Cecil] Disregard lifetime if not trying to store it anyway
+  bDisregardLifeTime |= (fil_iPostUseStockLifetime <= 0);
 
   // [Cecil] Keep track of objects whose lifetime has already been checked
   std::unordered_set<Type *> aLifetimeChecked;
@@ -88,6 +88,8 @@ void CResourceStock<Type>::FreeUnused_internal(bool bDisregardLifeTime)
   // [Cecil] NOTE: This is done in a loop in order to keep freeing objects that depend on each other.
   // For example: Freeing CEntityClass with 0 uses may remove a reference to another CEntityClass with 1 use,
   // which will result in 0 uses of that CEntityClass, which will end up being freed too on the next loop cycle
+  bool bAnyRemoved;
+
   do {
     bAnyRemoved = false;
 

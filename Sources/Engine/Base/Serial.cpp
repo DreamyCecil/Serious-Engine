@@ -20,6 +20,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <Engine/Base/Stream.h>
 #include <Engine/Base/CRCTable.h>
 
+// [Cecil] Post-use lifetime of stock resources
+INDEX fil_iPostUseStockLifetime = 3; // Arbitrary default value
+
 /*
  * Default constructor.
  */
@@ -126,7 +129,7 @@ void CSerial::MarkUsed(void)
   ser_ctUsed++;
 
   // [Cecil] Reset lifetime if freshly used
-  ser_ctLifeTime = 3; // Arbitrary value
+  ser_ctLifeTime = ClampDn(fil_iPostUseStockLifetime, 0);
 }
 
 /*
@@ -156,6 +159,12 @@ size_t CSerial::GetUsedCount(void) const
 // [Cecil] Decrease lifetime
 void CSerial::DecreaseLifeTime(void) {
   if (ser_ctLifeTime == 0) return;
+
+  // Clamp to the current limit if it's above zero
+  if (fil_iPostUseStockLifetime > 0 && ser_ctLifeTime > fil_iPostUseStockLifetime) {
+    ser_ctLifeTime = fil_iPostUseStockLifetime;
+  }
+
   --ser_ctLifeTime;
 };
 
