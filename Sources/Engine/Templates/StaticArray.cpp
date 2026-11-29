@@ -142,18 +142,17 @@ template<class Type>
 INDEX CStaticArray<Type>::Index(Type *ptMember) {
   ASSERT(this != NULL);
   ASSERT(sa_Count > 0);
-  ASSERT(UINT_PTR(ptMember) >= UINT_PTR(sa_Array)); // Error if behind the array pointer
 
-  // Find the element
-  for (INDEX i = 0; i < sa_Count; i++)
-  {
-    if (ptMember == &sa_Array[i]) {
-      return i;
-    }
+  // Element out of bounds
+  if (sa_Count == 0 || size_t(ptMember) < size_t(sa_Array) || size_t(ptMember) >= size_t(sa_Array + sa_Count)) {
+    ASSERTALWAYS("CStaticArray<>::Index(): Not a member of this array!");
+    return 0;
   }
 
-  ASSERTALWAYS("CStaticArray<>::Index(): Not a member of this array!");
-  return 0;
+  // [Cecil] Stupidly enough, at first I rewrote it to search through the entire array and compare the pointers to make it safer
+  // but in reality, you should only call this function with a pointer to an object taken from the array itself, so if it's not
+  // already within the array, it won't be found by pointer anyway, and it ended up being a very needless expensive computation
+  return static_cast<INDEX>(ptMember - sa_Array);
 };
 
 // Copy all elements of another array into this one
