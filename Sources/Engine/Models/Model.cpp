@@ -1424,7 +1424,7 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
   // Allocate and Read frame info array
   md_FrameInfos.New( md_FramesCt);
   pFile->ExpectID_t("AFIN");
-  pFile->ReadSizedData_t(&md_FrameInfos[0], md_FramesCt * sizeof(struct ModelFrameInfo));
+  pFile->ReadSizedData_t(&md_FrameInfos[0], md_FramesCt * sizeof(ModelFrameInfo));
 
   // Allocate Read frame main mip vertices array
   md_MainMipVertices.New( md_VerticesCt);
@@ -1466,48 +1466,36 @@ void CModelData::Read_t( CTStream *pFile) // throw char *
   md_MipCt -= ctMipsRejected;
 
   // if patches are saved in old format
-  CChunkID cidPatchChunkID = pFile->PeekID_t();
-  if (cidPatchChunkID == "STMK")
-  {
+  CChunkID cidPatchChunkID = pFile->GetID_t();
+
+  if (cidPatchChunkID == "STMK") {
     ULONG ulOldExistingPatches;
-    pFile->ExpectID_t("STMK");
     pFile->ReadSizedData_t(&ulOldExistingPatches, sizeof(ULONG));
 
-    for( INDEX iPatch=0; iPatch<MAX_TEXTUREPATCHES; iPatch++)
-    {
-      if( ((1UL << iPatch) & ulOldExistingPatches) != 0)
-      {
+    for (INDEX iPatch = 0; iPatch < MAX_TEXTUREPATCHES; iPatch++) {
+      if (ulOldExistingPatches & (1UL << iPatch)) {
         CTFileName fnPatchName;
         pFile->ReadFileName(fnPatchName);
-        try
-        {
-          md_mpPatches[ iPatch].mp_toTexture.SetData_t( fnPatchName);
-        }
-        catch(char *strError)
-        {
-          (void) strError;
+
+        try {
+          md_mpPatches[iPatch].mp_toTexture.SetData_t(fnPatchName);
+        } catch (char *strError) {
+          (void)strError;
         }
       }
     }
-  }
+
   // if patches are saved in new format
-  else if (cidPatchChunkID == "PTC2")
-  {
-    pFile->ExpectID_t("PTC2");
-    for( INDEX iPatch=0; iPatch<MAX_TEXTUREPATCHES; iPatch++)
-    {
-      try
-      {
-        md_mpPatches[ iPatch].Read_t(pFile);
-      }
-      catch(char *strError)
-      {
-        (void) strError;
+  } else if (cidPatchChunkID == "PTC2") {
+    for (INDEX iPatch = 0; iPatch < MAX_TEXTUREPATCHES; iPatch++) {
+      try {
+        md_mpPatches[iPatch].Read_t(pFile);
+      } catch (char *strError) {
+        (void)strError;
       }
     }
-  }
-  else
-  {
+
+  } else {
     ThrowF_t(TRANS("Expecting chunk containing patch data but found unrecognisable chunk ID."));
   }
 
