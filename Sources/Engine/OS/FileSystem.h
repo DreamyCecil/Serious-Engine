@@ -43,7 +43,7 @@ class ENGINE_API FileSystem {
     {
       #if SE1_WIN
         _finddata_t fdSearch; // Search data
-        INT_PTR hFile; // Current file handle
+        intptr_t hFile; // Current file handle
       #else
         DIR *dDir; // Directory to search through
         dirent *dent; // Current directory entry

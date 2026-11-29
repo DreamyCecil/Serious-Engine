@@ -325,7 +325,7 @@ void RunBrowser(const char *strUrl)
   }
 
 #else
-  INT_PTR iResult = (INT_PTR)ShellExecuteA(_hwndMain, "OPEN", strUrl, NULL, NULL, SW_SHOWMAXIMIZED);
+  intptr_t iResult = (intptr_t)ShellExecuteA(_hwndMain, "OPEN", strUrl, NULL, NULL, SW_SHOWMAXIMIZED);
   if (iResult<32) {
     // should report error?
     NOTHING;

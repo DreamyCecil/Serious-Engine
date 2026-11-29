@@ -18,6 +18,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include "stdafx.h"
 
+#include <inttypes.h>
+
 #ifdef _DEBUG
 #undef new
 #define new DEBUG_NEW
@@ -130,7 +132,7 @@ void CDlgInfoFrame::SetSizes()
   DLGTEMPLATE *pdlgTemplate;
   char strResourceID[ 10];
   // create string containing string "#xxx" where xxx is resource (dialog) ID
-  sprintf(strResourceID, "#%llu", (size_t)pPage->m_psp.pszTemplate);
+  sprintf(strResourceID, "#%" PRIuPTR, (uintptr_t)pPage->m_psp.pszTemplate);
   HRSRC hrsrc = FindResource(NULL, CString(strResourceID), RT_DIALOG); 
   HGLOBAL hglb = LoadResource(NULL, hrsrc); 
   pdlgTemplate = (DLGTEMPLATE *) LockResource(hglb);

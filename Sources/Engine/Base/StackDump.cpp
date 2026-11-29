@@ -280,7 +280,7 @@ BOOL MSJExceptionHandler::GetLogicalAddress(
     if ( !VirtualQuery( addr, &mbi, sizeof(mbi) ) )
         return FALSE;
 
-    UINT_PTR hMod = (UINT_PTR)mbi.AllocationBase;
+    uintptr_t hMod = (uintptr_t)mbi.AllocationBase;
 
     if ( !GetModuleFileNameA( (HMODULE)hMod, szModule, len ) )
         return FALSE;
@@ -293,7 +293,7 @@ BOOL MSJExceptionHandler::GetLogicalAddress(
 
     PIMAGE_SECTION_HEADER pSection = IMAGE_FIRST_SECTION( pNtHdr );
 
-    UINT_PTR rva = (UINT_PTR)addr - hMod; // RVA is offset from module load address
+    uintptr_t rva = (uintptr_t)addr - hMod; // RVA is offset from module load address
 
     // Iterate through the section table, looking for the one that encompasses
     // the linear address.
@@ -312,7 +312,7 @@ BOOL MSJExceptionHandler::GetLogicalAddress(
             // and store in the "section" & "offset" params, which were
             // passed by reference.
             section = i+1;
-            offset = rva - sectionStart;
+            offset = (DWORD)rva - sectionStart;
             return TRUE;
         }
     }

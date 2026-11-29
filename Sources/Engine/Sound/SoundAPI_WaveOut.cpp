@@ -115,7 +115,7 @@ BOOL CSoundAPI_WaveOut::StartUp(BOOL bReport) {
   WAVEOUTCAPS woc;
   memset(&woc, 0, sizeof(woc));
 
-  res = waveOutGetDevCaps((UINT_PTR)m_hwoWaveOut, &woc, sizeof(woc));
+  res = waveOutGetDevCaps((uintptr_t)m_hwoWaveOut, &woc, sizeof(woc));
 
   // Determine number of WaveOut buffers
   const size_t ctBuffers = m_ctMixerBufferSize / ctBufferBlockSize;

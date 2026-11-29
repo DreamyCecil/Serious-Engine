@@ -39,16 +39,6 @@ typedef ULONG DWORD;
 typedef SLONG LONG;
 typedef UWORD WORD;
 
-#if SE1_64BIT
-  typedef UQUAD UINT_PTR;
-  typedef SQUAD INT_PTR;
-#else
-  typedef ULONG UINT_PTR;
-  typedef SLONG INT_PTR;
-#endif
-
-typedef UINT_PTR DWORD_PTR;
-
 // Win32-esque handler pointers
 #define DECLARE_HANDLE(_Class) struct _Class##__ { int dummy; }; typedef struct _Class##__ *_Class
 
