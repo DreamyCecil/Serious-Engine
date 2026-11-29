@@ -41,7 +41,7 @@ class CResourceStock {
 
     static inline Type *Obtain_t(const CTFileName &fnmFileName);
     static inline void Release(Type *ptObject);
-    static inline void FreeUnused(void);
+    static inline void FreeUnused(bool bDisregardLifeTime);
 
   // [Cecil] Private interface methods need to be used by public methods
   private:
@@ -53,7 +53,7 @@ class CResourceStock {
     void Release_internal(Type *ptObject);
 
     // Free all unused elements from the stock
-    void FreeUnused_internal(void);
+    void FreeUnused_internal(bool bDisregardLifeTime);
 
   public:
     // Calculate amount of memory used by all objects in the stock

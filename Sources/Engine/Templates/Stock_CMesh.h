@@ -45,9 +45,9 @@ void CStock_CMesh::Release(CMesh *ptObject) {
 };
 
 template<> inline
-void CStock_CMesh::FreeUnused(void) {
+void CStock_CMesh::FreeUnused(bool bDisregardLifeTime) {
   if (_pMeshStock == NULL) return;
-  _pMeshStock->FreeUnused_internal();
+  _pMeshStock->FreeUnused_internal(bDisregardLifeTime);
 };
 
 #endif // include-once check

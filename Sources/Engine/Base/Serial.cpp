@@ -23,7 +23,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 /*
  * Default constructor.
  */
-CSerial::CSerial( void) : ser_ctUsed(0) // not used initially
+CSerial::CSerial( void) : ser_ctUsed(0), ser_ctLifeTime(0) // not used initially
 {
 }
 
@@ -124,6 +124,9 @@ void CSerial::MarkUsed(void)
 {
   // increment use count
   ser_ctUsed++;
+
+  // [Cecil] Reset lifetime if freshly used
+  ser_ctLifeTime = 3; // Arbitrary value
 }
 
 /*
@@ -149,6 +152,12 @@ size_t CSerial::GetUsedCount(void) const
 {
   return ser_ctUsed;
 }
+
+// [Cecil] Decrease lifetime
+void CSerial::DecreaseLifeTime(void) {
+  if (ser_ctLifeTime == 0) return;
+  --ser_ctLifeTime;
+};
 
 // gather the CRC of the file
 void CSerial::AddToCRCTable(void)

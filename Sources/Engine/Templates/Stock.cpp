@@ -16,6 +16,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include <Engine/Base/Stream.h>
 
+#include <unordered_set>
+
 // Default constructor
 template<class Type>
 CResourceStock<Type>::CResourceStock()
@@ -27,7 +29,7 @@ template<class Type>
 CResourceStock<Type>::~CResourceStock()
 {
   // Free all unused elements of the stock
-  FreeUnused_internal();
+  FreeUnused_internal(true);
 };
 
 // Obtain an object from stock - loads if not loaded
@@ -76,9 +78,12 @@ void CResourceStock<Type>::Release_internal(Type *ptObject) {
 
 // Free all unused elements from the stock
 template<class Type>
-void CResourceStock<Type>::FreeUnused_internal(void)
+void CResourceStock<Type>::FreeUnused_internal(bool bDisregardLifeTime)
 {
   bool bAnyRemoved;
+
+  // [Cecil] Keep track of objects whose lifetime has already been checked
+  std::unordered_set<Type *> aLifetimeChecked;
 
   // [Cecil] NOTE: This is done in a loop in order to keep freeing objects that depend on each other.
   // For example: Freeing CEntityClass with 0 uses may remove a reference to another CEntityClass with 1 use,
@@ -87,9 +92,24 @@ void CResourceStock<Type>::FreeUnused_internal(void)
     bAnyRemoved = false;
 
     for (auto it = st_mapObjects.begin(); it != st_mapObjects.end();) {
+      Type *pObject = it->second;
+      bool bFreeObject = !pObject->IsUsed();
+
+      // [Cecil] If taking lifetime into account and the object can be freed
+      if (!bDisregardLifeTime && bFreeObject) {
+        // Decrease its lifetime only a single time
+        if (!aLifetimeChecked.contains(pObject)) {
+          pObject->DecreaseLifeTime();
+          aLifetimeChecked.insert(pObject);
+        }
+
+        // And free it only after its lifetime has ended
+        bFreeObject = (pObject->GetLifeTime() == 0);
+      }
+
       // Free the object if it's not used anymore and get the next valid iterator
-      if (!it->second->IsUsed()) {
-        delete it->second;
+      if (bFreeObject) {
+        delete pObject;
         it = st_mapObjects.erase(it);
 
         bAnyRemoved = true;

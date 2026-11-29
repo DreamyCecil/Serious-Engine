@@ -45,9 +45,9 @@ void CStock_CSoundData::Release(CSoundData *ptObject) {
 };
 
 template<> inline
-void CStock_CSoundData::FreeUnused(void) {
+void CStock_CSoundData::FreeUnused(bool bDisregardLifeTime) {
   if (_pSoundStock == NULL) return;
-  _pSoundStock->FreeUnused_internal();
+  _pSoundStock->FreeUnused_internal(bDisregardLifeTime);
 };
 
 #endif // include-once check

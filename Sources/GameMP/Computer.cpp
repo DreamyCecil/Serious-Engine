@@ -415,7 +415,8 @@ static void UpdateType(BOOL bForce=FALSE)
 static void UpdateMessageAppearing(void)
 {
   if (_iLastActiveMessage!=_iActiveMessage) {
-    _pShell->Execute("FreeUnusedStock();");   // make sure user doesn't overflow memory
+    // [Cecil] Commented out to prevent it from messing with the lifetime mechanism + everyone's got more RAM since 2001
+    //_pShell->Execute("FreeUnusedStock();");   // make sure user doesn't overflow memory
     _iTextLineOnScreen = 0;
     _iLastActiveMessage=_iActiveMessage;
     _tvMessageAppear = _pTimer->GetHighPrecisionTimer();
@@ -862,7 +863,8 @@ static void ComputerOn(void)
 static void ComputerOff(void)
 {
   _acmMessages.Clear();
-  _pShell->Execute("FreeUnusedStock();");
+  // [Cecil] Commented out to prevent it from messing with the lifetime mechanism + everyone's got more RAM since 2001
+  //_pShell->Execute("FreeUnusedStock();");
 }
 
 static void ExitRequested(void)

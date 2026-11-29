@@ -45,9 +45,9 @@ void CStock_CAnimData::Release(CAnimData *ptObject) {
 };
 
 template<> inline
-void CStock_CAnimData::FreeUnused(void) {
+void CStock_CAnimData::FreeUnused(bool bDisregardLifeTime) {
   if (_pAnimStock == NULL) return;
-  _pAnimStock->FreeUnused_internal();
+  _pAnimStock->FreeUnused_internal(bDisregardLifeTime);
 };
 
 #endif // include-once check

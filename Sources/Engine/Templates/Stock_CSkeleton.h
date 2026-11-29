@@ -45,9 +45,9 @@ void CStock_CSkeleton::Release(CSkeleton *ptObject) {
 };
 
 template<> inline
-void CStock_CSkeleton::FreeUnused(void) {
+void CStock_CSkeleton::FreeUnused(bool bDisregardLifeTime) {
   if (_pSkeletonStock == NULL) return;
-  _pSkeletonStock->FreeUnused_internal();
+  _pSkeletonStock->FreeUnused_internal(bDisregardLifeTime);
 };
 
 #endif // include-once check

@@ -173,7 +173,8 @@ void CMenuManager::SetThumbnail(const CTString &fnm) {
 void CMenuManager::ClearThumbnail(void) {
   m_bThumbnailOn = FALSE;
   m_toThumbnail.SetData(NULL);
-  _pShell->Execute("FreeUnusedStock();");
+  // [Cecil] Commented out to prevent it from messing with the lifetime mechanism + everyone's got more RAM since 2001
+  //_pShell->Execute("FreeUnusedStock();");
 };
 
 void CMenuManager::StartMenus(EQuickMenu eMenu) {

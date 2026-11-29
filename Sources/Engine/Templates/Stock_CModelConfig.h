@@ -45,9 +45,9 @@ void CStock_CModelConfig::Release(CModelConfig *ptObject) {
 };
 
 template<> inline
-void CStock_CModelConfig::FreeUnused(void) {
+void CStock_CModelConfig::FreeUnused(bool bDisregardLifeTime) {
   if (_pModelConfigStock == NULL) return;
-  _pModelConfigStock->FreeUnused_internal();
+  _pModelConfigStock->FreeUnused_internal(bDisregardLifeTime);
 };
 
 #endif // include-once check

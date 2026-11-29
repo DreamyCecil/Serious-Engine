@@ -58,10 +58,10 @@ CModelerDoc::CModelerDoc()
 
 CModelerDoc::~CModelerDoc()
 {
-  _pAnimStock->FreeUnused();
-  _pTextureStock->FreeUnused();
-  _pModelStock->FreeUnused();
-  _pSoundStock->FreeUnused();
+  _pAnimStock->FreeUnused(true);
+  _pTextureStock->FreeUnused(true);
+  _pModelStock->FreeUnused(true);
+  _pSoundStock->FreeUnused(true);
 }
 
 BOOL CModelerDoc::CreateModelFromScriptFile( CTFileName fnScrFileName, char *strError)

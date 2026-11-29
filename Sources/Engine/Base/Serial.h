@@ -28,6 +28,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 class ENGINE_API CSerial : public TChangeable<false> {
 protected:
   size_t ser_ctUsed; // Current use count
+  size_t ser_ctLifeTime; // [Cecil] Remaining lifetime of the object after being left unused
   CTString ser_FileName; // Last filename saved/loaded
 
 public:
@@ -57,6 +58,12 @@ public:
   /* Check if object is used at least once. */
   BOOL IsUsed(void) const;
   size_t GetUsedCount(void) const;
+
+  // [Cecil] Decrease lifetime
+  void DecreaseLifeTime(void);
+
+  // [Cecil] Get remaining lifetime
+  inline size_t GetLifeTime(void) const { return ser_ctLifeTime; };
 
   /* Clear the object. */
   virtual void Clear(void);

@@ -45,9 +45,9 @@ void CStock_CTextureData::Release(CTextureData *ptObject) {
 };
 
 template<> inline
-void CStock_CTextureData::FreeUnused(void) {
+void CStock_CTextureData::FreeUnused(bool bDisregardLifeTime) {
   if (_pTextureStock == NULL) return;
-  _pTextureStock->FreeUnused_internal();
+  _pTextureStock->FreeUnused_internal(bDisregardLifeTime);
 };
 
 #endif // include-once check

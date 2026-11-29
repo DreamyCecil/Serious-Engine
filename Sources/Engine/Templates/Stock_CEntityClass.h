@@ -45,9 +45,9 @@ void CStock_CEntityClass::Release(CEntityClass *ptObject) {
 };
 
 template<> inline
-void CStock_CEntityClass::FreeUnused(void) {
+void CStock_CEntityClass::FreeUnused(bool bDisregardLifeTime) {
   if (_pEntityClassStock == NULL) return;
-  _pEntityClassStock->FreeUnused_internal();
+  _pEntityClassStock->FreeUnused_internal(bDisregardLifeTime);
 };
 
 #endif // include-once check

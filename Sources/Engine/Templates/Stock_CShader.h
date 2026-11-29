@@ -45,9 +45,9 @@ void CStock_CShader::Release(CShader *ptObject) {
 };
 
 template<> inline
-void CStock_CShader::FreeUnused(void) {
+void CStock_CShader::FreeUnused(bool bDisregardLifeTime) {
   if (_pShaderStock == NULL) return;
-  _pShaderStock->FreeUnused_internal();
+  _pShaderStock->FreeUnused_internal(bDisregardLifeTime);
 };
 
 #endif // include-once check

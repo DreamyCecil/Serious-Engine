@@ -640,19 +640,19 @@ static void StockDump(void)
 // free all unused stocks
 static void FreeUnusedStock(void)
 {
-  // free all unused stocks
-  _pEntityClassStock->FreeUnused();
-  _pModelStock->FreeUnused();
-  _pSoundStock->FreeUnused();
-  _pTextureStock->FreeUnused();
-  _pAnimStock->FreeUnused();
+  // [Cecil] Preserve certain objects based on their current lifetime
+  _pEntityClassStock->FreeUnused(false);
+  _pModelStock->FreeUnused(false);
+  _pSoundStock->FreeUnused(false);
+  _pTextureStock->FreeUnused(false);
+  _pAnimStock->FreeUnused(false);
 
   // [Cecil] Free SKA-related stocks
-  _pAnimSetStock->FreeUnused();
-  _pMeshStock->FreeUnused();
-  _pShaderStock->FreeUnused();
-  _pSkeletonStock->FreeUnused();
-  _pModelConfigStock->FreeUnused(); // [Cecil]
+  _pAnimSetStock->FreeUnused(false);
+  _pMeshStock->FreeUnused(false);
+  _pShaderStock->FreeUnused(false);
+  _pSkeletonStock->FreeUnused(false);
+  _pModelConfigStock->FreeUnused(false); // [Cecil]
 }
 
 
