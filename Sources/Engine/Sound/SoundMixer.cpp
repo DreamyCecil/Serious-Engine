@@ -119,7 +119,7 @@ static void ConvertMixerBuffer(const size_t ctBytes)
   const size_t ct = ctBytes / 2;
 
   for (size_t i = 0; i < ct; i++) {
-    *pDst = (SWORD)Clamp(*pSrc, -32767, 32767);
+    *pDst = (SWORD)Clamp(*pSrc, (SLONG)MIN_SWORD, (SLONG)MAX_SWORD);
     pDst++;
     pSrc++;
   }
@@ -143,7 +143,10 @@ void NormalizeMixerBuffer(const FLOAT fNormStrength, const size_t ctBytes, FLOAT
   SLONG slPeak = 0;
   SLONG *pslSrc = (SLONG*)pvMixerBuffer;
 
+  // [Cecil] NOTE: Not dividing by the amount of channels because it searches for the peak
+  // from all channels, so it just goes through individual samples themselves and not frames
   const size_t ctSamples = ctBytes / 2; // 16-bit was assumed -> samples (treat as mono)
+
   for (i = 0; i < ctSamples; i++) {
     slPeak = Max(Abs(pslSrc[i]), slPeak);
   }
@@ -224,9 +227,14 @@ __forceinline void MixOneSample(MixedSample left, MixedSample right, SLONG *pslD
   slLeftSample  += pslDstBuffer[0];
   slRightSample += pslDstBuffer[1];
 
-  // Limit samples
-  slLeftSample  = Clamp(slLeftSample,  (SLONG)MIN_SWORD, (SLONG)MAX_SWORD);
-  slRightSample = Clamp(slRightSample, (SLONG)MIN_SWORD, (SLONG)MAX_SWORD);
+  // [Cecil] This is a carry-over from the original C++ translation of MixMono() function in 1.10 that doesn't make much sense to me
+  // because output samples are 32 bits for a reason but this just limits them back to 16 bits.
+  // My assumption is that they are 32 bits in order to properly normalize them using 'snd_fNormalizer' to prevent sharp ear-destroying
+  // sound from too many loud sound effects at once (e.g. explosion of 50 kamikazes) and this limit completely defeats the purpose of it
+  // because it's already 16 bits, therefore there's nothing to normalize and it behaves as if 'snd_fNormalizer' is always set to 0,
+  // which simply forwards the samples to ConvertMixerBuffer() that does the same exact clamping and nothing else anyway.
+  //slLeftSample  = Clamp(slLeftSample,  (SLONG)MIN_SWORD, (SLONG)MAX_SWORD);
+  //slRightSample = Clamp(slRightSample, (SLONG)MIN_SWORD, (SLONG)MAX_SWORD);
 
   // Store samples (both channels)
   pslDstBuffer[0] = slLeftSample;
