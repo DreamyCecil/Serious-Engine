@@ -170,14 +170,9 @@ public:
     while (iPos != npos) {
       aStrings.push_back(Substr(iLast, iPos - iLast));
 
-      // Skip delimiter
-      iPos += 1;
-
-      // Remember position after the delimiter
-      iLast = iPos;
-
-      // Get position of the next one
-      iPos = Find(chDelimiter, iPos);
+      iPos += 1; // Skip delimiter
+      iLast = iPos; // Remember position after the delimiter
+      iPos = Find(chDelimiter, iPos); // Get position of the next one
     }
 
     // Last token
@@ -320,21 +315,29 @@ public:
   void NormalizePath(void);
 
   // Get length of the root name, if there's any
-  size_t RootNameLength() const;
+  size_t RootNameLength(void) const;
 
-  // Check if the path starts with a root name (e.g. "C:" or "//abc")
-  inline bool HasRootName() const {
+  // Check if the path starts with a root name (e.g. "C:" or "//server/abc")
+  inline bool HasRootName(void) const {
+  #if !SE1_WIN
+    return false;
+  #else
     return RootNameLength() != 0;
+  #endif
   };
 
-  // Check if the path starts with a root directory (e.g. "C:/" or "//abc/" or "/")
-  inline bool HasRootDirectory() const {
+  // Check if the path starts with a root directory (e.g. "C:/" or "//server/abc/" or "/")
+  inline bool HasRootDirectory(void) const {
+  #if !SE1_WIN
+    const size_t ctRoot = 0;
+  #else
     const size_t ctRoot = RootNameLength();
+  #endif
     return (size_t)Length() > ctRoot && PathSeparatorAt(ctRoot);
   };
 
   // Check if it's a full path
-  inline bool IsAbsolute() const {
+  inline bool IsAbsolute(void) const {
   #if !SE1_WIN
     return HasRootDirectory();
   #else

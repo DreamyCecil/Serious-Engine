@@ -1,4 +1,5 @@
-/* Copyright (c) 2002-2012 Croteam Ltd. 
+/* Copyright (c) 2002-2012 Croteam Ltd.
+   Copyright (c) 2023-2026 Dreamy Cecil
 This program is free software; you can redistribute it and/or modify
 it under the terms of version 2 of the GNU General Public License as published by
 the Free Software Foundation
@@ -18,6 +19,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <Engine/Base/FileName.h>
 
 #include <list>
+#include <vector>
 
 // [Cecil] Check if there's a path separator character at some position
 bool CTString::PathSeparatorAt(size_t i) const {
@@ -99,75 +101,81 @@ size_t CTString::GoUpUntilDir(CTString strDirName) const {
 // [Cecil] Normalize the path taking "backward" and "current" directories into consideration
 // E.g. "abc\\sub1\\../sub2/./qwe" -> "abc\\sub2\\qwe"
 void CTString::NormalizePath(void) {
-  CTString strPath(*this);
-  strPath.ReplaceChar('/', '\\');
+  const size_t ctOriginalLength = Length();
+  ReplaceChar('/', '\\');
 
   // Gather parts of the entire path
   std::list<CTString> aParts;
-  strPath.CharSplit('\\', aParts);
+  CharSplit('\\', aParts);
 
-  std::list<CTString> aFinalPath;
-  std::list<CTString>::const_iterator it;
+  std::vector<const CTString *> aFinalPathParts;
+  aFinalPathParts.reserve(aParts.size());
 
   // Iterate through the list of directories
-  for (it = aParts.begin(); it != aParts.end(); ++it) {
-    const CTString &strPart = *it;
-
+  for (const CTString &strPart : aParts) {
     // Ignore current directories
     if (strPart == ".") continue;
 
     // If encountered a "backward" directory and there are some directories written
     // AND it's not another "backward" directory (that has been written because it can't go up any more)
-    if (strPart == ".." && !aFinalPath.empty() && aFinalPath.back() != "..") {
+    if (strPart == ".." && !aFinalPathParts.empty() && *aFinalPathParts.back() != "..") {
       // Remove the last directory (go up one directory) and skip to the next one
-      aFinalPath.pop_back();
+      aFinalPathParts.pop_back();
       continue;
     }
 
     // Add directory to the final path
-    aFinalPath.push_back(strPart);
+    aFinalPathParts.push_back(&strPart);
   }
 
   // Reset current path
-  *this = "";
-
-  // No path to compose
-  if (aFinalPath.size() == 0) return;
+  Fill(ctOriginalLength, '\0');
 
   // Compose the final path
-  std::list<CTString>::const_iterator itLast = --aFinalPath.end();
-
-  for (it = aFinalPath.begin(); it != aFinalPath.end(); ++it) {
-    *this += *it;
-
+  for (const CTString *pstrPart : aFinalPathParts) {
     // Add separators between the directories
-    if (it != itLast) *this += "\\";
+    if (pstrPart != aFinalPathParts.front()) *this += "\\";
+
+    *this += *pstrPart;
   }
 };
 
 // [Cecil] Get length of the root name, if there's any
 size_t CTString::RootNameLength() const {
+#if SE1_WIN
   const size_t ctLen = Length();
 
-#if SE1_WIN
-  // Starts with a drive letter and a colon on Windows (e.g. "C:")
-  const char chUpper = (char)toupper(static_cast<UBYTE>(str_String[0]));
+  // Starts with a drive letter and a colon (e.g. "C:" - Windows drive)
+  if (ctLen >= 2) {
+    const char chUpper = (char)toupper(static_cast<UBYTE>(str_String[0]));
 
-  if (ctLen >= 2 && chUpper >= 'A' && chUpper <= 'Z' && str_String[1] == ':') {
-    return 2;
+    if (chUpper >= 'A' && chUpper <= 'Z' && str_String[1] == ':') {
+      return 2;
+    }
+  }
+
+  // Starts with a double separator and has any directory right after (e.g. "//server/abc" - UNC path)
+  if (ctLen > 2 && PathSeparatorAt(0) && PathSeparatorAt(1) && !PathSeparatorAt(2)) {
+    size_t i = 2;
+
+    // Skip server name
+    while (i < ctLen && !PathSeparatorAt(i)) {
+      ++i;
+    }
+
+    // No shared resource separator found
+    if (i == ctLen) return ctLen;
+
+    // Skip separator and search for the next one after the shared resource name
+    do {
+      ++i;
+    } while (i < ctLen && !PathSeparatorAt(i));
+
+    return i;
   }
 #endif
 
-  // Starts with a double separator and has any directory right after (e.g. "//abc")
-  if (ctLen > 2
-   && PathSeparatorAt(0) && PathSeparatorAt(1) && !PathSeparatorAt(2)
-   && isprint(static_cast<UBYTE>(str_String[2])))
-  {
-    // Find the next separator, if there's any
-    size_t iNextSep = FindFirstOf("/\\", 3);
-    return (iNextSep == npos ? ctLen : iNextSep);
-  }
-
+  // If not a relative path, this may be valid on Linux as the root directory is just "/" (i.e. no preceeding "root name")
   return 0;
 };
 
