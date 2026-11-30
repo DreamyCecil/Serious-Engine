@@ -186,26 +186,26 @@ public:
 ENGINE_API extern CTimer *_pTimer;
 
 // [Cecil] Convert seconds to in-game ticks, rounded to the nearest integer
-inline TICK SecToTicks(TIME tm) {
-  const TIME fAddToRound = (tm < 0.0 ? -0.5 : 0.5);
-  return static_cast<TICK>(floor(tm * (TIME)CTimer::TickRate + fAddToRound));
+inline TICK SecToTicks(SECOND tm) {
+  const SECOND fAddToRound = (tm < 0.0 ? -0.5 : 0.5);
+  return static_cast<TICK>(floor(tm * (SECOND)CTimer::TickRate + fAddToRound));
 };
 
 // [Cecil] Convert seconds to in-game ticks, rounded down to the nearest integer
 // It cuts off any remaining fraction after multiplying seconds by the tickrate if the time didn't match any tick
 // Use SecToTicks() to eliminate any potential float imprecision that would result in one less tick than intended
-inline TICK SecToTicksDn(TIME tm) {
+inline TICK SecToTicksDn(SECOND tm) {
   // Round down regardless of the sign (up towards 0, if negative)
-  const TIME tmTicks = tm * (TIME)CTimer::TickRate;
+  const SECOND tmTicks = tm * (SECOND)CTimer::TickRate;
   return static_cast<TICK>(tmTicks < 0 ? ceil(tmTicks) : floor(tmTicks));
 };
 
 // [Cecil] Convert seconds to in-game ticks, rounded up to the nearest integer
 // It is rounded up in order to preserve the smallest possible amount of extra delay that there may be,
 // otherwise the time might end up being the same and cause inconsistencies during specific comparisons
-inline TICK SecToTicksUp(TIME tm) {
+inline TICK SecToTicksUp(SECOND tm) {
   // Round up regardless of the sign (down towards -INF, if negative)
-  const TIME tmTicks = tm * (TIME)CTimer::TickRate;
+  const SECOND tmTicks = tm * (SECOND)CTimer::TickRate;
   return static_cast<TICK>(tmTicks < 0 ? floor(tmTicks) : ceil(tmTicks));
 };
 
@@ -213,7 +213,7 @@ inline TICK SecToTicksUp(TIME tm) {
 // The resulting time may not be the most correct due to the float value imprecision with larger numbers
 // but it's still better than rounding to the nearest second if the ticks are divided before the conversion
 inline TIME TicksToSec(TICK tck) {
-  return static_cast<TIME>(tck) * CTimer::TickQuantum;
+  return static_cast<TIME>(static_cast<SECOND>(tck) * CTimer::TickQuantum);
 };
 
 // convert a time value to a printable string (hh:mm:ss)
