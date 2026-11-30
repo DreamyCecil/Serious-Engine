@@ -27,9 +27,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <list>
 #include <xxHash/xxhash.h>
 
-// [Cecil] Invalid character index
-const size_t CTString::npos = size_t(-1);
-
 /*
  * Equality comparison.
  */

@@ -104,9 +104,11 @@ private:
 public:
   CTCriticalSection tm_csHooks;   // access to timer hooks
 
-  // interval defining frequency of the game ticker
-  static const TICK TickRate; // [Cecil] Explicit tickrate number, i.e. amount of logic steps in one game second
-  static const TIME TickQuantum;
+  // [Cecil] Explicit tickrate number, i.e. amount of logic steps in one game second
+  static constexpr TICK TickRate = 20;
+
+  // Interval defining frequency of the game ticker
+  static constexpr TIME TickQuantum = TIME(1.0 / (SECOND)TickRate);
 
   /* Constructor. */
   CTimer(BOOL bInterrupt=TRUE);

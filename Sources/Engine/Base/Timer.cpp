@@ -50,10 +50,6 @@ static SE1_THREADLOCAL TICK _tckCurrentTickTimer = 0; // [Cecil] Ticks instead o
 // pointer to global timer object
 CTimer *_pTimer = NULL;
 
-// [Cecil] Explicit tickrate number, i.e. amount of logic steps in one game second
-const TICK CTimer::TickRate = 20;
-const TIME CTimer::TickQuantum = TIME(1.0 / (SECOND)CTimer::TickRate);
-
 /*
  * Timer interrupt callback function.
  */

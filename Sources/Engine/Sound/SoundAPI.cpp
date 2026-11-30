@@ -26,9 +26,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 extern FLOAT snd_tmMixAhead;
 
-// Amount of data that can be stored in a single audio buffer in a multi-buffer interface
-const size_t CAbstractSoundAPI::ctBufferBlockSize = 1024;
-
 CAbstractSoundAPI::CAbstractSoundAPI() {
   m_pslMixerBuffer = NULL;
   m_ctMixerBufferSize = 0;

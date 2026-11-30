@@ -40,7 +40,7 @@ private:
   char *str_String;         // pointer to memory holding the character string
 
 public:
-  static const size_t npos; // [Cecil] Invalid character index
+  static constexpr size_t npos = size_t(-1); // [Cecil] Invalid character index
 
 public:
   /* Default constructor. */
