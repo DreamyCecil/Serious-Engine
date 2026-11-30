@@ -950,6 +950,7 @@ void CMenuManager::Process(void) {
           case SDL_EVENT_WINDOW_FOCUS_LOST: {
             // If application is running and in full screen mode
             if (!_bWindowChanging && _bRunning) {
+              // [Cecil] FIXME: This will never run because it's already under "SE1_PREFER_SDL == 1"; no clue why it's written like this anymore
             #if !SE1_PREFER_SDL
               // [Cecil] Minimize if in fullscreen
               if (sam_iWindowMode == E_WM_FULLSCREEN) {
@@ -995,9 +996,9 @@ void CMenuManager::Process(void) {
             _bWindowChanging  = TRUE;
             _bReconsiderInput = TRUE;
 
-            // Open in fullscreen
-            StartNewMode((GfxAPIType)sam_iGfxAPI, sam_iDisplayAdapter, sam_iScreenSizeI, sam_iScreenSizeJ,
-              (DisplayDepth)sam_iDisplayDepth, TRUE);
+            // [Cecil] Force monitor resolution and enter borderless fullscreen instead of regular fullscreen
+            StartNewMode((GfxAPIType)sam_iGfxAPI, sam_iDisplayAdapter, _vpixScreenRes(1), _vpixScreenRes(2),
+              (DisplayDepth)sam_iDisplayDepth, E_WM_BORDERLESS);
 
             ShowWindow(_hwndMain, SW_SHOWNORMAL);
           } break;
@@ -1007,9 +1008,24 @@ void CMenuManager::Process(void) {
 
       // Toggle fullscreen on Alt+Enter
       if (event.type == WM_SYSKEYDOWN && event.key.code == SE1K_RETURN && !OS::IsIconic(_hwndMain)) {
-        // [Cecil] Switch between windowed and fullscreen
-        StartNewMode((GfxAPIType)sam_iGfxAPI, sam_iDisplayAdapter, sam_iScreenSizeI, sam_iScreenSizeJ,
-          (DisplayDepth)sam_iDisplayDepth, (sam_iWindowMode != E_WM_FULLSCREEN ? E_WM_FULLSCREEN : E_WM_WINDOWED));
+        // [Cecil] Switch to borderless fullscreen instead of regular fullscreen
+        if (sam_iWindowMode == E_WM_WINDOWED) {
+          const INDEX iRestoreI = sam_iScreenSizeI;
+          const INDEX iRestoreJ = sam_iScreenSizeJ;
+
+          // [Cecil] Force monitor resolution when entering fullscreen
+          StartNewMode((GfxAPIType)sam_iGfxAPI, sam_iDisplayAdapter, _vpixScreenRes(1), _vpixScreenRes(2),
+            (DisplayDepth)sam_iDisplayDepth, E_WM_BORDERLESS);
+
+          // [Cecil] Restore previous resolution in order to effectively switch back and forth with repeated Alt+Enter
+          sam_iScreenSizeI = iRestoreI;
+          sam_iScreenSizeJ = iRestoreJ;
+
+        // Switch back to windowed mode
+        } else {
+          StartNewMode((GfxAPIType)sam_iGfxAPI, sam_iDisplayAdapter, sam_iScreenSizeI, sam_iScreenSizeJ,
+            (DisplayDepth)sam_iDisplayDepth, E_WM_WINDOWED);
+        }
       }
 
     #if SE1_WIN && !SE1_PREFER_SDL
