@@ -531,12 +531,12 @@ void CShell::Initialize(void)
   // synchronize access to shell
   CTSingleLock slShell(&sh_csShell, TRUE);
   // add built in commands and constants
-  DeclareSymbol("const INDEX TRUE;",  (void*)&_bTRUE);
-  DeclareSymbol("const INDEX FALSE;", (void*)&_bFALSE);
-  DeclareSymbol("const INDEX ON;",    (void*)&_bTRUE);
-  DeclareSymbol("const INDEX OFF;",   (void*)&_bFALSE);
-  DeclareSymbol("const INDEX YES;",   (void*)&_bTRUE);
-  DeclareSymbol("const INDEX NO;",    (void*)&_bFALSE);
+  DeclareSymbol("const INDEX TRUE;",  const_cast<INDEX *>(&_bTRUE));
+  DeclareSymbol("const INDEX FALSE;", const_cast<INDEX *>(&_bFALSE));
+  DeclareSymbol("const INDEX ON;",    const_cast<INDEX *>(&_bTRUE));
+  DeclareSymbol("const INDEX OFF;",   const_cast<INDEX *>(&_bFALSE));
+  DeclareSymbol("const INDEX YES;",   const_cast<INDEX *>(&_bTRUE));
+  DeclareSymbol("const INDEX NO;",    const_cast<INDEX *>(&_bFALSE));
 
   DeclareSymbol("user void LoadCommands(void);", &LoadCommands);
   DeclareSymbol("user void ListSymbols(void);", &ListSymbols);
@@ -563,7 +563,7 @@ void CShell::Initialize(void)
 static BOOL _iParsing = 0;
 
 // Declare a symbol in the shell.
-void CShell::DeclareSymbol(const CTString &strDeclaration, void *pvValue)
+void CShell::DeclareSymbol_internal(const CTString &strDeclaration, void *pvValue)
 {
   // synchronize access to shell
   CTSingleLock slShell(&sh_csShell, TRUE);

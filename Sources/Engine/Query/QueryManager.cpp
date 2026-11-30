@@ -66,9 +66,9 @@ extern void InitQuery(void) {
   static const INDEX iLegacyMS     = E_MS_LEGACY;
   static const INDEX iDarkPlacesMS = E_MS_DARKPLACES;
   static const INDEX iGameAgentMS  = E_MS_GAMEAGENT;
-  _pShell->DeclareSymbol("const INDEX MS_LEGACY;",     (void *)&iLegacyMS);
-  _pShell->DeclareSymbol("const INDEX MS_DARKPLACES;", (void *)&iDarkPlacesMS);
-  _pShell->DeclareSymbol("const INDEX MS_GAMEAGENT;",  (void *)&iGameAgentMS);
+  _pShell->DeclareSymbol("const INDEX MS_LEGACY;",     const_cast<INDEX *>(&iLegacyMS));
+  _pShell->DeclareSymbol("const INDEX MS_DARKPLACES;", const_cast<INDEX *>(&iDarkPlacesMS));
+  _pShell->DeclareSymbol("const INDEX MS_GAMEAGENT;",  const_cast<INDEX *>(&iGameAgentMS));
 
   // Create protocol interfaces
   _aProtocols[E_MS_LEGACY]     = new ILegacy;

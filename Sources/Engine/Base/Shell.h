@@ -24,7 +24,35 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <Engine/Templates/DynamicArray.h>
 #include <Engine/Base/Shell_internal.h>
 
+#include <concepts>
+#include <type_traits>
+
 #define NEXTARGUMENT(type) ( *((type*&)pArgs)++ )
+
+// [Cecil] Concepts for verifying types of declared shell symbols
+
+// Variable types
+template<typename T>
+concept VerifySymbolValue =
+    std::same_as<std::remove_cv_t<T>, BOOL>
+ || std::same_as<std::remove_cv_t<T>, INDEX>
+ || std::same_as<std::remove_cv_t<T>, FLOAT>
+ || std::same_as<std::remove_cv_t<T>, CTString>;
+
+// Functions
+template<typename T>
+concept VerifySymbolFunc = std::is_function_v<std::remove_cv_t<T>>;
+
+// Arrays of variable types
+template<typename T>
+concept VerifySymbolArray = std::is_array_v<std::remove_cv_t<T>> && (
+    std::same_as<std::remove_cv_t<std::remove_extent_t<T>>, BOOL>
+ || std::same_as<std::remove_cv_t<std::remove_extent_t<T>>, INDEX>
+ || std::same_as<std::remove_cv_t<std::remove_extent_t<T>>, FLOAT>
+ || std::same_as<std::remove_cv_t<std::remove_extent_t<T>>, CTString>);
+
+// [Cecil] BOOL and INDEX should be equal in size because integer shell symbols operate only on INDEX
+static_assert(sizeof(BOOL) == sizeof(INDEX));
 
 // Object that takes care of shell functions, variables, macros etc.
 class ENGINE_API CShell {
@@ -55,12 +83,12 @@ public:
   void Initialize(void);
 
   // Declare a symbol in the shell.
-  void DeclareSymbol(const CTString &strDeclaration, void *pvValue);
+  void DeclareSymbol_internal(const CTString &strDeclaration, void *pvValue);
 
   // [Cecil] Declare symbol of any type
-  template<typename Type> __forceinline
-  void DeclareSymbol(const CTString &strDeclaration, Type *pValue) {
-    DeclareSymbol(strDeclaration, (void *)pValue);
+  template<typename Type> requires (VerifySymbolValue<Type> || VerifySymbolFunc<Type> || VerifySymbolArray<Type>)
+  inline void DeclareSymbol(const CTString &strDeclaration, Type *pValue) {
+    DeclareSymbol_internal(strDeclaration, reinterpret_cast<void *>(pValue));
   };
 
   // Execute command(s).
