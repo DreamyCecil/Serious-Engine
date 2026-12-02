@@ -179,20 +179,27 @@ size_t CTString::RootNameLength() const {
   return 0;
 };
 
-/*
- * Remove application path from a file name and returns TRUE if it's a relative path.
- */
-BOOL CTString::RemoveApplicationPath_t(void) // throws char *
-{
-  CTString fnmApp = _fnmApplicationPath;
-  fnmApp.NormalizePath();
-  // remove the path string from beginning of the string
-  BOOL bIsRelative = RemovePrefix(fnmApp);
-  if (_fnmMod!="") {
-    RemovePrefix(_fnmApplicationPath+_fnmMod);
+// [Cecil] Reworked to remove any absolute path leading inside the game or mod directory,
+// leaving relative paths alone and throwing whenever the absolute path is fully outside
+void CTString::RemoveApplicationPath_t(void) {
+  // Already relative
+  if (IsRelative()) return;
+
+  bool bRemoved = false;
+
+  // [Cecil] Try removing path to the mod directory first
+  if (_fnmMod != "") {
+    bRemoved = RemovePrefix(_fnmApplicationPath + _fnmMod);
   }
-  return bIsRelative;
-}
+
+  // [Cecil] Try removing path to the game directory
+  if (!bRemoved) {
+    bRemoved = RemovePrefix(_fnmApplicationPath);
+  }
+
+  // Failed to remove anything, meaning that the path is outside the game directory
+  if (!bRemoved) ThrowF_t(TRANS("\"%s\" path is outside the root game directory"), ConstData());
+};
 
 // [Cecil] Convert from a relative path to an absolute path and add missing backslashes
 // Returns TRUE if the path becomes absolute as a result

@@ -354,8 +354,9 @@ public:
 // [Cecil] Migrated methods from CTFileName
 public:
 
-  // Remove application path from a file name
-  BOOL RemoveApplicationPath_t(void);
+  // [Cecil] Reworked to remove any absolute path leading inside the game or mod directory,
+  // leaving relative paths alone and throwing whenever the absolute path is fully outside
+  void RemoveApplicationPath_t(void);
 
   // Filename is its own name (used for storing in nametable)
   inline const CTString &GetName(void) const {
