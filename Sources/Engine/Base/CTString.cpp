@@ -512,7 +512,7 @@ void CTString::LoadKeepCRLF_t(const CTString &fnmFile)  // throw char *
 }
 
 /* Save an entire string into a text file. */
-void CTString::Save_t(const CTString &fnmFile)  // throw char *
+void CTString::Save_t(const CTString &fnmFile) const // throw char *
 {
   // open the file for writing
   CTFileStream strmFile;
@@ -520,7 +520,8 @@ void CTString::Save_t(const CTString &fnmFile)  // throw char *
   // save the string to the file
   strmFile.PutString_t(str_String);
 }
-void CTString::SaveKeepCRLF_t(const CTString &fnmFile)  // throw char *
+
+void CTString::SaveKeepCRLF_t(const CTString &fnmFile) const // throw char *
 {
   // open the file for writing
   CTFileStream strmFile;
@@ -708,83 +709,13 @@ void CTString::LoadVar(const CTString &fnmFile)
   }
 }
 
-void CTString::SaveVar(const CTString &fnmFile)
+void CTString::SaveVar(const CTString &fnmFile) const
 {
   try {
     Save_t(fnmFile);
   } catch (char *strError) {
     CPrintF(TRANS("Cannot save variable to '%s':\n%s\n"), fnmFile.ConstData(), strError);
   }
-}
-
-
-// general variable functions
-void LoadStringVar(const CTFileName &fnmVar, CTString &strVar)
-{
-  strVar.LoadVar(fnmVar);
-}
-
-void SaveStringVar(const CTFileName &fnmVar, CTString &strVar)
-{
-  strVar.SaveVar(fnmVar);
-}
-
-
-void LoadIntVar(const CTFileName &fnmVar, INDEX &iVar)
-{
-  CTString strVar;
-  strVar.LoadVar(fnmVar);
-  if (strVar!="") {
-    CTString strHex = strVar;
-    if (strHex.RemovePrefix("0x")) {
-      strHex.ScanF("%x", &iVar);
-    } else {
-      strVar.ScanF("%d", &iVar);
-    }
-  }
-}
-
-void SaveIntVar(const CTFileName &fnmVar, INDEX &iVar)
-{
-  CTString strVar;
-  strVar.PrintF("%d", iVar);
-  strVar.SaveVar(fnmVar);
-}
-
-
-
-// remove special codes from string
-CTString RemoveSpecialCodes( const CTString &str)
-{
-  CTString strRet=str;
-  char *pcSrc = strRet.Data();
-  char *pcDst = strRet.Data();
-  // copy char inside string skipping special codes
-  while( *pcSrc != 0)
-  {
-    if( *pcSrc != '^')
-    { // advance to next char
-      *pcDst = *pcSrc;
-      pcSrc++;
-      pcDst++;
-    }
-    else
-    { // skip some characters 
-      pcSrc++;
-      switch( *pcSrc) {
-      case 'c':  pcSrc+=FindZero((UBYTE*)pcSrc,7);  continue;
-      case 'a':  pcSrc+=FindZero((UBYTE*)pcSrc,3);  continue;
-      case 'f':  pcSrc+=FindZero((UBYTE*)pcSrc,2);  continue;
-      case 'b':  case 'i':  case 'r':  case 'o':
-      case 'C':  case 'A':  case 'F':  case 'B':  case 'I':  pcSrc+=1;  continue;
-      // if we get here this means that ^ or an unrecognized special code was specified
-      default: continue;
-      }
-    }
-  }
-  // terminate string
-  *pcDst = 0;
-  return strRet;
 }
 
 // [Cecil] Erase a portion of characters from the middle of the string

@@ -461,8 +461,8 @@ static BOOL InitClient(HINSTANCE hInstance, const CommandLineSetup &cmd) {
   }
 
   // !! NOTE !! Re-enable these to allow mod support.
-  LoadStringVar(CTString("Data\\Var\\Sam_Version.var"), sam_strVersion);
-  LoadStringVar(CTString("Data\\Var\\ModName.var"), sam_strModName);
+  sam_strVersion.LoadVar("Data\\Var\\Sam_Version.var");
+  sam_strModName.LoadVar("Data\\Var\\ModName.var");
   CPrintF(TRANS("Serious Sam version: %s\n"), sam_strVersion.ConstData());
   CPrintF(TRANS("Active mod: %s\n"), sam_strModName.ConstData());
 

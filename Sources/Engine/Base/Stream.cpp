@@ -168,9 +168,9 @@ void InitStreams(void)
   _csStreams.cs_eIndex = EThreadMutexType::E_MTX_IGNORE; // [Cecil]
 
   // if no mod defined yet
-  if (_fnmMod=="") {
+  if (_fnmMod == "") {
     // check for 'default mod' file
-    LoadStringVar(CTString("DefaultMod.txt"), _fnmMod);
+    _fnmMod.LoadVar("DefaultMod.txt"); // [Cecil] TODO: Remove this?
   }
 
   CPrintF(TRANS("Current mod: %s\n"), _fnmMod == "" ? TRANS("<none>") : _fnmMod.ConstData());

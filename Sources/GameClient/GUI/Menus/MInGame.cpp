@@ -294,7 +294,7 @@ void CInGameMenu::OnStart(void) {
       strConfig = TRANS("<not adjusted>");
       extern CTString sam_strNetworkSettings;
       if (sam_strNetworkSettings != "") {
-        LoadStringVar(CTFileName(sam_strNetworkSettings).NoExt() + ".des", strConfig);
+        strConfig.LoadVar(sam_strNetworkSettings.NoExt() + ".des");
         strConfig.OnlyFirstLine();
       }
 

@@ -259,7 +259,7 @@ BOOL Init(int argc, char **argv) {
   // init game - this will load persistent symbols
   _pGame->Initialize(ExpandPath::ToUser("Game\\DedicatedServer.gms")); // [Cecil]
 
-  LoadStringVar(CTString("Data\\Var\\Sam_Version.var"), _strSamVersion);
+  _strSamVersion.LoadVar("Data\\Var\\Sam_Version.var");
   CPrintF(TRANS("Serious Sam version: %s\n"), _strSamVersion.ConstData());
 
 #if SE1_WIN

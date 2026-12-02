@@ -1650,7 +1650,7 @@ void LoadPlayer(CPlayerCharacter &pc, INDEX i)
     (void) strError;
     CTString strName;
     if (i==0) {
-      LoadStringVar(CTString("Data\\Var\\DefaultPlayer.var"), strName);
+      strName.LoadVar("Data\\Var\\DefaultPlayer.var");
       strName.OnlyFirstLine();
     }
     if (strName=="") {
@@ -2655,7 +2655,7 @@ void CGame::GameMainLoop(void)
     CTFileName fnm = GetQuickSaveName(TRUE);
     CTString strDes = GetDefaultGameDescription(TRUE);
     SaveGame(fnm);
-    SaveStringVar(fnm.NoExt()+".des", strDes);
+    strDes.SaveVar(fnm.NoExt() + ".des");
   }
   // if quickload invoked
   if (gam_bQuickLoad && GetSP()->sp_gmGameMode!=CSessionProperties::GM_FLYOVER) {

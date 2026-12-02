@@ -138,8 +138,8 @@ public:
   void LoadKeepCRLF_t(const CTString &fnmFile);  // throw char *
   void ReadUntilEOF_t(CTStream &strmStream);  // throw char *
   /* Save an entire string into a text file. */
-  void Save_t(const CTString &fnmFile);  // throw char *
-  void SaveKeepCRLF_t(const CTString &fnmFile);  // throw char *
+  void Save_t(const CTString &fnmFile) const;  // throw char *
+  void SaveKeepCRLF_t(const CTString &fnmFile) const;  // throw char *
 
   // [Cecil] Print formatted to a string (original method)
   INDEX PrintF_internal(const char *strFormat, ...) SE1_FORMAT_FUNC(2, 3);
@@ -156,7 +156,7 @@ public:
 
   // variable management functions
   void LoadVar(const CTString &fnmFile);
-  void SaveVar(const CTString &fnmFile);
+  void SaveVar(const CTString &fnmFile) const;
 
   // [Cecil] Split a string using a character delimiter
   template<typename TypeContainer>
@@ -370,15 +370,6 @@ typedef CTString CTFileName;
 // [Cecil] Migrated macros for defining a literal filename in code (EFNM = EXE filename)
 #define CTFILENAME(string) CTString("EFNM" string, 4)
 #define DECLARE_CTFILENAME(name, string) CTString name("EFNM" string, 4)
-
-// general variable functions
-ENGINE_API void LoadStringVar( const CTFileName &fnmVar, CTString &strVar);
-ENGINE_API void SaveStringVar( const CTFileName &fnmVar, CTString &strVar);
-ENGINE_API void LoadIntVar(    const CTFileName &fnmVar, INDEX &iVar);
-ENGINE_API void SaveIntVar(    const CTFileName &fnmVar, INDEX &iVar);
-
-ENGINE_API CTString RemoveSpecialCodes( const CTString &str);
-
 
 #include <Engine/Base/CTString.inl>
 

@@ -5550,7 +5550,7 @@ procedures:
     if (GetSP()->sp_bSinglePlayer) {
       // mark world as visited
       CTString strDummy("1");
-      SaveStringVar(GetWorld()->wo_fnmFileName.NoExt()+".vis", strDummy);
+      strDummy.SaveVar(GetWorld()->wo_fnmFileName.NoExt() + ".vis");
     }
     // find music holder on new world
     FindMusicHolder();
@@ -5585,7 +5585,7 @@ procedures:
     if (GetSP()->sp_bSinglePlayer) {
       // mark world as visited
       CTString strDummy("1");
-      SaveStringVar(GetWorld()->wo_fnmFileName.NoExt()+".vis", strDummy);
+      strDummy.SaveVar(GetWorld()->wo_fnmFileName.NoExt() + ".vis");
     }
     // find music holder on new world
     FindMusicHolder();
