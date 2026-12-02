@@ -231,17 +231,17 @@ void InitStreams(void)
   CPrintF(TRANS("Loading group files...\n"));
 
   // for each group file in base directory
-  LoadPackages(_fnmApplicationPath, "*.gro");
+  LoadPackages(ExpandPath::GameDir(), "*.gro");
 
   // if there is a mod active
-  if (_fnmMod!="") {
+  if (_fnmMod != "") {
     // for each group file in mod directory
-    LoadPackages(_fnmApplicationPath + _fnmMod, "*.gro");
+    LoadPackages(ExpandPath::ModDir(), "*.gro");
   }
 
   // [Cecil] Load packages from extra content directories
-  LoadExtraPackages(ExpandPath::ToUser("ContentDirs.lst"), FALSE); // Simple GRO packages
-  LoadExtraPackages(ExpandPath::ToUser("GameDirs.lst"), TRUE); // Entire games
+  LoadExtraPackages(ExpandPath::ToUser("ContentDirs.lst"), false); // Simple GRO packages
+  LoadExtraPackages(ExpandPath::ToUser("GameDirs.lst"), true); // Entire games
 
   // try to
   try {
@@ -1533,27 +1533,44 @@ BOOL RemoveFile(const CTFileName &fnmFile)
 }
 
 // [Cecil] Get a potential substitution for some file
-BOOL ExpandPath::GetSub(CTString &fnm) {
+bool ExpandPath::GetSub(CTString &fnm) {
   // Encoded audio is interchangeable
   if (fnm.FileExt() == ".mp3") {
     fnm = fnm.NoExt() + ".ogg";
-    return TRUE;
+    return true;
 
   } else if (fnm.FileExt() == ".ogg") {
     fnm = fnm.NoExt() + ".mp3";
-    return TRUE;
+    return true;
 
   // ASCII and binary model configs are interchangeable
   } else if (fnm.FileExt() == ".smc") {
     fnm = fnm.NoExt() + ".bmc";
-    return TRUE;
+    return true;
 
   } else if (fnm.FileExt() == ".bmc") {
     fnm = fnm.NoExt() + ".smc";
-    return TRUE;
+    return true;
   }
 
-  return FALSE;
+  return false;
+};
+
+extern CTFileName _fnmInternalAppPath;
+
+// Get absolute base path to the root game directory
+CTString ExpandPath::GameDir(void) {
+  ASSERTMSG(_bSeriousEngineInitialized, "Using ExpandPath::GameDir() before engine initialization!");
+
+  return _fnmInternalAppPath;
+};
+
+// Get absolute base path to the root mod directory
+CTString ExpandPath::ModDir(void) {
+  ASSERTMSG(_bSeriousEngineInitialized, "Using ExpandPath::ModDir() before engine initialization!");
+  ASSERTMSG(_fnmMod != "", "Using ExpandPath::ModDir() without an active mod!");
+
+  return _fnmInternalAppPath + _fnmMod;
 };
 
 // [Cecil] Get full path on disk from any relative/absolute path
@@ -1566,7 +1583,7 @@ CTString ExpandPath::OnDisk(CTString fnmFile) {
   if (fnmFile.IsAbsolute()) return fnmFile;
 
   // Relative to the root game directory
-  return _fnmApplicationPath + fnmFile;
+  return _fnmInternalAppPath + fnmFile;
 };
 
 // [Cecil] Expand some path to the directory for temporary files
@@ -1578,7 +1595,7 @@ CTString ExpandPath::ToTemp(const CTString &fnmRelative) {
 };
 
 // [Cecil] Expand some path to the directory for personal user data
-CTString ExpandPath::ToUser(const CTString &fnmRelative, BOOL bMod) {
+CTString ExpandPath::ToUser(const CTString &fnmRelative, bool bMod) {
   ASSERTMSG(_bSeriousEngineInitialized, "Using ExpandPath::ToUser() before engine initialization!");
 
   // Store user files in a subdirectory relative to the game
@@ -1595,13 +1612,13 @@ CTString ExpandPath::ToUser(const CTString &fnmRelative, BOOL bMod) {
 
 // [Cecil] Get full path for writing a file on disk
 // Accepted flags: DLI_ONLYMOD/DLI_IGNOREMOD, DLI_IGNORELISTS
-BOOL ExpandPath::ForWriting(const CTString &fnmFile, ULONG ulFlags) {
+bool ExpandPath::ForWriting(const CTString &fnmFile, ULONG ulFlags) {
   CTString fnmNormalized = fnmFile;
   fnmNormalized.NormalizePath();
 
-  const BOOL bOnlyMod       = !!(ulFlags & DLI_ONLYMOD);
-  const BOOL bCanCheckMod   = !(ulFlags & DLI_IGNOREMOD);
-  const BOOL bCanCheckLists = !(ulFlags & DLI_IGNORELISTS);
+  const bool bOnlyMod       = !!(ulFlags & DLI_ONLYMOD);
+  const bool bCanCheckMod   = !(ulFlags & DLI_IGNOREMOD);
+  const bool bCanCheckLists = !(ulFlags & DLI_IGNORELISTS);
 
   // Can never write into archives
   pZipEntry = NULL;
@@ -1620,7 +1637,7 @@ BOOL ExpandPath::ForWriting(const CTString &fnmFile, ULONG ulFlags) {
     // Check against the mod write list
     if (bCanCheckLists && FileMatchesList(_afnmModWrite, fnmNormalized)) {
       // Write into the mod directory
-      fnmExpanded = _fnmApplicationPath + _fnmMod + fnmNormalized;
+      fnmExpanded = ExpandPath::ModDir() + fnmNormalized;
       eType = E_PATH_MOD;
       return TRUE;
     }
@@ -1632,13 +1649,13 @@ BOOL ExpandPath::ForWriting(const CTString &fnmFile, ULONG ulFlags) {
   }
 
   // Write into the root game directory
-  fnmExpanded = _fnmApplicationPath + fnmNormalized;
+  fnmExpanded = ExpandPath::GameDir() + fnmNormalized;
   eType = E_PATH_GAME;
   return TRUE;
 };
 
 // [Cecil] Check if file exists at a specific path (relative or absolute)
-static inline BOOL CheckFileAt(CTString strBaseDir, CTFileName fnmFile, CTFileName &fnmExpanded) {
+static inline bool CheckFileAt(CTString strBaseDir, CTFileName fnmFile, CTFileName &fnmExpanded) {
   // Match backward slashes for consistency
   strBaseDir.ReplaceChar('/', '\\');
   fnmFile.ReplaceChar('/', '\\');
@@ -1652,12 +1669,12 @@ static inline BOOL CheckFileAt(CTString strBaseDir, CTFileName fnmFile, CTFileNa
   return FileSystem::Exists(fnmExpanded.ConstData());
 };
 
-BOOL ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
-  const BOOL bOnlyMod     = !!(ulFlags & DLI_ONLYMOD);
-  const BOOL bCanCheckMod = !(ulFlags & DLI_IGNOREMOD);
-  const BOOL bOnlyGRO     = !!(ulFlags & DLI_ONLYGRO);
-  const BOOL bIgnoreGRO   = !!(ulFlags & DLI_IGNOREGRO);
-  const BOOL bSearchGames = !!(ulFlags & DLI_SEARCHGAMES);
+bool ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
+  const bool bOnlyMod     = !!(ulFlags & DLI_ONLYMOD);
+  const bool bCanCheckMod =  !(ulFlags & DLI_IGNOREMOD);
+  const bool bOnlyGRO     = !!(ulFlags & DLI_ONLYGRO);
+  const bool bIgnoreGRO   = !!(ulFlags & DLI_IGNOREGRO);
+  const bool bSearchGames = !!(ulFlags & DLI_SEARCHGAMES);
 
   // Search for the file in archives
   pZipEntry = IZip::FindEntry(fnmFile);
@@ -1706,7 +1723,7 @@ BOOL ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
   // If considering the active mod
   if (bCanCheckMod && _fnmMod != "") {
     // Try mod directory before archives
-    if (!bOnlyGRO && !fil_bPreferZips) RETURN_FILE_AT(_fnmApplicationPath + _fnmMod, E_PATH_MOD);
+    if (!bOnlyGRO && !fil_bPreferZips) RETURN_FILE_AT(ExpandPath::ModDir(), E_PATH_MOD);
 
     // If allowing archives, use the found file
     if (!bIgnoreGRO && IsFromArchive() && pZipEntry->IsMod()) {
@@ -1718,7 +1735,7 @@ BOOL ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
     }
 
     // Try mod directory after archives
-    if (!bOnlyGRO && fil_bPreferZips) RETURN_FILE_AT(_fnmApplicationPath + _fnmMod, E_PATH_MOD);
+    if (!bOnlyGRO && fil_bPreferZips) RETURN_FILE_AT(ExpandPath::ModDir(), E_PATH_MOD);
 
   // Not a mod but should've been
   } else if (bOnlyMod) {
@@ -1727,7 +1744,7 @@ BOOL ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
   }
 
   // Try game root directory before archives
-  if (!bOnlyGRO && !fil_bPreferZips) RETURN_FILE_AT(_fnmApplicationPath, E_PATH_GAME);
+  if (!bOnlyGRO && !fil_bPreferZips) RETURN_FILE_AT(ExpandPath::GameDir(), E_PATH_GAME);
 
   // If allowing archives, use the found file
   if (!bIgnoreGRO && IsFromArchive()) {
@@ -1739,7 +1756,7 @@ BOOL ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
   }
 
   // Try game root directory after archives
-  if (!bOnlyGRO && fil_bPreferZips) RETURN_FILE_AT(_fnmApplicationPath, E_PATH_GAME);
+  if (!bOnlyGRO && fil_bPreferZips) RETURN_FILE_AT(ExpandPath::GameDir(), E_PATH_GAME);
 
   if (!bOnlyGRO && bSearchGames) {
     // Try searching other game directories after the main one
@@ -1761,7 +1778,7 @@ BOOL ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
 
 // [Cecil] Get full path for reading a file from disk or from some archive
 // Accepted flags: DLI_SEARCHGAMES, DLI_ONLYMOD/DLI_IGNOREMOD, DLI_ONLYGRO/DLI_IGNOREGRO
-BOOL ExpandPath::ForReading(const CTString &fnmFile, ULONG ulFlags) {
+bool ExpandPath::ForReading(const CTString &fnmFile, ULONG ulFlags) {
   CTString fnmNormalized = fnmFile;
   fnmNormalized.NormalizePath();
 

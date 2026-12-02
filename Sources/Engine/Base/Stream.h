@@ -129,7 +129,13 @@ struct ENGINE_API ExpandPath {
   __forceinline ExpandPath() : eType(E_PATH_INVALID), pZipEntry(NULL) {};
 
   // Get a potential substitution for some file
-  static BOOL GetSub(CTString &fnm);
+  static bool GetSub(CTString &fnm);
+
+  // Get absolute base path to the root game directory
+  static CTString GameDir(void);
+
+  // Get absolute base path to the root mod directory
+  static CTString ModDir(void);
 
   // Get full path on disk from any relative/absolute path
   static CTString OnDisk(CTString fnmFile);
@@ -138,22 +144,22 @@ struct ENGINE_API ExpandPath {
   static CTString ToTemp(const CTString &fnmRelative);
 
   // Expand some path to the directory for personal user data
-  static CTString ToUser(const CTString &fnmRelative, BOOL bMod = FALSE);
+  static CTString ToUser(const CTString &fnmRelative, bool bMod = false);
 
   // Get full path for writing a file on disk
   // Accepted flags: DLI_ONLYMOD/DLI_IGNOREMOD, DLI_IGNORELISTS
-  BOOL ForWriting(const CTString &fnmFile, ULONG ulFlags);
+  bool ForWriting(const CTString &fnmFile, ULONG ulFlags);
 
   // Get full path for reading a file from disk or from some archive
   // Accepted flags: DLI_SEARCHGAMES, DLI_ONLYMOD/DLI_IGNOREMOD, DLI_ONLYGRO/DLI_IGNOREGRO
-  BOOL ForReading(const CTString &fnmFile, ULONG ulFlags);
+  bool ForReading(const CTString &fnmFile, ULONG ulFlags);
 
   // Like ForReading() but without any substitutions for non-existing files
   // Accepted flags: DLI_SEARCHGAMES, DLI_ONLYMOD/DLI_IGNOREMOD, DLI_ONLYGRO/DLI_IGNOREGRO
-  BOOL ForReading_internal(const CTString &fnmFile, ULONG ulFlags);
+  bool ForReading_internal(const CTString &fnmFile, ULONG ulFlags);
 
   // Checks whether the expanded path points to a file inside an archive
-  inline BOOL IsFromArchive(void) const {
+  inline bool IsFromArchive(void) const {
     return pZipEntry != NULL;
   };
 };
@@ -555,19 +561,16 @@ ENGINE_API void MakeDirList(
   ULONG ulFlags                 // additional flags
 );
 
-// [Cecil] Turned paths into constant references to internal variables
-// global string with application path
-ENGINE_API extern const CTFileName &_fnmApplicationPath;
-// global string with filename of the started application
-ENGINE_API extern const CTFileName &_fnmApplicationExe;
-
-// [Cecil] Full path to the launched executable (essentially '_fnmApplicationPath + _fnmApplicationExe')
+// [Cecil] Full path to the launched executable (replacement for old '_fnmApplicationPath + _fnmApplicationExe')
 ENGINE_API extern const CTFileName &_fnmFullExecutablePath;
 
-// global string with current MOD path
+// [Cecil] NOTE: Use ExpandPath::ModDir() to get absolute path to the mod subdirectory (e.g. "C:\\SeriousSam\\Mods\\MyMod\\")
+// Subdirectory of the currently active mod relative to the game directory (e.g. "Mods\\MyMod\\"), otherwise empty
 ENGINE_API extern CTFileName _fnmMod;
+
 // global string with current name (the parameter that is passed on cmdline)
 ENGINE_API extern CTString _strModName;
+
 // global string with url to be shown to users that don't have the mod installed
 // (should be set by game.dll)
 ENGINE_API extern CTString _strModURL;

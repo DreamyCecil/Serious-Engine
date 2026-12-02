@@ -189,12 +189,12 @@ void CTString::RemoveApplicationPath_t(void) {
 
   // [Cecil] Try removing path to the mod directory first
   if (_fnmMod != "") {
-    bRemoved = RemovePrefix(_fnmApplicationPath + _fnmMod);
+    bRemoved = RemovePrefix(ExpandPath::ModDir());
   }
 
   // [Cecil] Try removing path to the game directory
   if (!bRemoved) {
-    bRemoved = RemovePrefix(_fnmApplicationPath);
+    bRemoved = RemovePrefix(ExpandPath::GameDir());
   }
 
   // Failed to remove anything, meaning that the path is outside the game directory
@@ -213,10 +213,11 @@ BOOL CTString::SetFullDirectory(void) {
   }
 
   // Convert relative path into absolute path
-  BOOL bAbsolute = IsAbsolute();
+  bool bAbsolute = IsAbsolute();
+  extern CTFileName _fnmInternalAppPath;
 
-  if (!bAbsolute && _fnmApplicationPath != "") {
-    str = _fnmApplicationPath + str;
+  if (!bAbsolute && _fnmInternalAppPath != "") {
+    str = _fnmInternalAppPath + str;
     bAbsolute = TRUE;
   }
 

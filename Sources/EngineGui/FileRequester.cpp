@@ -206,9 +206,9 @@ CTFileName CEngineGUI::FileRequester(const char *strTitle, const char *strFilter
   }
 
   // if directory is not inside engine dir
-  if (!strRequestInDirectory.HasPrefix(_fnmApplicationPath)) {
+  if (!strRequestInDirectory.HasPrefix(ExpandPath::GameDir())) {
     // force it there
-    strRequestInDirectory = _fnmApplicationPath;
+    strRequestInDirectory = ExpandPath::GameDir();
   }
 
   ofnRequestFiles.lpstrInitialDir = strRequestInDirectory.ConstData();

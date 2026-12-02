@@ -67,17 +67,15 @@ static char *readSymLink(const char *path) {
 #endif // SE1_WIN
 
 // Global string with an absolute path to the main game directory
-static CTFileName _fnmInternalAppPath;
+CTFileName _fnmInternalAppPath;
 
 // Global string with a relative path to the filename of the started application
-static CTFileName _fnmInternalAppExe;
+CTFileName _fnmInternalAppExe;
 
 // Full path to the launched executable
 static CTFileName _fnmInternalFullExePath;
 
 // References to internal variables
-const CTFileName &_fnmApplicationPath = _fnmInternalAppPath;
-const CTFileName &_fnmApplicationExe = _fnmInternalAppExe;
 const CTFileName &_fnmFullExecutablePath = _fnmInternalFullExePath;
 
 // Determine application paths for the first time

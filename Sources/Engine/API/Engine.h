@@ -38,7 +38,7 @@ struct SeriousEngineSetup {
   // Current application type
   EAppType eAppType;
 
-  // Custom game root directory (just for the setup, not necessarily the same as the eventual _fnmApplicationPath)
+  // Custom game root directory (just for the setup, not necessarily the same as the eventual _fnmInternalAppPath)
   CTString strSetupRootDir;
 
   // Constructor with application name

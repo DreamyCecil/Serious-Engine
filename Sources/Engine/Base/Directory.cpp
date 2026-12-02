@@ -175,11 +175,11 @@ ENGINE_API void MakeDirList(
   // Clear the final list
   afnmDir.PopAll();
 
-  const BOOL bMod = (_fnmMod != "");
-  const BOOL bRecursive = (ulFlags & DLI_RECURSIVE);
+  const bool bMod = (_fnmMod != "");
+  const bool bRecursive = (ulFlags & DLI_RECURSIVE);
 
   // [Cecil] Determine whether browse lists from a mod should be used
-  const BOOL bLists = bMod && !(ulFlags & DLI_IGNORELISTS);
+  const bool bLists = bMod && !(ulFlags & DLI_IGNORELISTS);
 
   // [Cecil] List files exclusively from GRO packages (done afterwards)
   if (ulFlags & DLI_ONLYGRO) {
@@ -192,12 +192,12 @@ ENGINE_API void MakeDirList(
   // [Cecil] List files exclusively from the mod
   } else if (ulFlags & DLI_ONLYMOD) {
     if (bMod) {
-      FillDirList_internal(_fnmApplicationPath + _fnmMod, afnmTemp, fnmDir, strPattern, bRecursive, FALSE);
+      FillDirList_internal(ExpandPath::ModDir(), afnmTemp, fnmDir, strPattern, bRecursive, FALSE);
     }
 
   } else {
     // List files from the game directory
-    FillDirList_internal(_fnmApplicationPath, afnmTemp, fnmDir, strPattern, bRecursive, bLists);
+    FillDirList_internal(ExpandPath::GameDir(), afnmTemp, fnmDir, strPattern, bRecursive, bLists);
 
     // [Cecil] List files from other directories
     const INDEX ctDirs = _aContentDirs.Count();
@@ -218,7 +218,7 @@ ENGINE_API void MakeDirList(
 
     // List extra files from the mod directory
     if (!(ulFlags & DLI_IGNOREMOD) && bMod) {
-      FillDirList_internal(_fnmApplicationPath + _fnmMod, afnmTemp, fnmDir, strPattern, bRecursive, FALSE);
+      FillDirList_internal(ExpandPath::ModDir(), afnmTemp, fnmDir, strPattern, bRecursive, FALSE);
     }
   }
 

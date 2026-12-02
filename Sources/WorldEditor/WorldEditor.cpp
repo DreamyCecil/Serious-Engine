@@ -473,12 +473,10 @@ BOOL CWorldEditorApp::SubInitInstance()
   CString strDefaultTexture = GetProfileString(_T("World editor prefs"), _T("Default primitive texture"), _T(""));
   if (strDefaultTexture == L"") {
     // load registry from the ini file
-    CTString strCommand;
-    strCommand.PrintF("regedit.exe -s \"%s\"", (_fnmApplicationPath + "Data\\Defaults\\WorldEditor.reg").ConstData());
+    const CTString fnmReg = ExpandPath::GameDir() + "Data\\Defaults\\WorldEditor.reg";
+    CTString strCommand(0, "regedit.exe -s \"%s\"", fnmReg.ConstData());
     system(strCommand);
-/*    _spawnlp(_P_WAIT, "regedit.exe", 
-      "-s", (_fnmApplicationPath + "Data\\Defaults\\WorldEditor.reg").ConstData(), NULL);
-    */
+    //_spawnlp(_P_WAIT, "regedit.exe", "-s", fnmReg.ConstData(), NULL);
   }
 
 	LoadStdProfileSettings(8);  // Load standard INI file options (including MRU)
@@ -2463,7 +2461,7 @@ void CWorldEditorApp::OnImport3DObject()
 
   pDoc->SetModifiedFlag();
   // set document name and don't add it into MRU
-  //pDoc->SetPathName( _fnmApplicationPath+"Worlds\\"+"Untitled.wld", FALSE);
+  //pDoc->SetPathName(ExpandPath::GameDir() + "Worlds\\Untitled.wld", FALSE);
   //pDoc->SetTitle( fn3D.FileName() + ".wld");
 	m_pDocTemplate->InitialUpdateFrame(pFrame, pDoc, TRUE);
   pDoc->SetModifiedFlag( TRUE);

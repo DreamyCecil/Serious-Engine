@@ -299,7 +299,8 @@ void SE_InitEngine(const SeriousEngineSetup &engineSetup) {
   _pConsole = new CConsole;
 
   if (_strLogFile == "") {
-    _strLogFile = _fnmApplicationExe.FileName();
+    extern CTFileName _fnmInternalAppExe;
+    _strLogFile = _fnmInternalAppExe.FileName();
   }
 
   const CTString strLogFileName = _strLogFile;
@@ -344,8 +345,9 @@ void SE_InitEngine(const SeriousEngineSetup &engineSetup) {
   CPrintF("  %s\n\n", _strEngineBuild.ConstData());
 
   // print info on the started application
+  extern CTFileName _fnmInternalAppPath;
   CPrintF(TRANS("Executable: %s\n"), _fnmFullExecutablePath.ConstData());
-  CPrintF(TRANS("Assumed engine directory: %s\n"), _fnmApplicationPath.ConstData());
+  CPrintF(TRANS("Assumed engine directory: %s\n"), _fnmInternalAppPath.ConstData());
 
   // [Cecil] Command line parser output
   CPutString(SE_CommandLineOutput().ConstData());
@@ -434,7 +436,7 @@ void SE_InitEngine(const SeriousEngineSetup &engineSetup) {
   DWORD dwBytes;
 
   char strDrive[] = "C:\\";
-  strDrive[0] = _fnmApplicationPath[0];
+  strDrive[0] = _fnmInternalAppPath[0];
 
   GetVolumeInformationA(strDrive, NULL, 0, &dwSerial, NULL, NULL, NULL, 0);
   GetDiskFreeSpaceA(strDrive, &dwSectors, &dwBytes, &dwFreeClusters, &dwClusters);

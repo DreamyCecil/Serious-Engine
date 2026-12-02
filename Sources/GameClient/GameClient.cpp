@@ -160,7 +160,7 @@ static void DirectoryLockOn(void)
 {
   // create lock filename
   static CTFileName _fnmLock;
-  _fnmLock = _fnmApplicationPath+"SeriousSam.loc";
+  _fnmLock = ExpandPath::GameDir() + "SeriousSam.loc";
   // try to open lock file
   _hLock = CreateFileA(
     _fnmLock.ConstData(), 

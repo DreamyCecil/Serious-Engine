@@ -272,7 +272,7 @@ static void ReadZIPDirectory_t(const CTString *pfnmArchive, Entries_t &mapFiles)
   }
 
   // Check if the archive is from a mod
-  const BOOL bMod = pfnmArchive->HasPrefix(_fnmApplicationPath + SE1_MODS_SUBDIR);
+  const BOOL bMod = (_fnmMod != "" && pfnmArchive->HasPrefix(ExpandPath::ModDir()));
 
   // Go to the beginning of the central dir
   fseek(f, eod.eod_slDirOffsetInFile, SEEK_SET);
@@ -398,7 +398,7 @@ static void ReadOneArchiveDir_t(const CTString *pfnmArchive) {
 };
 
 // [Cecil] Get priority for a specific archive based on its absolute path
-static size_t ArchiveDirPriority(CTString fnm) {
+static size_t ArchiveDirPriority(const CTString &fnm) {
   // Very important that this function is executed after all of the archives are added to the list
   // (instead of using it as a comparison function in std::map upon insertion or whatever) because
   // amount of content directories may change between the inserts, which results in the wrong order
@@ -409,10 +409,13 @@ static size_t ArchiveDirPriority(CTString fnm) {
   const size_t iPriorityRoot  = ctDirs + 10000; // Main game directory
   const size_t iPriorityGames = 0; // Extra game directories (iPriorityGames + directory index inside _aContentDirs)
 
+  // Check for mod (overrides everything)
+  if (_fnmMod != "" && fnm.HasPrefix(ExpandPath::ModDir())) {
+    return iPriorityMod;
+
   // Current game (overrides other games)
-  if (fnm.RemovePrefix(_fnmApplicationPath)) {
-    // Check for mod (overrides everything)
-    return fnm.HasPrefix(SE1_MODS_SUBDIR) ? iPriorityMod : iPriorityRoot;
+  } else if (fnm.HasPrefix(ExpandPath::GameDir())) {
+    return iPriorityRoot;
   }
 
   // Other game paths

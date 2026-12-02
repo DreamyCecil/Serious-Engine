@@ -99,7 +99,8 @@ public:
   virtual void Initialize_t(void) {};
 
   virtual void Destroy(void) {
-    // [Cecil] Detach all menu gadgets
+    // [Cecil] Detach all menu gadgets because they are always fields of respective menu classes and thus
+    // should be deleted with the class instead of letting the default node logic delete all of its children
     FOREACHNODE(this, CAbstractMenuElement, itme) {
       itme->Expunge();
     }
