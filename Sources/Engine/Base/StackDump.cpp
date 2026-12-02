@@ -22,6 +22,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 // Microsoft Systems Journal, May 1997
 // FILE: MSJEXHND.CPP
 
+// [Cecil] Hopefully that's sufficient for modern use cases
+static constexpr size_t _ctMaxPathLength = 1024;
+
 class MSJExceptionHandler
 {
       public:
@@ -50,7 +53,7 @@ class MSJExceptionHandler
       static int __cdecl _tprintf(const char * format, ...);
 
       // Variables used by the class
-      static char m_szLogFileName[MAX_PATH];
+      static char m_szLogFileName[_ctMaxPathLength];
       static LPTOP_LEVEL_EXCEPTION_FILTER m_previousFilter;
       static HANDLE m_hReportFile;
 
@@ -78,7 +81,7 @@ extern void SE_SetReportLogFileName(const CTString &fnmReport) {
 //
 // Declare the static variables of the MSJExceptionHandler class
 //
-char MSJExceptionHandler::m_szLogFileName[MAX_PATH];
+char MSJExceptionHandler::m_szLogFileName[_ctMaxPathLength];
 LPTOP_LEVEL_EXCEPTION_FILTER MSJExceptionHandler::m_previousFilter;
 HANDLE MSJExceptionHandler::m_hReportFile;
 
@@ -91,7 +94,7 @@ void MSJExceptionHandler::SetExceptionHandler(void)
     m_previousFilter = SetUnhandledExceptionFilter(MSJUnhandledExceptionFilter);
 
     // Figure out what the report file will be named, and store it away
-    GetModuleFileNameA( 0, m_szLogFileName, MAX_PATH );
+    GetModuleFileNameA(0, m_szLogFileName, sizeof(m_szLogFileName));
 
     // Look for the '.' before the "EXE" extension.  Replace the extension
     // with "RPT"
@@ -181,7 +184,7 @@ void MSJExceptionHandler::GenerateExceptionReport(
                 GetExceptionString(pExceptionRecord->ExceptionCode) );
 
     // Now print information about where the fault occured
-    char szFaultingModule[MAX_PATH];
+    char szFaultingModule[_ctMaxPathLength];
     DWORD section, offset;
     GetLogicalAddress(  pExceptionRecord->ExceptionAddress,
                         szFaultingModule,
@@ -349,7 +352,7 @@ void MSJExceptionHandler::IntelStackWalk( PCONTEXT pContext )
 
     for(INDEX iDepth=0; iDepth<100; iDepth++)
     {
-        char szModule[MAX_PATH] = "";
+        char szModule[_ctMaxPathLength] = "";
         DWORD section = 0, offset = 0;
 
         _tprintf( "%08X %08X ", pc, pFrame);

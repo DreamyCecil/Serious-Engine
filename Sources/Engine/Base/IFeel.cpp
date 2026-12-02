@@ -41,13 +41,9 @@ void ifeel_GainChange(void *ptr)
 
 CTString IFeel_GetProductName()
 {
-  char strProduct[MAX_PATH];
-  if(immProductName != NULL)
-  {
-    if(immProductName(strProduct,MAX_PATH))
-    {
-      return strProduct;
-    }
+  char strProduct[256];
+  if (immProductName != NULL) {
+    if (immProductName(strProduct, sizeof(strProduct))) return strProduct;
   }
   return "";
 }

@@ -932,9 +932,9 @@ BOOL CGfxLibrary::InitDriver_OGL( BOOL b3Dfx/*=FALSE*/)
 
   try
   { // if driver doesn't exists on disk
-    char strBuffer[MAX_PATH+1];
+    char strBuffer[1025];
     char *strDummy;
-    int iRes = SearchPathA(NULL, strDriverFileName.ConstData(), NULL, MAX_PATH, strBuffer, &strDummy);
+    int iRes = SearchPathA(NULL, strDriverFileName.ConstData(), NULL, sizeof(strBuffer) - 1, strBuffer, &strDummy);
     if( iRes==0) ThrowF_t(TRANS("OpenGL driver '%s' not present"), strDriverFileName.ConstData());
 
     // load opengl library

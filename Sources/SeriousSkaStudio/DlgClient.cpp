@@ -364,7 +364,7 @@ void CDlgClient::OnSelendokCbShader()
   MeshSurface *pmsrf = (MeshSurface*)niSelected.ni_pPtr;
 
   // get text of current seleceted item in combo
-  TCHAR strName[MAX_PATH];
+  CString strName;
   cbShader->GetLBText(cbShader->GetCurSel(),strName);
   CTString strNewShaderName = "Shaders\\" + MfcStringToCT(strName) + ".sha";
   // change shader for all selected mesh surfaces

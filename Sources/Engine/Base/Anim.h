@@ -25,7 +25,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #define NAME_SIZE 32
 typedef char NAME[NAME_SIZE];
-#define PATH_MAX 260
 
 /*
  * An object used for obtaining animation's information

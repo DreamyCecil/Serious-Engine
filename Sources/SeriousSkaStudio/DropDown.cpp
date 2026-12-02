@@ -63,8 +63,8 @@ END_MESSAGE_MAP()
 void CDropDown::OnSelendok() 
 {
   theApp.NotificationMessage(m_strID);
-  TCHAR str[MAX_PATH];
-  GetWindowText(str,MAX_PATH);
+  TCHAR str[256];
+  GetWindowText(str, ARRAYCOUNT(str));
   CSeriousSkaStudioDoc *pDoc = theApp.GetDocument();
   // set ID of selected item
   if(m_bSetID)

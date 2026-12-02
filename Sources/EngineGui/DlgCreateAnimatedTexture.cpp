@@ -136,6 +136,7 @@ CDlgCreateAnimatedTexture::CDlgCreateAnimatedTexture(
   // remember array of selected frames
   m_paPictures = &aPictures;
   // set first frame as input file name
+  ASSERT(aPictures.size() != 0);
   const CTString &fnInputFile = aPictures[0];
 
   if( (fnInputFile != "") && 

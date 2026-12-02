@@ -72,10 +72,10 @@ UINT_PTR APIENTRY FileOpenRequesterHook( HWND hdlg, UINT uiMsg, WPARAM wParam,	L
       // initialize canvas for thumbnail window
       _pGfx->CreateWindowCanvas( _wndThumbnail.m_hWnd, &_pViewPort, &_pDrawPort);
     }
-    char strSelectedFullPath[ PATH_MAX];
+    char strSelectedFullPath[1024];
     CTFileName fnSelectedFileFullPath;
     // obtain selected file's path
-    CommDlg_OpenSave_GetFilePath(GetParent(hdlg), &strSelectedFullPath, PATH_MAX);
+    CommDlg_OpenSave_GetFilePath(GetParent(hdlg), &strSelectedFullPath, sizeof(strSelectedFullPath));
     // if multi select was turned on 
     fnSelectedFileFullPath = CTString(strSelectedFullPath);
 

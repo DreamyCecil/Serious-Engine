@@ -45,8 +45,7 @@ public:
   // get filename for model
   CTFileName GetModelFilename(void) const
   {
-    char achModelFile[MAX_PATH+1];
-    memset(achModelFile, 0, sizeof(achModelFile));
+    char achModelFile[sizeof(ps_achModelFile) + 1] = { 0 };
     memcpy(achModelFile, ps_achModelFile, sizeof(ps_achModelFile));
     CTString strModelFile = "ModelsMP\\Player\\"+CTString(achModelFile)+".amc";
     if (!FileExists(strModelFile)) {

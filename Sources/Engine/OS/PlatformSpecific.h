@@ -50,14 +50,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #define __cdecl
 #define WINAPI
 
-#ifndef MAX_PATH
-  #ifdef MAXPATHLEN
-    #define MAX_PATH MAXPATHLEN
-  #else
-    #define MAX_PATH 256
-  #endif
-#endif
-
 #define _O_BINARY 0
 #define _O_RDONLY O_RDONLY
 #define _S_IWRITE S_IWRITE

@@ -220,7 +220,7 @@ void CObject3D::LoadAny3DFormat_t(
     }
     // call file load with file's full path name
     CTString strFile = ExpandPath::OnDisk(fnmFileName);
-    char acFile[MAX_PATH];
+    char acFile[1024];
     wsprintf(acFile,"%s",strFile);
     e3_LoadFile(_hwnd, acFile);
     _pe3Scene=e3_GetScene(_hwnd);    

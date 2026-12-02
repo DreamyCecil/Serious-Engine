@@ -2817,7 +2817,7 @@ void CWorldEditorApp::DisplayHelp(const CTFileName &fnHlk, UINT uCommand, DWORD 
       REG_GetString(strKey, strString);
 
       // now extract file path between two "
-      char aExePath[PATH_MAX];
+      char aExePath[1025];
       sscanf( strString, "\"%1024[^\"]\"", aExePath);
 
       CTString strCommand = "\""+CTString(aExePath)+"\"";

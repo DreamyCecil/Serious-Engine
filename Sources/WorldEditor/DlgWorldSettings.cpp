@@ -254,7 +254,7 @@ void CDlgWorldSettings::OnBrowseBackgroundPicture()
   if( fnChoosedFile == "") return;
 
   // substract last two letters of background's file name
-  char achrShortenedBcgName[ PATH_MAX];
+  char achrShortenedBcgName[1024];
   strcpy(achrShortenedBcgName, fnChoosedFile.NoExt());
   // there must be at least two letters in selected texture name
   if( strlen( achrShortenedBcgName) > 2)
@@ -293,7 +293,7 @@ void CDlgWorldSettings::SetupBcgSettings( BOOL bOnNewDocument)
   {
     CWorldEditorDoc *pDoc = theApp.GetDocument();
     // obtain picture used for background from world
-    m_fnBackgroundPicture = CTString(); //!!!!pDoc->m_woWorld.GetBackgroundTexture();
+    m_fnBackgroundPicture = ""; //!!!!pDoc->m_woWorld.GetBackgroundTexture();
     // set world's background color to color button
     m_BackgroundColor.SetColor( pDoc->m_woWorld.GetBackgroundColor());
     // pick-up mission description from world
