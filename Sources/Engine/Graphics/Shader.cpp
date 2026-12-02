@@ -808,17 +808,12 @@ void CShader::Read_t(CTStream *istrFile)
   strShaderFunc.ReadFromText_t(*istrFile, "Name: ");
   strShaderInfo.ReadFromText_t(*istrFile, "Info: ");
 
-  // create name of dll
-  #ifndef NDEBUG
-    fnmDLL = _fnmApplicationExe.FileDir() + fnmDLL.FileName() + "D" + fnmDLL.FileExt();
-  #else
-    fnmDLL = _fnmApplicationExe.FileDir() + fnmDLL.FileName() + fnmDLL.FileExt();
-  #endif
-
-  // [Cecil] FIXME: This may load libraries from the mod directory or wherever else
-  // Consider using _fnmFullExecutablePath.FileDir() above instead of expanding it like this
-  ExpandPath expath;
-  expath.ForReading(fnmDLL, DLI_IGNOREGRO);
+  // [Cecil] Load all entities from the main entities library for safety
+#ifndef NDEBUG
+  fnmDLL = _fnmFullExecutablePath.FileDir() + "ShadersD.dll";
+#else
+  fnmDLL = _fnmFullExecutablePath.FileDir() + "Shaders.dll";
+#endif
 
 #if SE1_WIN
   // set new error mode
@@ -826,7 +821,7 @@ void CShader::Read_t(CTStream *istrFile)
 #endif
 
   // load dll
-  mdLibrary.Load(expath.fnmExpanded.ConstData());
+  mdLibrary.Load(fnmDLL.ConstData());
 
 #if SE1_WIN
   // return last error mode
@@ -837,7 +832,7 @@ void CShader::Read_t(CTStream *istrFile)
   if (!mdLibrary.IsLoaded())
   {
     // report error
-    ThrowF_t("Error loading '%s' library", expath.fnmExpanded.ConstData());
+    ThrowF_t("Error loading '%s' library", fnmDLL.ConstData());
     return;
   }
 

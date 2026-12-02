@@ -172,7 +172,7 @@ void CObject3D::BatchLoading_t(BOOL bOn)
         throw("3D Exploration dll not found !");
       }
       _Init3d = (TInitExploration3D)OS::GetLibSymbol(_h3dExploration, "InitExploration3D");
-      CTString strPlugins = _fnmApplicationPath+"Bin\\3DExplorationPlugins";
+      CTString strPlugins = _fnmInternalFullExePath.FileDir() + "3DExplorationPlugins";
       e3_INIT init;
       memset(&init,0,sizeof(init));
       init.e_size     = sizeof(init);

@@ -219,21 +219,16 @@ void CEntityClass::Read_t( CTStream *istr) // throw char *
   CTString strClassName;
   strClassName.ReadFromText_t(*istr, "Class: ");
 
+  // [Cecil] Load all entities from the main entities library for safety
   // [Cecil] TEMP: Use "MP" binary suffix for compatibility
-  // create name of dll
-  #ifndef NDEBUG
-    fnmDLL = _fnmApplicationExe.FileDir() + fnmDLL.FileName() + "MPD" + fnmDLL.FileExt();
-  #else
-    fnmDLL = _fnmApplicationExe.FileDir() + fnmDLL.FileName() + "MP" + fnmDLL.FileExt();
-  #endif
-
-  // [Cecil] FIXME: This may load libraries from the mod directory or wherever else
-  // Consider using _fnmFullExecutablePath.FileDir() above instead of expanding it like this
-  ExpandPath expath;
-  expath.ForReading(fnmDLL, 0);
+#ifndef NDEBUG
+  fnmDLL = _fnmFullExecutablePath.FileDir() + "EntitiesMPD.dll";
+#else
+  fnmDLL = _fnmFullExecutablePath.FileDir() + "EntitiesMP.dll";
+#endif
 
   // load the DLL
-  ec_mdClassDLL.LoadOrThrow_t(expath.fnmExpanded.ConstData());
+  ec_mdClassDLL.LoadOrThrow_t(fnmDLL.ConstData());
   ec_fnmClassDLL = fnmDLL;
 
   // [Cecil] Try to find the class in the global registry, assuming it's been added
