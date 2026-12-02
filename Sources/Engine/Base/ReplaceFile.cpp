@@ -862,7 +862,7 @@ void ReadModelInstance_t(CTStream &strm, CModelInstance &mi, BOOL bMarkInStock)
     ReadModelInstanceNew_t(strm, mi, bMarkInStock); // [Cecil] Pass flag
   // unknown format
   } else {
-    strm.Throw_t("Unknown model instance format");
+    ThrowF_t("Unknown model instance format");
     ASSERT(FALSE);
   }
 }

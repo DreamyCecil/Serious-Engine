@@ -125,9 +125,6 @@ public:
   void Split( INDEX iPos, CTString &str1, CTString &str2) const;
   void InsertChar( INDEX iPos, char cChr); // insert char at position
   void DeleteChar( INDEX iPos); // delete char at position
-  
-  /* Throw exception */
-  void Throw_t(void);
 
   /* Read from stream. */
   ENGINE_API friend CTStream &operator>>(CTStream &strmStream, CTString &strString);

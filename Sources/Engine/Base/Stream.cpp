@@ -336,31 +336,6 @@ void CTStream::ExceptionFatalError(void)
 
 #endif // SE1_WIN
 
-/*
- * Throw an exception of formatted string.
- */
-void CTStream::Throw_t(const char *strFormat, ...)  // throws char *
-{
-  const SLONG slBufferSize = 256;
-  char strFormatBuffer[slBufferSize];
-
-  // [Cecil] Need to keep the message in memory (on Linux) or else
-  // it will cause undefined behavior on subsequent "throw;" statements
-  static char *strBuffer = NULL;
-
-  if (strBuffer != NULL) delete[] strBuffer;
-  strBuffer = new char[slBufferSize + 1];
-
-  // add the stream description to the format string
-  _snprintf(strFormatBuffer, slBufferSize, "%s (%s)", strFormat, strm_strStreamDescription.ConstData());
-  // format the message in buffer
-  va_list arg;
-  va_start(arg, strFormat); // variable arguments start after this argument
-  _vsnprintf(strBuffer, slBufferSize, strFormatBuffer, arg);
-  va_end(arg);
-  throw strBuffer;
-}
-
 /////////////////////////////////////////////////////////////////////////////
 // Binary access methods
 
@@ -1079,7 +1054,7 @@ void CTFileStream::OpenEx_t(const CTFileName &fnm, ULONG ulFlags, CTStream::Open
   // if openning operation was not successfull
   if (fstrm_pFile == NULL && fstrm_pZipHandle == NULL) {
     // throw exception
-    Throw_t(TRANS("Cannot open file `%s' (%s)"), fstrm_expath.fnmExpanded.ConstData(), strerror(errno));
+    ThrowF_t(TRANS("Cannot open file `%s' (%s)"), fstrm_expath.fnmExpanded.ConstData(), strerror(errno));
   }
 
   // if file opening was successfull, set stream description to file name
@@ -1108,7 +1083,7 @@ void CTFileStream::CreateEx_t(const CTFileName &fnm, ULONG ulFlags)
   // No path for writing a file
   if (!fstrm_expath.ForWriting(fnm, ulFlags)) {
     ASSERTALWAYS("No suitable path for creating a file");
-    Throw_t(TRANS("Cannot create file `%s' (%s)"), fnm.ConstData(), TRANS("No suitable path found"));
+    ThrowF_t(TRANS("Cannot create file `%s' (%s)"), fnm.ConstData(), TRANS("No suitable path found"));
   }
 
   // [Cecil] Create necessary directories for the new file if they don't exist yet
@@ -1123,7 +1098,7 @@ void CTFileStream::CreateEx_t(const CTFileName &fnm, ULONG ulFlags)
   // if not successfull
   if (fstrm_pFile == NULL) {
     // throw exception
-    Throw_t(TRANS("Cannot create file `%s' (%s)"), fstrm_expath.fnmExpanded.ConstData(), strerror(errno));
+    ThrowF_t(TRANS("Cannot create file `%s' (%s)"), fstrm_expath.fnmExpanded.ConstData(), strerror(errno));
   }
 
   // if file creation was successfull, set stream description to file name

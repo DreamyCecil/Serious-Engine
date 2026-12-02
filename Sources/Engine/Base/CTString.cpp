@@ -371,15 +371,6 @@ UQUAD CTString::GetHash(void) const {
 }
 
 /*
- * Throw exception
- */
-void CTString::Throw_t(void)
-{
-  throw(str_String);
-}
-
-
-/*
  * Read from stream.
  */
 CTStream &operator>>(CTStream &strmStream, CTString &strString)

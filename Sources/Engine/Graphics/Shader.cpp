@@ -837,7 +837,7 @@ void CShader::Read_t(CTStream *istrFile)
   if (!mdLibrary.IsLoaded())
   {
     // report error
-    istrFile->Throw_t("Error loading '%s' library", expath.fnmExpanded.ConstData());
+    ThrowF_t("Error loading '%s' library", expath.fnmExpanded.ConstData());
     return;
   }
 
@@ -849,7 +849,7 @@ void CShader::Read_t(CTStream *istrFile)
   // if error accured
   if (itRender == _pShaderRenderRegistry->end()) {
     // report error
-    istrFile->Throw_t("GetProcAddress 'ShaderFunc' Error");
+    ThrowF_t("GetProcAddress 'ShaderFunc' Error");
   }
 
   // [Cecil] Try to find the function in the global registry, assuming it's been added
@@ -858,7 +858,7 @@ void CShader::Read_t(CTStream *istrFile)
   // if error accured
   if (itDesc == _pShaderDescRegistry->end()) {
     // report error
-    istrFile->Throw_t("GetProcAddress 'ShaderDesc' Error");
+    ThrowF_t("GetProcAddress 'ShaderDesc' Error");
   }
 
   // [Cecil] Get render function from the registry and read shader description immediately

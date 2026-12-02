@@ -470,7 +470,7 @@ void ReadDirectoriesReverse_t(void) {
   }
 
   // Report any errors
-  if (strAllErrors != "") strAllErrors.Throw_t();
+  if (strAllErrors != "") throw strAllErrors.Data(); // [Cecil] NOTE: How strAllErrors.Throw_t() used to work
 };
 
 const Entries_t &GetEntries(void) {
