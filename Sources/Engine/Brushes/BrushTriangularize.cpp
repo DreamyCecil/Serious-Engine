@@ -152,8 +152,15 @@ public:
   /* Add best triangle to triangles. */
   void AddBestTriangleToTriangles(void);
 
-  /* Print a statement to debugging output file. */
-  void DPrintF(const char *strFormat, ...);
+  // [Cecil] Print a statement to debugging output file (original method)
+  void DPrintF_internal(const char *strFormat, ...) SE1_FORMAT_FUNC(2, 3);
+
+  // [Cecil] Print a statement to debugging output file (wrapper with compile-time argument verification)
+  template<typename... Args> requires (VerifyVA<Args> && ...)
+  inline void DPrintF(const char *strFormat, Args&&... args) {
+    DPrintF_internal(strFormat, args...);
+  };
+
   /* Dump triangle edges to debug output. */
   void DumpEdges(void);
 
@@ -582,7 +589,7 @@ void EdgeDir(const DOUBLE3D &vPoint0, const DOUBLE3D &vPoint1,
 /*
  * Print a statement to debugging output file.
  */
-void CTriangularizer::DPrintF(const char *strFormat, ...)
+void CTriangularizer::DPrintF_internal(const char *strFormat, ...)
 {
   char strBuffer[256];
   // format the message in buffer
