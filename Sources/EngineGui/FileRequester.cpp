@@ -175,14 +175,8 @@ UINT_PTR APIENTRY FileOpenRequesterHook( HWND hdlg, UINT uiMsg, WPARAM wParam,	L
   return 0;
 }
 
-CTFileName CEngineGUI::FileRequester( 
-  const char *pchrTitle,
-  const char *pchrFilters,
-  const char *pchrRegistry,
-  CTString strDefaultDir,
-  CTString strFileSelectedByDefault,
-  CDynamicArray<CTFileName> *pafnSelectedFiles,
-  BOOL bIfOpen)
+CTFileName CEngineGUI::FileRequester(const char *strTitle, const char *strFilters, const char *strRegistry,
+  const char *strDefaultDir, const char *strFileSelectedByDefault, std::vector<CTString> *paSelectedFiles, bool bIfOpen)
 {
   _pDrawPort = NULL;
   _pViewPort = NULL;
@@ -192,21 +186,22 @@ CTFileName CEngineGUI::FileRequester(
   AfxSetResourceHandle( GetModuleHandleA(ENGINEGUI_DLL_NAME) );
 
   // call multiple file requester
-  char chrFiles[ 2048];
-  OPENFILENAMEA ofnRequestFiles;
+  char chrFiles[2048];
+  strcpy(chrFiles, strFileSelectedByDefault);
 
-  memset( &ofnRequestFiles, 0, sizeof( OPENFILENAME));
+  OPENFILENAMEA ofnRequestFiles;
+  memset(&ofnRequestFiles, 0, sizeof(OPENFILENAME));
+
   ofnRequestFiles.lStructSize = sizeof(OPENFILENAME);
   ofnRequestFiles.hwndOwner = AfxGetMainWnd()->m_hWnd;
-  ofnRequestFiles.lpstrFilter = pchrFilters;
+  ofnRequestFiles.lpstrFilter = strFilters;
   ofnRequestFiles.lpstrFile = chrFiles;
-  sprintf(chrFiles, "%s", strFileSelectedByDefault.ConstData());
-  ofnRequestFiles.nMaxFile = 2048;
+  ofnRequestFiles.nMaxFile = sizeof(chrFiles);
 
   CTString strRequestInDirectory = ExpandPath::OnDisk(strDefaultDir);
 
-  if (pchrRegistry != NULL) {
-    CString strW = AfxGetApp()->GetProfileString(_T("Scape"), CString(pchrRegistry), CString(strRequestInDirectory.ConstData()));
+  if (strRegistry != NULL) {
+    CString strW = AfxGetApp()->GetProfileString(_T("Scape"), CString(strRegistry), CString(strRequestInDirectory.ConstData()));
     strRequestInDirectory = MfcStringToCT(strW);
   }
 
@@ -217,15 +212,15 @@ CTFileName CEngineGUI::FileRequester(
   }
 
   ofnRequestFiles.lpstrInitialDir = strRequestInDirectory.ConstData();
-  ofnRequestFiles.lpstrTitle = pchrTitle;
+  ofnRequestFiles.lpstrTitle = strTitle;
   ofnRequestFiles.Flags = OFN_EXPLORER | OFN_ENABLEHOOK | OFN_ENABLETEMPLATE | OFN_HIDEREADONLY;
   // setup preview dialog
   ofnRequestFiles.lpfnHook = &::FileOpenRequesterHook;
   ofnRequestFiles.hInstance = GetModuleHandleA(ENGINEGUI_DLL_NAME);
   ofnRequestFiles.lpTemplateName = MAKEINTRESOURCEA( IDD_GFX_FILE_REQUESTER);
   // allow multi select
-  if( pafnSelectedFiles != NULL) ofnRequestFiles.Flags |= OFN_ALLOWMULTISELECT;
-  
+  if (paSelectedFiles != NULL) ofnRequestFiles.Flags |= OFN_ALLOWMULTISELECT;
+
   ofnRequestFiles.lpstrDefExt = "";
 
   BOOL bResult;
@@ -241,13 +236,14 @@ CTFileName CEngineGUI::FileRequester(
   if( bResult)
   {
     // if multiple file requester is called
-    if( pafnSelectedFiles != NULL)
+    if (paSelectedFiles != NULL)
     {
       chrFiles[ ofnRequestFiles.nFileOffset-1] = 0;
-      if( pchrRegistry != NULL)
-      {
-        AfxGetApp()->WriteProfileString(_T("Scape"), CString(pchrRegistry), CString(chrFiles));
+
+      if (strRegistry != NULL) {
+        AfxGetApp()->WriteProfileString(_T("Scape"), CString(strRegistry), CString(chrFiles));
       }
+
       CTFileName fnDirectory = CTString( chrFiles) + "\\";
 
       size_t iOffset = ofnRequestFiles.nFileOffset;
@@ -264,8 +260,7 @@ CTFileName CEngineGUI::FileRequester(
           CTFileName fnSource = fnDirectory + CTString( chrFiles + iOffset);
           // remove application path
           fnSource.RemoveApplicationPath_t();
-          CTFileName *pfnSelectedFile = pafnSelectedFiles->New();
-          *pfnSelectedFile = fnSource;
+          paSelectedFiles->push_back(fnSource);
         }
         catch( char *strError)
         {
@@ -282,10 +277,11 @@ CTFileName CEngineGUI::FileRequester(
     {
       CString strChooseFilePath = chrFiles;
       strChooseFilePath.SetAt( ofnRequestFiles.nFileOffset, 0);
-      if( pchrRegistry != NULL)
-      {
-        AfxGetApp()->WriteProfileString(_T("Scape"), CString(pchrRegistry), strChooseFilePath);
+
+      if (strRegistry != NULL) {
+        AfxGetApp()->WriteProfileString(_T("Scape"), CString(strRegistry), strChooseFilePath);
       }
+
       CTFileName fnResult = CTString( chrFiles);
       try
       {
@@ -314,25 +310,3 @@ CTFileName CEngineGUI::FileRequester(
   // return error
   return CTString( "");
 }
-
-// [Cecil] Simplified requester for replacing files
-CTFileName CEngineGUI::ReplaceFileRequester(
-  const char *pchrTitle, 
-  const char *pchrFilters,
-  const char *pchrRegistry,
-  const char *pchrFileSelectedByDefault)
-{
-  return FileRequester(pchrTitle, pchrFilters, pchrRegistry, "", pchrFileSelectedByDefault);
-}
-
-
-CTFileName CEngineGUI::BrowseTexture(
-  CTFileName fnDefaultSelected,
-  const char *pchrIniKeyName,
-  const char *pchrWindowTitle,
-  BOOL bIfOpen)
-{
-  return FileRequester( pchrWindowTitle, FILTER_TEX FILTER_END, pchrIniKeyName,
-                        "Textures\\", fnDefaultSelected, NULL, bIfOpen);
-}
-

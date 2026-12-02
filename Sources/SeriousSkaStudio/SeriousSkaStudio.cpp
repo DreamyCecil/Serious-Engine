@@ -829,10 +829,11 @@ void CSeriousSkaStudioApp::ReselectCurrentItem()
 void CSeriousSkaStudioApp::OnImportConvert() 
 {
 	CSeriousSkaStudioDoc *pDoc = GetDocument();
-  CDynamicArray<CTFileName> afnCovert;
-  _EngineGUI.FileRequester( "Open ASCII intermediate files",
+  std::vector<CTString> aConvert;
+  _EngineGUI.FileRequester("Open ASCII intermediate files",
     FILTER_ASCII FILTER_MESH_LIST FILTER_SKELETON_LIST FILTER_ANIMSET_LISTS FILTER_ALL,
-    "Open directory", "Models\\", "", &afnCovert);
+    "Open directory", "Models\\", "", &aConvert);
+
   INDEX ctMeshes = 0;
   INDEX ctSkeletons = 0;
   INDEX ctAnimSets = 0;
@@ -840,30 +841,17 @@ void CSeriousSkaStudioApp::OnImportConvert()
   ctMeshVxBeforeOpt = 0;
   ctMeshVxAfterOpt = 0;
 
+  for (const CTString &fnm : aConvert) {
+    const CTString strExt = fnm.FileExt();
 
-  FOREACHINDYNAMICARRAY( afnCovert, CTFileName, itConvert)
-  {
-    char fnCurent[256];
-    strcpy(fnCurent,itConvert.Current());
-    char *pchDot = strrchr(fnCurent, '.');
-    if (pchDot==NULL) 
-      continue;
-    else if(strcmp((_strlwr(pchDot)),".aml")==0) 
-    {
-      if(ConvertMesh(itConvert.Current()))
-      {
-        ctMeshes++;
-      }
-    }
-    else if(strcmp((_strlwr(pchDot)),".asl")==0)
-    {
-      if(ConvertSkeleton(itConvert.Current()))
-        ctSkeletons++;
-    }
-    else if(strcmp((_strlwr(pchDot)),".aal")==0)
-    {
-      if(ConvertAnimSet(itConvert.Current()))
-        ctAnimSets++;
+    if (strExt == ".aml") {
+      if (ConvertMesh(fnm)) ctMeshes++;
+
+    } else if (strExt == ".asl") {
+      if (ConvertSkeleton(fnm)) ctSkeletons++;
+
+    } else if (strExt == ".aal") {
+      if (ConvertAnimSet(fnm)) ctAnimSets++;
     }
   }
   

@@ -575,35 +575,34 @@ void CModelerApp::CreateNewDocument( CTFileName fnRequestedFile)
 void CModelerApp::OnFileNew()
 {
   // call file requester for opening documents
-  CDynamicArray<CTFileName> afnCreateModel;
-  _EngineGUI.FileRequester( "Create new model from 3D or script file",
+  std::vector<CTString> aCreateModel;
+  _EngineGUI.FileRequester("Create new model from 3D or script file",
     "3D objects and scripts\0*.lwo;*.obj;*.3ds;*.scr\0"
     FILTER_3DOBJ FILTER_LWO FILTER_OBJ FILTER_3DS FILTER_SCR FILTER_ALL FILTER_END,
-    "Create model directory", "Models\\", "", &afnCreateModel);
+    "Create model directory", "Models\\", "", &aCreateModel);
+
   // create new models
-  FOREACHINDYNAMICARRAY( afnCreateModel, CTFileName, itModel)
-  {
+  for (const CTString &fnm : aCreateModel) {
     // create new models
-    CreateNewDocument( itModel.Current());
+    CreateNewDocument(fnm);
   }
 }
 /////////////////////////////////////////////////////////////////////////////
 void CModelerApp::OnFileOpen() 
 {
   // call file requester for opening documents
-  CDynamicArray<CTFileName> afnOpenModel;
-  _EngineGUI.FileRequester( "Open model or script file",
+  std::vector<CTString> aOpenModel;
+  _EngineGUI.FileRequester("Open model or script file",
     "Model files (*.mdl)\0*.mdl\0"
     "Script files (*.scr)\0*.scr\0"
     "Model or script files (*.mdl; *.scr)\0*.mdl;*.scr\0"
     "All files (*.*)\0*.*\0\0",
-    "Open model directory", "Models\\", "", &afnOpenModel);
+    "Open model directory", "Models\\", "", &aOpenModel);
 
   // create new models
-  FOREACHINDYNAMICARRAY( afnOpenModel, CTFileName, itModel)
-  {
+  for (const CTString &fnm : aOpenModel) {
     // we will use full file name to call OnOpenDocument()
-    CTFileName fnFullRequestedFile = ExpandPath::OnDisk(itModel.Current());
+    CTFileName fnFullRequestedFile = ExpandPath::OnDisk(fnm);
     // choose right document template using file's extension
     CDocTemplate *pDocTemplate = m_pdtModelDocTemplate;
     BOOL bScriptDocument = FALSE;

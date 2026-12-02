@@ -1318,13 +1318,12 @@ void CSeriousSkaStudioView::OnAddMeshlod()
   
   CMesh *pMesh = pmshi->mi_pMesh;
 
-  CDynamicArray<CTFileName> afnMesh;
-  _EngineGUI.FileRequester( "Open ASCII intermediate files",
-    FILTER_MESH,
-    "Open directory", "Models\\", "", &afnMesh);
+  std::vector<CTString> aMesh;
+  _EngineGUI.FileRequester("Open ASCII intermediate files", FILTER_MESH, "Open directory", "Models\\", "", &aMesh);
 
   // return if no files selected
-  if(afnMesh.Count()<=0) return;
+  if (aMesh.size() == 0) return;
+
   FLOAT fMaxDistance = 10;
   INDEX ctmlod = pMesh->msh_aMeshLODs.Count();
   // for each lod in skeleton
@@ -1339,11 +1338,10 @@ void CSeriousSkaStudioView::OnAddMeshlod()
   CTString strMeshList;
   strMeshList = "MESHLODLIST\n{\n";
 
-  FOREACHINDYNAMICARRAY( afnMesh, CTFileName, itMesh)
-  {
+  for (const CTString &fnm : aMesh) {
     fMaxDistance+=5;
     CTString strLine;
-    strLine.PrintF("  MAX_DISTANCE %g;\n  #INCLUDE \"%s\"\n", fMaxDistance, itMesh.Current().ConstData());
+    strLine.PrintF("  MAX_DISTANCE %g;\n  #INCLUDE \"%s\"\n", fMaxDistance, fnm.ConstData());
     // add this file to mesh list file
     strMeshList += strLine;
   }
@@ -1408,13 +1406,11 @@ void CSeriousSkaStudioView::OnAddSkeletonlod()
     return;
   }
 
-  CDynamicArray<CTFileName> afnSkeleton;
-  _EngineGUI.FileRequester( "Open ASCII intermediate files",
-    FILTER_SKELETON,
-    "Open directory", "Models\\", "", &afnSkeleton);
+  std::vector<CTString> aSkeleton;
+  _EngineGUI.FileRequester("Open ASCII intermediate files", FILTER_SKELETON, "Open directory", "Models\\", "", &aSkeleton);
 
   // return if no files selected
-  if(afnSkeleton.Count()<=0) return;
+  if (aSkeleton.size() == 0) return;
 
   FLOAT fMaxDistance=10;
   INDEX ctslod = pSkeleton->skl_aSkeletonLODs.Count();
@@ -1429,11 +1425,10 @@ void CSeriousSkaStudioView::OnAddSkeletonlod()
   CTString strSkeletonList;
   strSkeletonList = "SKELETONLODLIST\n{\n";
 
-  FOREACHINDYNAMICARRAY( afnSkeleton, CTFileName, itSkeleton)
-  {
+  for (const CTString &fnm : aSkeleton) {
     fMaxDistance+=5;
     CTString strLine;
-    strLine.PrintF("  MAX_DISTANCE %g;\n  #INCLUDE \"%s\"\n", fMaxDistance, itSkeleton.Current().ConstData());
+    strLine.PrintF("  MAX_DISTANCE %g;\n  #INCLUDE \"%s\"\n", fMaxDistance, fnm.ConstData());
     // add this file to skeleton list file
     strSkeletonList += strLine;
   }
@@ -1497,13 +1492,12 @@ void CSeriousSkaStudioView::OnAddAnimation()
   }
   // get document
 	CSeriousSkaStudioDoc *pDoc = GetDocument();
-  CDynamicArray<CTFileName> afnAnimation;
-  _EngineGUI.FileRequester( "Open ASCII intermediate files",
-    FILTER_ANIMATION,
-    "Open directory", "Models\\", "", &afnAnimation);
+
+  std::vector<CTString> aAnimation;
+  _EngineGUI.FileRequester("Open ASCII intermediate files", FILTER_ANIMATION, "Open directory", "Models\\", "", &aAnimation);
 
   // return if no files selected
-  if(afnAnimation.Count()<=0) return;
+  if (aAnimation.size() == 0) return;
 
   // get pointer to seleceted animset
   CModelTreeCtrl &m_TreeCtrl = theApp.m_dlgBarTreeView.m_TreeCtrl;
@@ -1528,12 +1522,12 @@ void CSeriousSkaStudioView::OnAddAnimation()
   // create new animset that holds only new animations
   CTString strAnimSet;
   strAnimSet = "ANIMSETLIST\n{\n";
+
   // for each selected file
-  FOREACHINDYNAMICARRAY( afnAnimation, CTFileName, itAnimation)
-  {
+  for (const CTString &fnm : aAnimation) {
     // add this file to animset list file
     CTString strLine;
-    strLine.PrintF("  TRESHOLD 0;\n  COMPRESION FALSE;\n  #INCLUDE \"%s\"\n", itAnimation.Current().ConstData());
+    strLine.PrintF("  TRESHOLD 0;\n  COMPRESION FALSE;\n  #INCLUDE \"%s\"\n", fnm.ConstData());
     strAnimSet += strLine;
   }
   strAnimSet += "}\n";
@@ -1582,7 +1576,7 @@ void CSeriousSkaStudioView::OnAddAnimation()
 }
 
 // add texture to existing mesh instance
-void CSeriousSkaStudioView::AddTexture(CTFileName &fnFull)
+void CSeriousSkaStudioView::AddTexture(const CTString &fnmFull)
 {
   if(pmiSelected == NULL) {
     theApp.ErrorMessage("Model instance is not selected!");
@@ -1617,14 +1611,14 @@ void CSeriousSkaStudioView::AddTexture(CTFileName &fnFull)
   }
   /*
   // check if file exists
-  if(!FileExists(fnFull)) {
-    theApp.ErrorMessage("Texture file '%s' does not exists",fnFull);
+  if (!FileExists(fnmFull)) {
+    theApp.ErrorMessage("Texture file '%s' does not exist", fnmFull.ConstData());
     continue;
   }
   */
   // try adding texture to model instance
   try {
-    pmiSelected->AddTexture_t(fnFull,fnFull.FileName(),pmshi);
+    pmiSelected->AddTexture_t(fnmFull, fnmFull.FileName(), pmshi);
   } catch(char *strError) {
     theApp.ErrorMessage(strError);
     //continue;
@@ -1638,19 +1632,17 @@ void CSeriousSkaStudioView::BrowseTexture(CTString strTextureDir)
     strTextureDir = "Open directory";
   }
 	CSeriousSkaStudioDoc *pDoc = GetDocument();
-  CDynamicArray<CTFileName> afnTexture;
-  _EngineGUI.FileRequester( "Open texture files",
-    FILTER_TEX,
-    strTextureDir.ConstData(), strTextureDir, "", &afnTexture);
+  std::vector<CTString> aTexture;
+  _EngineGUI.FileRequester("Open texture files", FILTER_TEX, strTextureDir.ConstData(), strTextureDir, "", &aTexture);
 
   // return if no files selected
-  if(afnTexture.Count()<=0) return;
+  if (aTexture.size() == 0) return;
+
   // for each selected filename
-  FOREACHINDYNAMICARRAY( afnTexture, CTFileName, itTexture) {
-    CTFileName fnFull;
-    fnFull = itTexture.Current();
-    AddTexture(fnFull);
+  for (const CTString &fnm : aTexture) {
+    AddTexture(fnm);
   }
+
   pDoc->MarkAsChanged();
   theApp.UpdateRootModelInstance();
 }

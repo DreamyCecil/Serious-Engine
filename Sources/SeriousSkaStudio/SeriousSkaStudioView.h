@@ -59,7 +59,7 @@ public:
   void SetProjectionData( CPerspectiveProjection3D &prProjection, CDrawPort *pDP);
   void FastZoomIn();
   void FastZoomOut();
-  void AddTexture(CTFileName &fnFull);
+  void AddTexture(const CTString &fnmFull);
   void BrowseTexture(CTString strTextureDir);
 
 

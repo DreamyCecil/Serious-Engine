@@ -31,39 +31,19 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 class ENGINEGUI_API CEngineGUI : public IEngineGUI {
   public:
     // Functions used by application for getting and setting registry keys concerning modes
-    virtual void GetFullScreenModeFromRegistry(CTString strSectionName, CDisplayMode &dm, GfxAPIType &gat);
-    virtual void SetFullScreenModeToRegistry(  CTString strSectionName, CDisplayMode  dm, GfxAPIType  gat);
+    virtual void GetFullScreenModeFromRegistry(const char *strSectionName, CDisplayMode &dm, GfxAPIType &gat);
+    virtual void SetFullScreenModeToRegistry(  const char *strSectionName, CDisplayMode  dm, GfxAPIType  gat);
 
     // Call select mode dialog
     virtual void SelectMode(CDisplayMode &dm, GfxAPIType &gat);
 
     // Call create texture dialog
-    virtual CTFileName CreateTexture(CTFileName fnTexFileToRecreate = CTString(""),
-      CDynamicArray<CTFileName> *pafnCreatedTextures = NULL);
+    virtual CTFileName CreateTexture(const CTString &fnmToRecreate = CTString(""), std::vector<CTString> *paCreated = NULL);
 
     // File requester with thumbnail display
-    virtual CTFileName FileRequester(
-      const char *pchrTitle = "Choose file",
-      const char *pchrFilters = FILTER_ALL FILTER_END,
-      const char *pchrRegistry = KEY_NAME_REQUEST_FILE_DIR,
-      CTString strDefaultDir = "",
-      CTString strFileSelectedByDefault = "",
-      CDynamicArray<CTFileName> *pafnCreatedTextures = NULL,
-      BOOL bIfOpen = TRUE);
-
-    // [Cecil] Simplified requester for replacing files
-    virtual CTFileName ReplaceFileRequester(
-      const char *pchrTitle,
-      const char *pchrFilters,
-      const char *pchrRegistry,
-      const char *pchrFileSelectedByDefault);
-
-    // Call browse texture requester
-    virtual CTFileName BrowseTexture(
-      CTFileName fnDefaultSelected = CTString(""),
-      const char *pchrIniKeyName = KEY_NAME_REQUEST_FILE_DIR,
-      const char *pchrWindowTitle = "Choose texture",
-      BOOL bIfOpen = TRUE);
+    virtual CTFileName FileRequester(const char *strTitle = "Choose file", const char *strFilters = FILTER_ALL FILTER_END,
+      const char *strRegistry = KEY_NAME_REQUEST_FILE_DIR, const char *strDefaultDir = "", const char *strFileSelectedByDefault = "",
+      std::vector<CTString> *paSelectedFiles = NULL, bool bIfOpen = true);
 };
 
 // global engine gui handling object

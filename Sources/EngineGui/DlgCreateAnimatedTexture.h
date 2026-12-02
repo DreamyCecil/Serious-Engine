@@ -29,13 +29,13 @@ class CDlgCreateAnimatedTexture : public CDialog
 {
 // Construction
 public:
-	CDlgCreateAnimatedTexture(CDynamicArray<CTFileName> &afnPictures, CWnd* pParent = NULL);   // standard constructor
-	~CDlgCreateAnimatedTexture();
+  CDlgCreateAnimatedTexture(const std::vector<CTString> &aPictures, CWnd* pParent = NULL);   // standard constructor
+  ~CDlgCreateAnimatedTexture();
   void ReleaseCreatedTexture(void);
   void InitAnimationsCombo(void);
   void RefreshTexture(void);
-  
-  CDynamicArray<CTFileName> *m_pafnPictures;
+
+  const std::vector<CTString> *m_paPictures;
   BOOL m_bPreviewWindowsCreated;
   PIX m_pixSourceWidth;
   PIX m_pixSourceHeight;

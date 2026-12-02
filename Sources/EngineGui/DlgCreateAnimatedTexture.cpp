@@ -124,22 +124,20 @@ void CDlgCreateAnimatedTexture::RefreshTexture(void)
 }
 
 CDlgCreateAnimatedTexture::CDlgCreateAnimatedTexture(
-  CDynamicArray<CTFileName> &afnPictures, CWnd* pParent /*=NULL*/)
-	: CDialog(CDlgCreateAnimatedTexture::IDD, pParent)
+  const std::vector<CTString> &aPictures, CWnd *pParent)
+  : CDialog(CDlgCreateAnimatedTexture::IDD, pParent)
 {
   //{{AFX_DATA_INIT(CDlgCreateAnimatedTexture)
-	m_strEditScript = _T("");
-	m_strSizeInPixels = _T("");
-	m_strCreatedTextureName = _T("");
-	//}}AFX_DATA_INIT
+  m_strEditScript = _T("");
+  m_strSizeInPixels = _T("");
+  m_strCreatedTextureName = _T("");
+  //}}AFX_DATA_INIT
 
   // remember array of selected frames
-  m_pafnPictures = &afnPictures;
+  m_paPictures = &aPictures;
   // set first frame as input file name
-  afnPictures.Lock();
-  CTFileName fnInputFile = afnPictures[0];
-  afnPictures.Unlock();
-  
+  const CTString &fnInputFile = aPictures[0];
+
   if( (fnInputFile != "") && 
       ((fnInputFile.FileExt() == ".tex") || (fnInputFile.FileExt() == ".scr")) )
   {
@@ -155,7 +153,7 @@ CDlgCreateAnimatedTexture::CDlgCreateAnimatedTexture(
   m_pixSourceWidth = -1;  
   m_pixSourceHeight = -1;  
 
-	// remember source and destination file names
+  // remember source and destination file names
   m_fnSourceFileName = fnInputFile;
   m_fnCreatedFileName = fnInputFile.NoExt() + ".tex";
 }
@@ -347,19 +345,16 @@ BOOL CDlgCreateAnimatedTexture::OnInitDialog()
       ";* Animations\r\n"
       "ANIMATION Default_Animation\r\n"
       "SPEED 0.1\r\n"
-      "FRAMES %d\r\n",
+      "FRAMES %zu\r\n",
       METERS_MEX(m_pixSourceWidth * (1 << 5) ),
       m_fnCreatedFileName.FileDir().ConstData(),
-      m_pafnPictures->Count());
+      m_paPictures->size());
+
     // add name for each frame
-    FOREACHINDYNAMICARRAY( *m_pafnPictures, CTFileName, itPicture)
-    {
-      CTFileName &fn=*itPicture;
-      CTString strName=fn.FileName();
-      CTString strExt=fn.FileExt();
-      // add finishing part of script
-      sprintf(achrDefaultScript, "%s    %s%s\r\n", achrDefaultScript, strName.ConstData(), strExt.ConstData());
+    for (const CTString &fnm : *m_paPictures) {
+      sprintf(achrDefaultScript, "%s    %s%s\r\n", achrDefaultScript, fnm.FileName().ConstData(), fnm.FileExt().ConstData());
     }
+
     // add finishing part of script
     sprintf( achrDefaultScript, "%sANIM_END\r\nEND\r\n", achrDefaultScript);
     // copy default script into edit ctrl

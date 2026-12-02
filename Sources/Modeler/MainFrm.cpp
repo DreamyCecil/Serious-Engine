@@ -787,15 +787,16 @@ void CMainFrame::OnInitMenu(CMenu* pMenu)
 void CMainFrame::OnStainsAdd() 
 {
   // call file requester for opening documents
-  CDynamicArray<CTFileName> afnWorkingStains;
-  _EngineGUI.FileRequester( "Choose textures to add", FILTER_TEX FILTER_END,
-    "Working textures directory", "Textures\\", "", &afnWorkingStains);
+  std::vector<CTString> aWorkingStains;
+  _EngineGUI.FileRequester("Choose textures to add", FILTER_TEX FILTER_END,
+    "Working textures directory", "Textures\\", "", &aWorkingStains);
+
   // insert selected textures
-  FOREACHINDYNAMICARRAY( afnWorkingStains, CTFileName, itStain)
-  {
+  for (const CTString &fnm : aWorkingStains) {
     // add new working texture
-    theApp.AddModelerWorkingPatch( itStain.Current());
+    theApp.AddModelerWorkingPatch(fnm);
   }
+
   m_StainsComboBox.Refresh();
 }
 

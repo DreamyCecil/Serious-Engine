@@ -2143,13 +2143,13 @@ void CWorldEditorApp::TexturizeSelection(void)
 void CWorldEditorApp::OnFileOpen()
 {
   // call file requester for opening documents
-  CDynamicArray<CTFileName> afnOpenedWorlds;
+  std::vector<CTString> aOpenedWorlds;
   _EngineGUI.FileRequester( "Choose worlds to open", FILTER_WLD FILTER_ALL FILTER_END,
-    "Open world directory", "Worlds\\", "", &afnOpenedWorlds);
-  FOREACHINDYNAMICARRAY( afnOpenedWorlds, CTFileName, itWorld)
-  {
+    "Open world directory", "Worlds\\", "", &aOpenedWorlds);
+
+  for (const CTString &fnm : aOpenedWorlds) {
     // try to load document
-    m_pDocTemplate->OpenDocumentFile(CString(ExpandPath::OnDisk(itWorld.Current())));
+    m_pDocTemplate->OpenDocumentFile(CString(ExpandPath::OnDisk(fnm)));
   }
 }
 
@@ -2471,29 +2471,29 @@ void CWorldEditorApp::OnImport3DObject()
 
 INDEX CWorldEditorApp::Insert3DObjects(CWorldEditorDoc *pDoc)
 {
-  INDEX ctInserted=0;
-  CDynamicArray<CTFileName> afnFiles;
+  std::vector<CTString> aFiles;
   CTFileName fn3D = _EngineGUI.FileRequester( "Import 3D object series",
     FILTER_3DOBJ FILTER_LWO FILTER_OBJ FILTER_3DS FILTER_ALL FILTER_END,
-    "Import 3D object directory", "", "", &afnFiles);
+    "Import 3D object directory", "", "", &aFiles);
 
-  if( afnFiles.Count() == 0) return 0;
+  if (aFiles.size() == 0) return 0;
 
   // get first file (when strings are sorted)
   CTString strMin = "\xFF";
-  CTFileName *pfn=NULL;
-  {FOREACHINDYNAMICARRAY(afnFiles, CTFileName, itfn)
-  {
-    CTString str=itfn->FileName();
-    if( strcmp(str, strMin)<0)
-    {
-      strMin=str;
-      pfn=&*itfn;
+  const CTString *pfnm = NULL;
+
+  for (const CTString &fnm : aFiles) {
+    CTString str = fnm.FileName();
+
+    if (strcmp(str, strMin) < 0) {
+      strMin = str;
+      pfnm = &fnm;
     }
-  }}
-  ASSERT(pfn!=NULL);
-  if(pfn==NULL) return ctInserted;
-  
+  }
+
+  ASSERT(pfnm != NULL);
+  if (pfnm == NULL) return 0;
+
   // create main World entity
   CEntity *pwb=CreateWorldBaseEntity(pDoc->m_woWorld, TRUE);
   if( pwb==NULL)
@@ -2501,31 +2501,31 @@ INDEX CWorldEditorApp::Insert3DObjects(CWorldEditorDoc *pDoc)
     return 0;
   }
   // add first 3D file as zoning base
-  if( !Add3DObject(pDoc, pwb, *pfn, TRUE))
+  if( !Add3DObject(pDoc, pwb, *pfnm, TRUE))
   {
     return 0;
   }
-  ctInserted++;
 
-  // remove added file from dynamic container
-  afnFiles.Delete(pfn);
+  INDEX ctInserted = 1; // Start with the first one above
+
   // add other files
-  {FOREACHINDYNAMICARRAY(afnFiles, CTFileName, itfn)
-  {
-    CTString &str=*itfn;
-    CTString strName=itfn->FileName();
-    if (strName[strName.Length() - 1] == 'E')
-    {
+  for (const CTString &fnm : aFiles) {
+    // Skip added file
+    if (pfnm == &fnm) continue;
+
+    CTString strName = fnm.FileName();
+
+    if (strName[strName.Length() - 1] == 'E') {
       // join layers
-      Add3DObject(pDoc, pwb, *itfn, FALSE);
-    }
-    else
-    {
+      Add3DObject(pDoc, pwb, fnm, FALSE);
+    } else {
       // CSG add
-      Add3DObject(pDoc, pwb, *itfn, TRUE);
+      Add3DObject(pDoc, pwb, fnm, TRUE);
     }
+
     ctInserted++;
-  }}
+  }
+
   return ctInserted;
 }
 

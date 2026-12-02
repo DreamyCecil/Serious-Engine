@@ -1058,23 +1058,20 @@ void CBrowseWindow::OnInsertItems()
                          "Class files (*.ecl)\0*.ecl\0"
                          "All files (*.*)\0*.*\0\0";
   // call file requester for opening textures
-  CDynamicArray<CTFileName> afnItems;
-  _EngineGUI.FileRequester( "Insert items", pFilters, KEY_NAME_CREATE_TEXTURE_DIR,
-                        "Textures\\", "", &afnItems);
-  if( afnItems.Count() == 0) return;
+  std::vector<CTString> aItems;
+  _EngineGUI.FileRequester( "Insert items", pFilters, KEY_NAME_CREATE_TEXTURE_DIR, "Textures\\", "", &aItems);
+
+  if (aItems.size() == 0) return;
 
   // insert items
-  FOREACHINDYNAMICARRAY( afnItems, CTFileName, itItem)
-  {
-    try
-    {
-      InsertItem( *itItem, CPoint(-1, -1));
-    }
-    catch( char *err_str)
-    {
-      AfxMessageBox( CString(err_str));
+  for (const CTString &fnm : aItems) {
+    try {
+      InsertItem(fnm, CPoint(-1, -1));
+    } catch (char *strError) {
+      AfxMessageBox(CString(strError));
     }
   }
+
   CloseDirectory( pVTNDir);
   OpenDirectory( pVTNDir);
 }
@@ -1219,27 +1216,20 @@ void CBrowseWindow::OnSelectByTextureInSelectedSectors()
 
 void CBrowseWindow::OnCreateAndAddTexture()
 {
-  CDynamicArray<CTFileName> afnCreatedTextures;
-  CTFileName fnCreatedTexture = _EngineGUI.CreateTexture( CTString(""), &afnCreatedTextures);
-  if( afnCreatedTextures.Count() != 0)
-  {
-    CVirtualTreeNode *pVTNDir = m_pBrowser->GetSelectedDirectory();
-    if( pVTNDir != NULL)
-    {
-      CloseDirectory( pVTNDir);
-    }
+  std::vector<CTString> aCreatedTextures;
+  _EngineGUI.CreateTexture("", &aCreatedTextures);
 
-    // insert created textures
-    FOREACHINDYNAMICARRAY( afnCreatedTextures, CTFileName, itTexture)
-    {
-      CTFileName &fn=*itTexture;
-      InsertItem( fn, CPoint(-1, -1));
-    }
-    if( pVTNDir != NULL)
-    {
-      OpenDirectory( pVTNDir);
-    }
+  if (aCreatedTextures.size() == 0) return;
+
+  CVirtualTreeNode *pVTNDir = m_pBrowser->GetSelectedDirectory();
+  if (pVTNDir != NULL) CloseDirectory(pVTNDir);
+
+  // Insert created textures
+  for (const CTString &fnm : aCreatedTextures) {
+    InsertItem(fnm, CPoint(-1, -1));
   }
+
+  if (pVTNDir != NULL) OpenDirectory(pVTNDir);
 }
 
 

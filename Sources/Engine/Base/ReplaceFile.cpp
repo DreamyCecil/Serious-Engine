@@ -42,7 +42,7 @@ BOOL _bFileReplacingApplied;
 extern INDEX wed_bUseBaseForReplacement;
 extern INDEX wed_bUseGenericTextureReplacement; // [Cecil] Used here
 
-static CTFileName CallFileRequester(char *achrTitle, char *achrSelectedFile, const char *pFilter)
+static CTFileName CallFileRequester(const char *strTitle, const char *strSelectedFile, const char *pFilter)
 {
   // [Cecil] No API available
   if (_pEngineGuiApi == NULL) {
@@ -51,7 +51,7 @@ static CTFileName CallFileRequester(char *achrTitle, char *achrSelectedFile, con
   }
 
   // [Cecil] Call file requester from the API
-  return _pEngineGuiApi->ReplaceFileRequester(achrTitle, pFilter, "Replace file directory", achrSelectedFile);
+  return _pEngineGuiApi->ReplaceFileRequester(strTitle, pFilter, "Replace file directory", strSelectedFile);
 };
 
 BOOL GetReplacingFile(CTFileName fnSourceFile, CTFileName &fnReplacingFile, const char *pFilter)
@@ -93,12 +93,11 @@ BOOL GetReplacingFile(CTFileName fnSourceFile, CTFileName &fnReplacingFile, cons
   {
     (void) strError;
   }
-  CTString strTitle;
-  strTitle.PrintF(TRANS("For:\"%s\""), fnSourceFile.ConstData());
+
   // call file requester for substituting file
-  CTString strDefaultFile;
-  strDefaultFile = fnSourceFile.NoDir();
-  fnReplacingFile = CallFileRequester(strTitle.Data(), strDefaultFile.Data(), pFilter);
+  CTString strTitle(0, TRANS("For:\"%s\""), fnSourceFile.ConstData());
+  fnReplacingFile = CallFileRequester(strTitle, fnSourceFile.NoDir(), pFilter);
+
   if( fnReplacingFile == "") return FALSE;
 
   try

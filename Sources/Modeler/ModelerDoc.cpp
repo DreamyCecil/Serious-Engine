@@ -294,28 +294,28 @@ void CModelerDoc::OnFileAddTexture()
     return;
 
   // call file requester for adding textures
-  CDynamicArray<CTFileName> afnTextures;
   CTFileName fnDocName = MfcStringToCT(GetPathName());
   theApp.WriteProfileString(_T("Scape"), _T("Add texture directory"), CString(fnDocName.FileDir()));
-  _EngineGUI.FileRequester( "Choose textures to add", FILTER_TEX FILTER_END,
-    "Add texture directory", "Textures\\", fnDocName.FileName()+".tex", &afnTextures);
+
+  std::vector<CTString> aTextures;
+  _EngineGUI.FileRequester("Choose textures to add", FILTER_TEX FILTER_END,
+    "Add texture directory", "Textures\\", fnDocName.FileName()+".tex", &aTextures);
+
   MEX mexWidth, mexHeight;
   m_emEditModel.edm_md.GetTextureDimensions( mexWidth, mexHeight);
+
   // add selected textures
-  FOREACHINDYNAMICARRAY( afnTextures, CTFileName, itTexture)
-  {
+  for (const CTString &fnm : aTextures) {
     CTextureDataInfo *pNewTDI;
+
     // add texture
-    CTFileName fnTexName = itTexture.Current();
-    try
-    {
-      pNewTDI =m_emEditModel.AddTexture_t( fnTexName, mexWidth, mexHeight);
-    }
-    catch( char *err_str)
-    {
+    try {
+      pNewTDI = m_emEditModel.AddTexture_t(fnm, mexWidth, mexHeight);
+    } catch (char *strError) {
       pNewTDI = NULL;
-      AfxMessageBox( CString(err_str));
+      AfxMessageBox(CString(strError));
     }
+
     if( pNewTDI != NULL)
     {
       SetModifiedFlag();

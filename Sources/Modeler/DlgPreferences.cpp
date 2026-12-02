@@ -237,24 +237,24 @@ void CDlgPreferences::InitTextureCombos()
 void CDlgPreferences::OnAddWorkingTexture() 
 {
   // call file requester for opening documents
-  CDynamicArray<CTFileName> afnWorkingTextures;
-  _EngineGUI.FileRequester( "Choose textures to add", FILTER_TEX FILTER_END,
-    "Working textures directory", "Textures\\", "", &afnWorkingTextures);
+  std::vector<CTString> aWorkingTextures;
+  _EngineGUI.FileRequester("Choose textures to add", FILTER_TEX FILTER_END,
+    "Working textures directory", "Textures\\", "", &aWorkingTextures);
+
+  if (aWorkingTextures.size() == 0) return;
+
   // insert selected textures
-  FOREACHINDYNAMICARRAY( afnWorkingTextures, CTFileName, itTexture)
-  {
+  for (const CTString &fnm : aWorkingTextures) {
     // add new working texture
-    theApp.AddModelerWorkingTexture( itTexture.Current());
+    theApp.AddModelerWorkingTexture(fnm);
   }
-  if( afnWorkingTextures.Count() != 0)
-  {
-    InitTextureCombos();
-    INDEX iTextures = m_ComboWinBcgTexture.GetCount();
-    if( (iTextures > 0) && (iTextures != CB_ERR) )
-    {
-      // select last added texture as current
-      m_ComboWinBcgTexture.SetCurSel( iTextures-1);
-    }
+
+  InitTextureCombos();
+  const INDEX iTextures = m_ComboWinBcgTexture.GetCount();
+
+  if (iTextures > 0 && iTextures != CB_ERR) {
+    // select last added texture as current
+    m_ComboWinBcgTexture.SetCurSel(iTextures - 1);
   }
 }
 

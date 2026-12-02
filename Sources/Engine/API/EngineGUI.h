@@ -20,6 +20,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
   #pragma once
 #endif
 
+#include <vector>
+
 // Predefined registry key names
 #define KEY_NAME_REQUEST_FILE_DIR            "Request file directory"
 #define KEY_NAME_DETAIL_TEXTURE_DIR          "Detail texture directory"
@@ -71,39 +73,33 @@ class IEngineGUI {
 
   public:
     // Functions used by application for getting and setting registry keys concerning modes
-    virtual void GetFullScreenModeFromRegistry(CTString strSectionName, CDisplayMode &dm, enum GfxAPIType &gat) = 0;
-    virtual void SetFullScreenModeToRegistry(  CTString strSectionName, CDisplayMode  dm, enum GfxAPIType  gat) = 0;
+    virtual void GetFullScreenModeFromRegistry(const char *strSectionName, CDisplayMode &dm, GfxAPIType &gat) = 0;
+    virtual void SetFullScreenModeToRegistry(  const char *strSectionName, CDisplayMode  dm, GfxAPIType  gat) = 0;
 
     // Call select mode dialog
-    virtual void SelectMode(CDisplayMode &dm, enum GfxAPIType &gat) = 0;
+    virtual void SelectMode(CDisplayMode &dm, GfxAPIType &gat) = 0;
 
     // Call create texture dialog
-    virtual CTFileName CreateTexture(CTFileName fnTexFileToRecreate = CTString(""),
-      CDynamicArray<CTFileName> *pafnCreatedTextures = NULL) = 0;
+    virtual CTFileName CreateTexture(const CTString &fnmToRecreate = CTString(""), std::vector<CTString> *paCreated = NULL) = 0;
 
     // File requester with thumbnail display
-    virtual CTFileName FileRequester(
-      const char *pchrTitle = "Choose file",
-      const char *pchrFilters = FILTER_ALL FILTER_END,
-      const char *pchrRegistry = KEY_NAME_REQUEST_FILE_DIR,
-      CTString strDefaultDir = "",
-      CTString strFileSelectedByDefault = "",
-      CDynamicArray<CTFileName> *pafnCreatedTextures = NULL,
-      BOOL bIfOpen = TRUE) = 0;
+    virtual CTFileName FileRequester(const char *strTitle = "Choose file", const char *strFilters = FILTER_ALL FILTER_END,
+      const char *strRegistry = KEY_NAME_REQUEST_FILE_DIR, const char *strDefaultDir = "", const char *strFileSelectedByDefault = "",
+      std::vector<CTString> *paSelectedFiles = NULL, bool bIfOpen = true) = 0;
 
     // [Cecil] Simplified requester for replacing files
-    virtual CTFileName ReplaceFileRequester(
-      const char *pchrTitle,
-      const char *pchrFilters,
-      const char *pchrRegistry,
-      const char *pchrFileSelectedByDefault) = 0;
+    inline CTFileName ReplaceFileRequester(const char *strTitle, const char *strFilters,
+      const char *strRegistry, const char *fnmDefaultSelected)
+    {
+      return FileRequester(strTitle, strFilters, strRegistry, "", fnmDefaultSelected);
+    };
 
     // Call browse texture requester
-    virtual CTFileName BrowseTexture(
-      CTFileName fnDefaultSelected = CTString(""),
-      const char *pchrIniKeyName = KEY_NAME_REQUEST_FILE_DIR,
-      const char *pchrWindowTitle = "Choose texture",
-      BOOL bIfOpen = TRUE) = 0;
+    inline CTFileName BrowseTexture(const char *fnmDefaultSelected = "",
+      const char *strRegistry = KEY_NAME_REQUEST_FILE_DIR, const char *strWindowTitle = "Choose texture", BOOL bIfOpen = TRUE)
+    {
+      return FileRequester(strWindowTitle, FILTER_TEX FILTER_END, strRegistry, "Textures\\", fnmDefaultSelected, NULL, bIfOpen);
+    };
 };
 
 ENGINE_API extern IEngineGUI *_pEngineGuiApi;

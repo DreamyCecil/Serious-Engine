@@ -62,8 +62,7 @@ void CEngineGUI::SelectMode( CDisplayMode &dm, GfxAPIType &gat)
 }
 
 
-CTFileName CEngineGUI::CreateTexture(CTFileName fnTexFileToRecreate/*=CTString("")*/,
-                         CDynamicArray<CTFileName> *pafnCreatedTextures/*=NULL*/)
+CTFileName CEngineGUI::CreateTexture(const CTString &fnmToRecreate, std::vector<CTString> *paCreated)
 {
   CTFileName fnResult;
   // stupid way to change resources, but it must be done
@@ -72,29 +71,29 @@ CTFileName CEngineGUI::CreateTexture(CTFileName fnTexFileToRecreate/*=CTString("
   AfxSetResourceHandle( GetModuleHandleA(ENGINEGUI_DLL_NAME) );
 
   // if create texture is called with a wish to recreate texture
-  if( fnTexFileToRecreate != "")
+  if (fnmToRecreate != "")
   {
-    fnResult = fnTexFileToRecreate;
+    fnResult = fnmToRecreate;
     CTextureData *ptdTextureToRecreate;
-    CTFileName fnToRecreateNoExt = fnTexFileToRecreate.NoExt();
+    CTFileName fnToRecreateNoExt = fnmToRecreate.NoExt();
     // try to
     try
     {
       // obtain texture to recreate
-      ptdTextureToRecreate = _pTextureStock->Obtain_t( fnTexFileToRecreate);
+      ptdTextureToRecreate = _pTextureStock->Obtain_t(fnmToRecreate);
       ptdTextureToRecreate->Reload();
       // if texture is of effect type, call create effect texture dialog
       if( ptdTextureToRecreate->td_ptegEffect != NULL)
       {
         // call create effect texture dialog with .tex name
-        CDlgCreateEffectTexture dlgCreateEffectTexture( fnTexFileToRecreate);
+        CDlgCreateEffectTexture dlgCreateEffectTexture(fnmToRecreate);
         dlgCreateEffectTexture.DoModal();
       }
       // else this texture was created from script or from single picture
       else
       {
         // search for script with same name
-        CTString strFullNameNoExt = ExpandPath::OnDisk(fnTexFileToRecreate.NoExt());
+        CTString strFullNameNoExt = ExpandPath::OnDisk(fnmToRecreate.NoExt());
 
         // if there is tga picture with same name
         if (GetFileAttributesA((strFullNameNoExt + ".tga").ConstData()) != -1)
@@ -125,16 +124,13 @@ CTFileName CEngineGUI::CreateTexture(CTFileName fnTexFileToRecreate/*=CTString("
         // else if script exists
         else if (GetFileAttributesA((strFullNameNoExt + ".scr").ConstData()) != -1)
         {
-          CDynamicArray<CTFileName> afnScript;
-          CTFileName *pfnScript = afnScript.New();
-          *pfnScript = fnToRecreateNoExt+".scr";
           // call create animated texture dialog with script name
-          CDlgCreateAnimatedTexture dlgCreateAnimatedTexture( afnScript);
+          CDlgCreateAnimatedTexture dlgCreateAnimatedTexture({ fnToRecreateNoExt + ".scr" });
           dlgCreateAnimatedTexture.DoModal();
         }
         else
         {
-          WarningMessage("Cannot find source for recreating texture: \"%s\"", fnTexFileToRecreate.ConstData());
+          WarningMessage("Cannot find source for recreating texture: \"%s\"", fnmToRecreate.ConstData());
         }
       }
       // reload the texture
@@ -163,11 +159,7 @@ CTFileName CEngineGUI::CreateTexture(CTFileName fnTexFileToRecreate/*=CTString("
         if( dlgCreateEffectTexture.DoModal() == IDOK)
         {
           fnResult = dlgCreateEffectTexture.m_fnCreatedTextureName;
-          if( pafnCreatedTextures != NULL)
-          {
-            CTFileName *pfnCreatedTexture = pafnCreatedTextures->New();
-            *pfnCreatedTexture = fnResult;
-          }
+          if (paCreated != NULL) paCreated->push_back(fnResult);
         }
       }
       // both normal and animated textures need to call open file requester
@@ -191,12 +183,12 @@ CTFileName CEngineGUI::CreateTexture(CTFileName fnTexFileToRecreate/*=CTString("
                      "TGA files (*.tga)\0*.tga\0"
                      "Script files (*.scr)\0;*.scr\0\0";
         }
+
         // call file requester for opening textures
-        CDynamicArray<CTFileName> afnCreateTexture;
-        FileRequester( "Create texture", pFilters, KEY_NAME_CREATE_TEXTURE_DIR,
-                       "Textures\\", "", &afnCreateTexture);
-        if( afnCreateTexture.Count() == 0)
-        {
+        std::vector<CTString> aOpenedTextures;
+        FileRequester("Create texture", pFilters, KEY_NAME_CREATE_TEXTURE_DIR, "Textures\\", "", &aOpenedTextures);
+
+        if (aOpenedTextures.size() == 0) {
           // restore resources
           AfxSetResourceHandle( (HINSTANCE) hOldResource);
           return CTString("");
@@ -206,42 +198,29 @@ CTFileName CEngineGUI::CreateTexture(CTFileName fnTexFileToRecreate/*=CTString("
         if( iDlgResult == 0)
         {
           // create textures
-          FOREACHINDYNAMICARRAY( afnCreateTexture, CTFileName, itPicture)
-          {
-            CTFileName fnSource = itPicture.Current();
-            if( (fnSource.FileExt() == ".pcx") || (fnSource.FileExt() == ".tga") )
-            {
-              // call create normal texture dialog
-              CDlgCreateNormalTexture dlgCreateNormalTexture( fnSource);
-              if( dlgCreateNormalTexture.m_bSourcePictureValid)
-              {
-                if( dlgCreateNormalTexture.DoModal() == IDOK)
-                {
-                  fnResult = dlgCreateNormalTexture.m_fnCreatedFileName;
-                  if( pafnCreatedTextures != NULL)
-                  {
-                    CTFileName *pfnCreatedTexture = pafnCreatedTextures->New();
-                    *pfnCreatedTexture = fnResult;
-                  }
-                }
-              }
-            }
+          for (const CTString &fnmSource : aOpenedTextures) {
+            if (fnmSource.FileExt() != ".pcx" && fnmSource.FileExt() != ".tga") continue;
+
+            // call create normal texture dialog
+            CDlgCreateNormalTexture dlgCreateNormalTexture(fnmSource);
+
+            if (!dlgCreateNormalTexture.m_bSourcePictureValid) continue;
+            if (dlgCreateNormalTexture.DoModal() != IDOK) continue;
+
+            fnResult = dlgCreateNormalTexture.m_fnCreatedFileName;
+            if (paCreated != NULL) paCreated->push_back(fnResult);
           }
         }
         // if requested texture type is 1 we want to create animated texture
         else if( iDlgResult == 1)
         {
           // call create animated texture dialog
-          CDlgCreateAnimatedTexture dlgCreateAnimatedTexture( afnCreateTexture);
+          CDlgCreateAnimatedTexture dlgCreateAnimatedTexture(aOpenedTextures);
           INDEX iDlgResult = dlgCreateAnimatedTexture.DoModal();
           if( iDlgResult == IDOK)
           {
             fnResult = dlgCreateAnimatedTexture.m_fnCreatedFileName;
-            if( pafnCreatedTextures != NULL)
-            {
-              CTFileName *pfnCreatedTexture = pafnCreatedTextures->New();
-              *pfnCreatedTexture = fnResult;
-            }
+            if (paCreated != NULL) paCreated->push_back(fnResult);
           }
         }
       }
@@ -256,32 +235,32 @@ CTFileName CEngineGUI::CreateTexture(CTFileName fnTexFileToRecreate/*=CTString("
 
 /* Functions used by application for getting and setting registry keys concerning modes */
 
-void CEngineGUI::GetFullScreenModeFromRegistry( CTString strSectionName, CDisplayMode &dm, GfxAPIType &gat)
+void CEngineGUI::GetFullScreenModeFromRegistry(const char *strSectionName, CDisplayMode &dm, GfxAPIType &gat)
 {
   // prepare full screen mode as default
   dm.dm_pixSizeI = 640;
   dm.dm_pixSizeJ = 480;
   dm.dm_ddDepth  = DD_DEFAULT;
   // read FS parameters from registry
-  CTString strResult = MfcStringToCT(AfxGetApp()->GetProfileString(CString(strSectionName.ConstData()), _T("Full screen mode"), _T("640 x 480 x 0")));
+  CTString strResult = MfcStringToCT(AfxGetApp()->GetProfileString(CString(strSectionName), _T("Full screen mode"), _T("640 x 480 x 0")));
   strResult.ScanF( "%d x %d x %d", &dm.dm_pixSizeI, &dm.dm_pixSizeJ, &dm.dm_ddDepth);
   if( dm.dm_ddDepth<DD_DEFAULT || dm.dm_ddDepth>DD_32BIT) dm.dm_ddDepth = DD_DEFAULT;
 
   // [Cecil] API name
   const CTString &strOGL = _pGfx->GetApiName(GAT_OGL);
-  strResult = MfcStringToCT(AfxGetApp()->GetProfileString(CString(strSectionName.ConstData()), _T("Full screen API"), CString(strOGL.ConstData())));
+  strResult = MfcStringToCT(AfxGetApp()->GetProfileString(CString(strSectionName), _T("Full screen API"), CString(strOGL.ConstData())));
 
   gat = (strResult != strOGL) ? GAT_D3D : GAT_OGL;
 }
 
 
-void CEngineGUI::SetFullScreenModeToRegistry( CTString strSectionName, CDisplayMode dm, GfxAPIType gat)
+void CEngineGUI::SetFullScreenModeToRegistry(const char *strSectionName, CDisplayMode dm, GfxAPIType gat)
 {
   CTString strDM( 0, "%d x %d x %d", dm.dm_pixSizeI, dm.dm_pixSizeJ, dm.dm_ddDepth);
 
   // [Cecil] API name
   CTString strGAT = _pGfx->GetApiName(_pGfx->GetCurrentAPI());
 
-  AfxGetApp()->WriteProfileString(CString(strSectionName.ConstData()), _T("Full screen mode"), CString(strDM.ConstData()));
-  AfxGetApp()->WriteProfileString(CString(strSectionName.ConstData()), _T("Full screen API"), CString(strGAT.ConstData()));
+  AfxGetApp()->WriteProfileString(CString(strSectionName), _T("Full screen mode"), CString(strDM.ConstData()));
+  AfxGetApp()->WriteProfileString(CString(strSectionName), _T("Full screen API"), CString(strGAT.ConstData()));
 }
