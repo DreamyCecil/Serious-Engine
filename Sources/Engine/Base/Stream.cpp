@@ -1562,7 +1562,8 @@ extern CTFileName _fnmInternalAppPath;
 CTString ExpandPath::GameDir(void) {
   ASSERTMSG(_bSeriousEngineInitialized, "Using ExpandPath::GameDir() before engine initialization!");
 
-  return _fnmInternalAppPath;
+  // [Cecil] Store base game resources inside the "Content" subdirectory to reduce clutter
+  return _fnmInternalAppPath + "Content\\";
 };
 
 // [Cecil] Get absolute base path to the directory with mod resources

@@ -62,16 +62,17 @@ Debug/*
 *.idb
 *.aps
 
-# User game files
-Animations/*
-AnimationsMP/*
+# Game resources and user files
+Content/*
+!Content/Data/
+!Content/Data/**
+!Content/Scripts/
+!Content/Scripts/**
+!Content/VirtualTrees/
+!Content/VirtualTrees/**
+!Content/*.gro
 Demos/*
-Models/*
-ModelsMP/*
-ModelsSKA/*
 Mods/*
-Sounds/*
-SoundsMP/*
 Temp/*
 !Temp/README.txt
 UserData/*
