@@ -179,20 +179,20 @@ size_t CTString::RootNameLength() const {
   return 0;
 };
 
-// [Cecil] Reworked to remove any absolute path leading inside the game or mod directory,
-// leaving relative paths alone and throwing whenever the absolute path is fully outside
+// [Cecil] Reworked to remove absolute path to the game or mod resources, leaving relative paths alone
+// and throwing if the absolute path is outside the directory with game/mod resources
 void CTString::RemoveApplicationPath_t(void) {
   // Already relative
   if (IsRelative()) return;
 
   bool bRemoved = false;
 
-  // [Cecil] Try removing path to the mod directory first
+  // [Cecil] Try removing path to the mod resources first
   if (_fnmMod != "") {
     bRemoved = RemovePrefix(ExpandPath::ModDir());
   }
 
-  // [Cecil] Try removing path to the game directory
+  // [Cecil] Try removing path to the game resources
   if (!bRemoved) {
     bRemoved = RemovePrefix(ExpandPath::GameDir());
   }

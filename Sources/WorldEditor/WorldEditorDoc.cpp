@@ -4436,7 +4436,11 @@ void CWorldEditorDoc::ReloadWorld(void)
 void CWorldEditorDoc::OnCheckEdit(void)
 {
   ExpandPath expath;
-  expath.ForReading(m_woWorld.wo_fnmFileName, DLI_IGNOREGRO);
+
+  if (!expath.ForReading(m_woWorld.wo_fnmFileName, DLI_IGNOREGRO)) {
+    WarningMessage("No file to edit!");
+    return;
+  }
 
   CTString strCommand = "p4 edit " + expath.fnmExpanded;
 
@@ -4455,7 +4459,11 @@ void CWorldEditorDoc::OnCheckEdit(void)
 void CWorldEditorDoc::OnCheckAdd() 
 {
   ExpandPath expath;
-  expath.ForReading(m_woWorld.wo_fnmFileName, DLI_IGNOREGRO);
+
+  if (!expath.ForReading(m_woWorld.wo_fnmFileName, DLI_IGNOREGRO)) {
+    WarningMessage("No file to add!");
+    return;
+  }
 
   CTString strCommand = "p4 add " + expath.fnmExpanded;
 
@@ -4474,7 +4482,11 @@ void CWorldEditorDoc::OnCheckAdd()
 void CWorldEditorDoc::OnCheckDelete() 
 {
   ExpandPath expath;
-  expath.ForReading(m_woWorld.wo_fnmFileName, DLI_IGNOREGRO);
+
+  if (!expath.ForReading(m_woWorld.wo_fnmFileName, DLI_IGNOREGRO)) {
+    WarningMessage("No file to delete!");
+    return;
+  }
 
   CTString strCommand = "p4 delete " + expath.fnmExpanded;
 
@@ -4559,8 +4571,9 @@ void CWorldEditorDoc::OnInsert3dObject()
 
 void CWorldEditorDoc::OnExport3dObject() 
 {
+  // [Cecil] Save and keep absolute path
   CTFileName fnName = _EngineGUI.FileRequester( "Export polygons as ...",
-    "Raw 3D object\0*.raw\0" FILTER_ALL FILTER_END, "Export geometry directory", "Worlds\\");
+    "Raw 3D object\0*.raw\0" FILTER_ALL FILTER_END, "Export geometry directory", "Worlds\\", "", NULL, false, true);
   if( fnName == "") return;
   
   try

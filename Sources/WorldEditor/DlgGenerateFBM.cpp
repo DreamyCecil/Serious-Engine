@@ -305,7 +305,7 @@ void CDlgGenerateFBM::OnFbmExport()
 {
   CTFileName fnFBM=_EngineGUI.FileRequester(
     "Export FBM texture", FILTER_TEX FILTER_PCX FILTER_ALL FILTER_END,
-    "Layer mask directory", "Textures\\");
+    "Layer mask directory", "Textures\\", "", NULL, false, true); // [Cecil] Keep absolute path
   if( fnFBM=="") return;
 
 	CDlgEditFloat dlg;

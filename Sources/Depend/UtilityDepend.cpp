@@ -106,10 +106,10 @@ void SubMain(int argc, char **argv) {
 
   // try to
   try {
-    // remove application paths
-    for (INDEX iFile = 0; iFile < ctFiles; iFile++) {
-      AdjustFilePath_t(_afnmFiles[iFile]);
-    }
+    // [Cecil] Commented out for now
+    /*for (INDEX iFile = 0; iFile < ctFiles; iFile++) {
+      _afnmFiles[iFile].RemoveApplicationPath_t();
+    }*/
 
     // see what option was requested
     switch (_chMode) {

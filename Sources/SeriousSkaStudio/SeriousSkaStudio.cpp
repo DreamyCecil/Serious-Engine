@@ -221,7 +221,7 @@ BOOL CSeriousSkaStudioApp::SubInitInstance()
   // try to load lamp model 
   try
   {
-    pmiLight = LoadModelInstance_t(ExpandPath::OnDisk(LAMP_MODEL_FILENAME));
+    pmiLight = LoadModelInstance_t(LAMP_MODEL_FILENAME);
     pmiLight->StretchModel(FLOAT3D(.5f,.5f,.5f))  ;
   }
   catch(char *strError) 
@@ -304,9 +304,8 @@ void CSeriousSkaStudioApp::OnFileNew()
 
 void CSeriousSkaStudioApp::OnFileOpen() 
 {
-  CTFileName fnSim;
   // get file name  
-  fnSim = _EngineGUI.FileRequester("Select a model config file",
+  const CTString fnSim = _EngineGUI.FileRequester("Select a model config file",
     FILTER_MODELCFG FILTER_ALL FILTER_END // [Cecil] Using filters
     "Open directory", "Models\\", "");
   if (fnSim=="") return;
@@ -383,16 +382,18 @@ CSeriousSkaStudioDoc *CSeriousSkaStudioApp::GetDocument()
 // start pasring fnParseFile file (may include mesh,skeleton,animset,...)
 BOOL StartParser(CTString fnParseFile)
 {
-  CTString fnFull = ExpandPath::OnDisk(fnParseFile);
+  // [Cecil] Expand path properly
+  ExpandPath expath;
+  expath.ForReading(fnParseFile, DLI_SEARCHGAMES);
 
   yyin = NULL;
   astrText.PopAll();
   astrText.Clear();
   // initialize pre-parsing variables
-  yyin = FileSystem::Open(fnFull, "r");
+  yyin = FileSystem::Open(expath.fnmExpanded, "r");
   // reset include depth ptr
   include_stack_ptr = 0;
-  strCurentFileName = fnFull;
+  strCurentFileName = expath.fnmExpanded;
 
   _yy_iIndex = 0;
   _yy_jIndex = 0;
@@ -1220,9 +1221,9 @@ CModelInstance *CSeriousSkaStudioApp::OnAddNewModelInstance()
 {
   CModelInstance *pmi=NULL;
   CSeriousSkaStudioDoc *pDoc = GetDocument();
-  CTFileName fnSim;
+
   // get file name  
-  fnSim = _EngineGUI.FileRequester("Type name for a new model config file or select an existing one",
+  const CTString fnSim = _EngineGUI.FileRequester("Type name for a new model config file or select an existing one",
     // [Cecil] TODO: Use FILTER_MODELCFG when it becomes possible to save into both SMC and BMC
     FILTER_SMC FILTER_ALL FILTER_END // [Cecil] Using filters
     "Open directory", "Models\\", "");
@@ -1250,7 +1251,7 @@ CModelInstance *CSeriousSkaStudioApp::OnAddNewModelInstance()
     // close file
     ostrFile.Close();
     // load new smc file
-    pmi = LoadModelInstance_t(ExpandPath::OnDisk(fnSim));
+    pmi = LoadModelInstance_t(fnSim);
   }
   catch(char *strError)
   {
@@ -1276,7 +1277,7 @@ CModelInstance *CSeriousSkaStudioApp::OnOpenExistingInstance(CTString strModelIn
     // start parsing smc file
     try
     {
-      pmi = LoadModelInstance_t(ExpandPath::OnDisk(strModelInstance));
+      pmi = LoadModelInstance_t(strModelInstance);
     }
     catch(char *strError)
     {
@@ -1407,8 +1408,7 @@ BOOL CSeriousSkaStudioApp::SaveModelAs(CModelInstance *pmi)
   CString fnOldSmcFile;
 
   // get smc file name  
-  CTFileName fnSim;
-  fnSim = _EngineGUI.FileRequester("Select a model config file",
+  const CTString fnSim = _EngineGUI.FileRequester("Select a model config file",
     FILTER_MODELCFG FILTER_ALL FILTER_END // [Cecil] Using filters
     "Open directory", "Models\\", "",NULL,FALSE);
   if (fnSim=="") return FALSE;

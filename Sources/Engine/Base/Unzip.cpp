@@ -413,7 +413,7 @@ static size_t ArchiveDirPriority(const CTString &fnm) {
   if (_fnmMod != "" && fnm.HasPrefix(ExpandPath::ModDir())) {
     return iPriorityMod;
 
-  // Current game (overrides other games)
+  // Base game (overrides other games)
   } else if (fnm.HasPrefix(ExpandPath::GameDir())) {
     return iPriorityRoot;
   }

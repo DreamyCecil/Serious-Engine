@@ -176,7 +176,7 @@ UINT_PTR APIENTRY FileOpenRequesterHook( HWND hdlg, UINT uiMsg, WPARAM wParam,	L
 }
 
 CTFileName CEngineGUI::FileRequester(const char *strTitle, const char *strFilters, const char *strRegistry,
-  const char *strDefaultDir, const char *strFileSelectedByDefault, std::vector<CTString> *paSelectedFiles, bool bIfOpen)
+  const char *strDefaultDir, const char *strFileSelectedByDefault, std::vector<CTString> *paSelectedFiles, bool bIfOpen, bool bKeepAbsolutePath)
 {
   _pDrawPort = NULL;
   _pViewPort = NULL;
@@ -198,11 +198,15 @@ CTFileName CEngineGUI::FileRequester(const char *strTitle, const char *strFilter
   ofnRequestFiles.lpstrFile = chrFiles;
   ofnRequestFiles.nMaxFile = sizeof(chrFiles);
 
-  CTString strRequestInDirectory = ExpandPath::OnDisk(strDefaultDir);
+  CTString strRequestInDirectory = strDefaultDir;
 
   if (strRegistry != NULL) {
     CString strW = AfxGetApp()->GetProfileString(_T("Scape"), CString(strRegistry), CString(strRequestInDirectory.ConstData()));
     strRequestInDirectory = MfcStringToCT(strW);
+
+  // [Cecil] Set path relative to game resources
+  } else if (strRequestInDirectory.IsRelative()) {
+    strRequestInDirectory = ExpandPath::GameDir() + strDefaultDir;
   }
 
   // if directory is not inside engine dir
@@ -249,27 +253,28 @@ CTFileName CEngineGUI::FileRequester(const char *strTitle, const char *strFilter
       size_t iOffset = ofnRequestFiles.nFileOffset;
       FOREVER
       {
-        try
-        {
-          if( CTString( chrFiles + iOffset) == "")
-          {
+        try {
+          if (CTString(chrFiles, iOffset) == "") {
             // restore resources
-            AfxSetResourceHandle( (HINSTANCE) hOldResource);
-            return( CTString( "Multiple files selected"));
+            AfxSetResourceHandle((HINSTANCE)hOldResource);
+            return "Multiple files selected";
           }
-          CTFileName fnSource = fnDirectory + CTString( chrFiles + iOffset);
-          // remove application path
-          fnSource.RemoveApplicationPath_t();
+
+          CTFileName fnSource = fnDirectory + CTString(chrFiles, iOffset);
+
+          // [Cecil] Keep absolute path, if needed
+          if (!bKeepAbsolutePath) fnSource.RemoveApplicationPath_t();
+
           paSelectedFiles->push_back(fnSource);
-        }
-        catch( char *strError)
-        {
-          WarningMessage( strError);
+
+        } catch (char *strError) {
+          WarningMessage(strError);
           // restore resources
-          AfxSetResourceHandle( (HINSTANCE) hOldResource);
+          AfxSetResourceHandle((HINSTANCE)hOldResource);
           // return error
-          return( CTString( ""));
+          return "";
         }
+
         iOffset += strlen( chrFiles + iOffset) + 1;
       }
     }
@@ -283,18 +288,20 @@ CTFileName CEngineGUI::FileRequester(const char *strTitle, const char *strFilter
       }
 
       CTFileName fnResult = CTString( chrFiles);
-      try
-      {
-        fnResult.RemoveApplicationPath_t();
+
+      // [Cecil] Keep absolute path, if needed
+      if (!bKeepAbsolutePath) {
+        try {
+          fnResult.RemoveApplicationPath_t();
+        } catch (char *strError) {
+          WarningMessage(strError);
+          // restore resources
+          AfxSetResourceHandle((HINSTANCE)hOldResource);
+          // return error
+          return "";
+        }
       }
-      catch( char *strError)
-      {
-        WarningMessage( strError);
-        // restore resources
-        AfxSetResourceHandle( (HINSTANCE) hOldResource);
-        // return error
-        return( CTString( ""));
-      }
+
       // restore resources
       AfxSetResourceHandle( (HINSTANCE) hOldResource);
       return fnResult;

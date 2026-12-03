@@ -2630,7 +2630,7 @@ CTFileName CGame::GetQuickSaveName(BOOL bSave)
   }
 
   // [Cecil] From user data in a mod
-  fnmDir = ExpandPath::ToUser(fnmDir, TRUE);
+  fnmDir = ExpandPath::ToUser(fnmDir, true);
 
   // load last saved number 
   INDEX iLast = FixQuicksaveDir(fnmDir, bSave ? gam_iQuickSaveSlots-1 : gam_iQuickSaveSlots );

@@ -1085,7 +1085,7 @@ void ApplyLayerMaskCommand(INDEX iSelectedItem)
     {
       CTFileName fnMaskMap=_EngineGUI.FileRequester(
         "Import layer mask", FILTER_TGA FILTER_PCX FILTER_ALL FILTER_END,
-        "Layer mask directory", "Textures\\");
+        "Layer mask directory", "Textures\\", "", NULL, true, true); // [Cecil] Keep absolute path
       if( fnMaskMap=="") return;
       try
       {
@@ -1104,7 +1104,7 @@ void ApplyLayerMaskCommand(INDEX iSelectedItem)
     {
       CTFileName fnMaskMap=_EngineGUI.FileRequester(
         "Export layer mask", FILTER_TGA FILTER_PCX FILTER_ALL FILTER_END,
-        "Layer mask directory", "Textures\\");
+        "Layer mask directory", "Textures\\", "", NULL, false, true); // [Cecil] Save and keep absolute path
       if( fnMaskMap=="") return;
       try
       {
@@ -1848,7 +1848,7 @@ void OnSelectLoadSave(INDEX iSelectedItem)
   {
     CTFileName fnSurface=_EngineGUI.FileRequester(
       "Load surface", "Surfaces (*.sfc)\0*.sfc\0" FILTER_ALL FILTER_END,
-      "Surface directory", "Surfaces\\");
+      "Surface directory", "Surfaces\\", "", NULL, true, true); // [Cecil] Keep absolute path
     if( fnSurface=="") return;
     LoadSurface(fnSurface);
     break;
@@ -1857,7 +1857,7 @@ void OnSelectLoadSave(INDEX iSelectedItem)
   {
     CTFileName fnSurface=_EngineGUI.FileRequester(
       "Save surface", "Surfaces (*.sfc)\0*.sfc\0" FILTER_ALL FILTER_END,
-      "Surface directory", "Surfaces\\");
+      "Surface directory", "Surfaces\\", "", NULL, false, true); // [Cecil] Save and keep absolute path
     if( fnSurface=="") return;
     SaveSurface(fnSurface);
     break;
@@ -1875,14 +1875,14 @@ void ApplyImportExport(INDEX iOperation)
   {
     fnHeightmap=_EngineGUI.FileRequester(
       "Import heightmap", FILTER_TGA FILTER_PCX FILTER_ALL FILTER_END,
-      "Terrain heightmap directory", "Textures\\");
+      "Terrain heightmap directory", "Textures\\", "", NULL, true, true); // [Cecil] Keep absolute path
     if( fnHeightmap=="") return;
   }
   else
   {
     fnHeightmap=_EngineGUI.FileRequester(
       "Export heightmap", FILTER_TGA FILTER_PCX FILTER_ALL FILTER_END,
-      "Terrain heightmap directory", "Textures\\");
+      "Terrain heightmap directory", "Textures\\", "", NULL, false, true); // [Cecil] Save and keep absolute path
     if( fnHeightmap=="") return;
   }
 

@@ -100,7 +100,9 @@ EXP_FLT (({DIGIT}+("."({DIGIT}*)?)?)("E"|"e")("+"|"-")?{DIGIT}+)
     ThrowF_t("Includes nested too deeply '%c' in line %d)", yytext[0], _yy_iLine );
   }
 
-  const CTString strFileName = ExpandPath::OnDisk(yytext);
+  // [Cecil] Expand path properly
+  ExpandPath expath;
+  expath.ForReading(yytext, DLI_SEARCHGAMES);
 
   try
   {
@@ -108,14 +110,14 @@ EXP_FLT (({DIGIT}+("."({DIGIT}*)?)?)("E"|"e")("+"|"-")?{DIGIT}+)
     include_fnStack[include_stack_ptr] = strCurentFileName;
     include_lineStack[include_stack_ptr] = _yy_iLine;
     include_FileStack[include_stack_ptr] = yyin;
-    yyin = FileSystem::Open(strFileName, "r");
+    yyin = FileSystem::Open(expath.fnmExpanded, "r");
     
     if(yyin == NULL) 
-      ThrowF_t("File '%s'\n Could not open '%s' (line %d)", strCurentFileName.ConstData(), strFileName.ConstData(), _yy_iLine);
+      ThrowF_t("File '%s'\n Could not open '%s' (line %d)", strCurentFileName.ConstData(), expath.fnmExpanded.ConstData(), _yy_iLine);
 
     include_stack_ptr++;
     yy_switch_to_buffer(yy_create_buffer( yyin, YY_BUF_SIZE ));
-    strCurentFileName = strFileName;
+    strCurentFileName = expath.fnmExpanded;
     // try to remove app path from source file name
     try { strCurentFileName.RemoveApplicationPath_t(); }
     catch(char *){}

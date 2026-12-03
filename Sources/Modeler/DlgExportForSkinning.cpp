@@ -50,8 +50,6 @@ CDlgExportForSkinning::CDlgExportForSkinning(CTFileName fnExportFile, CWnd* pPar
   m_ctrlPaperColor.SetColor( colPaper);
 	COLOR colWire = GetColorFromProfile( "Wire color", C_BLACK);
   m_ctrlWireColor.SetColor( colWire);
-
-  m_strExportedFileName = fnExportFile.ConstData();
 }
 
 

@@ -85,20 +85,21 @@ class IEngineGUI {
     // File requester with thumbnail display
     virtual CTFileName FileRequester(const char *strTitle = "Choose file", const char *strFilters = FILTER_ALL FILTER_END,
       const char *strRegistry = KEY_NAME_REQUEST_FILE_DIR, const char *strDefaultDir = "", const char *strFileSelectedByDefault = "",
-      std::vector<CTString> *paSelectedFiles = NULL, bool bIfOpen = true) = 0;
+      std::vector<CTString> *paSelectedFiles = NULL, bool bIfOpen = true, bool bKeepAbsolutePath = false) = 0;
 
     // [Cecil] Simplified requester for replacing files
     inline CTFileName ReplaceFileRequester(const char *strTitle, const char *strFilters,
       const char *strRegistry, const char *fnmDefaultSelected)
     {
-      return FileRequester(strTitle, strFilters, strRegistry, "", fnmDefaultSelected);
+      return FileRequester(strTitle, strFilters, strRegistry, "", fnmDefaultSelected, NULL, true, false);
     };
 
     // Call browse texture requester
-    inline CTFileName BrowseTexture(const char *fnmDefaultSelected = "",
-      const char *strRegistry = KEY_NAME_REQUEST_FILE_DIR, const char *strWindowTitle = "Choose texture", BOOL bIfOpen = TRUE)
+    inline CTFileName BrowseTexture(const char *fnmDefaultSelected = "", const char *strRegistry = KEY_NAME_REQUEST_FILE_DIR,
+      const char *strWindowTitle = "Choose texture", bool bIfOpen = true, bool bKeepAbsolutePath = false)
     {
-      return FileRequester(strWindowTitle, FILTER_TEX FILTER_END, strRegistry, "Textures\\", fnmDefaultSelected, NULL, bIfOpen);
+      return FileRequester(strWindowTitle, FILTER_TEX FILTER_END, strRegistry, "Textures\\",
+        fnmDefaultSelected, NULL, bIfOpen, bKeepAbsolutePath);
     };
 };
 

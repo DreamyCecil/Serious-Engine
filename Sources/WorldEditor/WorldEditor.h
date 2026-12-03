@@ -507,7 +507,7 @@ public:
 	BOOL SubInitInstance(void);
   void OnFileNew();
   CEntity *CreateWorldBaseEntity(CWorld &woWorld, BOOL bZoning, CPlacement3D pl=CPlacement3D(FLOAT3D(0,0,0),ANGLE3D(0,0,0)));
-  BOOL Add3DObject(CWorldEditorDoc *pDoc, CEntity *penwb, CTFileName fnFile, BOOL bAdd);
+  BOOL Add3DObject(CWorldEditorDoc *pDoc, CEntity *penwb, const CTString &fnmFile, BOOL bAdd);
   INDEX Insert3DObjects(CWorldEditorDoc *pDoc);
   CDisplayMode *GetStartModePtr( CTString strStartMode);
   CWorldEditorDoc *GetLastActivatedDocument(void);

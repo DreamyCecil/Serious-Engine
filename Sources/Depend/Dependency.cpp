@@ -17,15 +17,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "Dependency.h"
 #include <Engine/Base/TranslationPair.h>
 
-// adjust file path automatically for application path prefix
-void AdjustFilePath_t(CTFileName &fnm)
-{
-  // if filename contains a colon or double backslash
-  if (fnm.GetChar(':') != NULL || fnm.GetSubstr("\\\\") != NULL) {
-    // it must be prefixed with application path
-    fnm.RemoveApplicationPath_t();
-  }
-}
+// [Cecil] Hopefully that's sufficient for modern use cases
+static constexpr size_t _ctMaxPathLength = 1024; // Originally 256 wherever it's used
+static constexpr size_t _ctMaxPathCheck = _ctMaxPathLength - 2; // Originally 254 wherever it's used
 
 // class constructor
 CDependInfo::CDependInfo(CTFileName fnFileName, CTFileName fnParent)
@@ -39,7 +33,7 @@ BOOL CDependInfo::IsFileOnDiskUpdated(void)
 {
   int file_handle;
   // try to open file for reading
-  file_handle = _open(ExpandPath::OnDisk(di_fnFileName).ConstData(), _O_RDONLY | _O_BINARY);
+  file_handle = _open(ExpandPath::FindRes(di_fnFileName).ConstData(), _O_RDONLY | _O_BINARY);
   // mark as it is not updated
   BOOL bUpdated = FALSE;
   // if opened succesefully
@@ -105,14 +99,14 @@ void CDependencyList::ExtractDependencies()
     pdi->di_Node.Remove();
     dl_ListHead.AddTail(pdi->di_Node);
 
-    CTFileName fnFileName = pdi->di_fnFileName;
+    const CTString fnFileName = ExpandPath::FindRes(pdi->di_fnFileName);
     // try to open file for reading
-    file_handle = _open(ExpandPath::OnDisk(fnFileName).ConstData(), _O_RDONLY | _O_BINARY);
+    file_handle = _open(fnFileName.ConstData(), _O_RDONLY | _O_BINARY);
     // if an error occured
     if( file_handle == -1)
     {
       // if file is not available remove it from list
-      //FatalError("File %s can't be opened!", ExpandPath::OnDisk(fnFileName).ConstData());
+      //FatalError("File %s can't be opened!", fnFileName.ConstData());
       printf("warning, cannot open: %s (referenced from %s)\n", fnFileName.ConstData(), pdi->di_fnParent.ConstData());
       delete pdi;
     }
@@ -151,7 +145,7 @@ void CDependencyList::ExtractDependencies()
           pchrDependentFile = pFileInMemory + charCt + 4;
           // create full file name
           CTFileName fnTestName = CTString(pchrDependentFile);
-          if (fnTestName.Length() > 254) {
+          if (fnTestName.Length() > _ctMaxPathCheck) {
             continue;
           }
           // if found file name does not yet exists in dependacy list
@@ -168,9 +162,9 @@ void CDependencyList::ExtractDependencies()
         // if we found file name inside data file (notice little-big indian convetion)
         else if( ulMemValue == ulDFNM)
         {
-          char chrFileName[ 256];
+          char chrFileName[_ctMaxPathLength];
           INDEX iStringLenght = *(INDEX *)(pFileInMemory + charCt + 4);
-          if( iStringLenght > 254 || iStringLenght<0) {
+          if (iStringLenght > _ctMaxPathCheck || iStringLenght < 0) {
             continue;
           }
           memcpy( chrFileName, pFileInMemory + charCt + 8, iStringLenght);
@@ -194,15 +188,15 @@ void CDependencyList::ExtractDependencies()
           // after describing long and one space we will find file name
           pchrDependentFile = pFileInMemory + charCt + 4 + 1;
           // copy file name from the file, until newline
-          char chrFileName[ 256];
+          char chrFileName[_ctMaxPathLength];
           char *chrSrc = pchrDependentFile;
           char *chrDst = chrFileName;
-          while(*chrSrc!='\n' && *chrSrc!='\r' && chrSrc-pchrDependentFile<254) {
+          while (*chrSrc != '\n' && *chrSrc != '\r' && chrSrc - pchrDependentFile < _ctMaxPathCheck) {
             *chrDst++ = *chrSrc++;
           }
           *chrDst = 0;
           CTFileName fnTestName = CTString(chrFileName);
-          if (fnTestName.Length() > 254) {
+          if (fnTestName.Length() > _ctMaxPathCheck) {
             continue;
           }
           // if found file name does not yet exists in dependacy list
@@ -255,7 +249,7 @@ void CDependencyList::Substract( CDependencyList &dlToSubstract)
 // create list from ascii file
 void CDependencyList::ImportASCII( CTFileName fnAsciiFile)
 {
-	char chrOneLine[ 256];
+	char chrOneLine[_ctMaxPathLength];
   CTFileStream file;
   int file_handle;
 
@@ -275,16 +269,17 @@ void CDependencyList::ImportASCII( CTFileName fnAsciiFile)
   {
     try {
       // load one line from file
-      file.GetLine_t( chrOneLine, 256);
+      file.GetLine_t(chrOneLine, sizeof(chrOneLine));
 
       // [Cecil] Skip empty lines
       if (chrOneLine[0] == '\0') continue;
 
       // create file name from loaded line
-      CTFileName fnFileName =  CTString(chrOneLine);
-      AdjustFilePath_t(fnFileName);
+      CTString fnFileName = ExpandPath::FindRes(chrOneLine);
+      // [Cecil] Commented out for now
+      //fnFileName.RemoveApplicationPath_t();
       // try to open file for reading
-      file_handle = _open(ExpandPath::OnDisk(fnFileName).ConstData(), _O_RDONLY | _O_BINARY);
+      file_handle = _open(fnFileName.ConstData(), _O_RDONLY | _O_BINARY);
 
       // if opened succesefully
       if( file_handle != -1) {
@@ -347,7 +342,7 @@ void CDependencyList::Clear( void)
 void CDependencyList::ExportASCII_t( CTFileName fnAsciiFile)
 {
   CTFileStream strmFile;
-  char line[ 256];
+  CTString strLine;
 
   // try to
   try
@@ -364,9 +359,9 @@ void CDependencyList::ExportASCII_t( CTFileName fnAsciiFile)
   FOREACHINLIST( CDependInfo, di_Node, dl_ListHead, itDependInfo)
   {
     // prepare line of text
-    sprintf(line, "%s\n", itDependInfo->di_fnFileName.ConstData());
+    strLine = itDependInfo->di_fnFileName + "\n";
     // write text line into file
-    strmFile.Write_t( line, strlen( line));
+    strmFile.Write_t(strLine.ConstData(), strLine.Length());
   }
 }
 
@@ -455,9 +450,9 @@ void CDependencyList::ExtractTranslations_t( const CTFileName &fnTranslations)
         AddStringForTranslation(str);
       // if data translatable string is here
       } else if (*pul=='SRTD') {
-        char achr[ 256];
+        char achr[_ctMaxPathLength];
         INDEX iStrLen = *(INDEX *)(pub + 4);
-        if( iStrLen > 254 || iStrLen<0) {
+        if (iStrLen > _ctMaxPathCheck || iStrLen < 0) {
           continue;
         }
         memcpy( achr, pub + 8, iStrLen);
@@ -472,15 +467,15 @@ void CDependencyList::ExtractTranslations_t( const CTFileName &fnTranslations)
         // after describing long and one space we will find file name
         char *pchrStart = (char*)pub + 4 + 1;
         // copy file name from the file, until newline
-        char chrString[ 256];
+        char chrString[_ctMaxPathLength];
         char *chrSrc = pchrStart;
         char *chrDst = chrString;
-        while(*chrSrc!='\n' && *chrSrc!='\r' && chrSrc-pchrStart<254) {
+        while (*chrSrc != '\n' && *chrSrc != '\r' && chrSrc - pchrStart < _ctMaxPathCheck) {
           *chrDst++ = *chrSrc++;
         }
         *chrDst = 0;
         CTString str = CTString(chrString);
-        if (str.Length() > 254) {
+        if (str.Length() > _ctMaxPathCheck) {
           continue;
         }
         // add it

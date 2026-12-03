@@ -257,24 +257,32 @@ void CDlgCreateAnimatedTexture::OnCreateTexture()
     }
 
     // call save texture requester
-    fnSaveName = _EngineGUI.BrowseTexture( 
-      strLastSubDir+".tex", // default name
-      KEY_NAME_CREATE_ANIMATED_TEXTURE_DIR, "Choose texture name",
-      FALSE/* bOpenFileRequester*/);
+    fnSaveName = _EngineGUI.BrowseTexture(strLastSubDir + ".tex", KEY_NAME_CREATE_ANIMATED_TEXTURE_DIR,
+      "Choose texture name", false, true); // [Cecil] Keep absolute path
+
     if( fnSaveName == "") return;
   }
   else
   {
     fnSaveName = MfcStringToCT(m_strCreatedTextureName);
+
+    // [Cecil] Force the texture under the appropriate directory if the path is relative
+    if (fnSaveName.IsRelative()) {
+      if (_fnmMod != "") {
+        fnSaveName = ExpandPath::ModDir() + fnSaveName;
+      } else {
+        fnSaveName = ExpandPath::GameDir() + fnSaveName;
+      }
+    }
   }
 
   // set newly picked names for final script and texture
-  CTString fnFullFinalTexture = ExpandPath::OnDisk(fnSaveName);
+  CTString fnFullFinalTexture = fnSaveName;
   CTString fnFullFinalScript = fnFullFinalTexture.NoExt() + ".scr";
 
   // copy temporary script and texture files into real their place
-  CopyFileA(ExpandPath::OnDisk(TEMPORARY_SCRIPT_NAME).ConstData(), fnFullFinalScript.ConstData(), FALSE);
-  CopyFileA(ExpandPath::OnDisk(TEMPORARY_TEXTURE_NAME).ConstData(), fnFullFinalTexture.ConstData(), FALSE);
+  CopyFileA(TEMPORARY_SCRIPT_NAME.ConstData(), fnFullFinalScript.ConstData(), FALSE);
+  CopyFileA(TEMPORARY_TEXTURE_NAME.ConstData(), fnFullFinalTexture.ConstData(), FALSE);
   m_fnCreatedFileName =fnSaveName;
   // end dialog
   EndDialog( IDOK);
@@ -319,11 +327,7 @@ BOOL CDlgCreateAnimatedTexture::OnInitDialog()
       if (iiImageInfo.GetGfxFileInfo_t(m_fnSourceFileName)==UNSUPPORTED_FILE)
       {
         // [Cecil] Expand path properly
-        ExpandPath expath;
-        expath.ForReading(m_fnSourceFileName, DLI_SEARCHGAMES);
-
-        // throw error
-        ThrowF_t("File '%s' has unsupported file format", expath.fnmExpanded.ConstData());
+        ThrowF_t("File '%s' has unsupported file format", ExpandPath::FindRes(m_fnSourceFileName).ConstData());
       }
       // get dimensions
       m_pixSourceWidth = iiImageInfo.ii_Width;

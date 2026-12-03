@@ -2620,7 +2620,7 @@ void CModelerView::OnTakeScreenShoot()
 
   CTFileName fnSSFileName = _EngineGUI.FileRequester( "Select name for screen shot",
                             FILTER_TGA FILTER_END, "Take screen shoots directory",
-                            ExpandPath::ToUser("ScreenShots\\"), "", NULL, FALSE); // [Cecil] From user data
+                            ExpandPath::ToUser("ScreenShots\\"), "", NULL, false, true); // [Cecil] From user data; keep absolute path
   if( fnSSFileName == "") return;
 
   CWaitCursor StartWaitCursor;
@@ -3364,7 +3364,7 @@ void CModelerView::OnCreateMipModels()
 	char achrLine[ 128];
 
   // [Cecil] Task-specific constant
-  const size_t ctMaxAnimPath = 260;
+  constexpr size_t ctMaxAnimPath = 1024;
 
   char achrBasePath[ctMaxAnimPath] = "";
   char achrRestFrame[ctMaxAnimPath] = "";
@@ -3749,9 +3749,9 @@ void CModelerView::OnUpdateSurfaceNumbers(CCmdUI* pCmdUI)
 
 void CModelerView::OnExportSurfaces() 
 {
-  CTFileName fnExportFileName = _EngineGUI.FileRequester( "Select export file name",
-                            FILTER_TXT FILTER_END, "Open model directory",
-                            "Models\\", "", NULL, FALSE);
+  const CTString fnExportFileName = _EngineGUI.FileRequester("Select export file name",
+    FILTER_TXT FILTER_END, "Open model directory",
+    "Models\\", "", NULL, false, true); // [Cecil] Keep absolute path
   if( fnExportFileName == "") return;
 
   CModelerDoc* pDoc = GetDocument();
@@ -3818,17 +3818,15 @@ void CModelerView::OnExportForSkining()
   }
 
   // note: NULL given instead of profile string name, to avoid using last directory
-  CTFileName fnExportName = 
-    _EngineGUI.FileRequester( "Select name to export mapping",
+  const CTString fnExportName = _EngineGUI.FileRequester("Select name to export mapping",
     "Pictures (*.tga)\0*.tga\0" FILTER_END,
-    NULL, fnDirectory, fnDefaultSelected, NULL, FALSE);
+    NULL, fnDirectory, fnDefaultSelected, NULL, false, true); // [Cecil] Keep absolute path
   if( fnExportName == "") return;
 
-  CTFileName fnFullPath = ExpandPath::OnDisk(fnExportName);
-  if (GetFileAttributesA(fnFullPath) != -1)
+  if (GetFileAttributesA(fnExportName) != -1)
   {
     CTString strMsg;
-    strMsg.PrintF("File \"%s\" already exist. Do you want to replace it?", fnFullPath.ConstData());
+    strMsg.PrintF("File \"%s\" already exist. Do you want to replace it?", fnExportName.ConstData());
     if( ::MessageBoxA( this->m_hWnd, strMsg, "Warning !", MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON1|
                MB_SYSTEMMODAL | MB_TOPMOST) != IDYES)
     {

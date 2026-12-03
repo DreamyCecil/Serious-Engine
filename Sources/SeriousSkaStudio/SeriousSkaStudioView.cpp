@@ -960,7 +960,6 @@ void CSeriousSkaStudioView::OnResetView()
 BOOL CSeriousSkaStudioView::OnAddMeshlist() 
 {
   CSeriousSkaStudioDoc *pDoc = GetDocument();
-  CTFileName fnSim;
 
   if(pmiSelected == NULL)
   {
@@ -971,7 +970,7 @@ BOOL CSeriousSkaStudioView::OnAddMeshlist()
   CTFileName fnSelected = pmiSelected->mi_fnSourceFile;
   fnSelected = fnSelected.FileName();
   // get file name  
-  fnSim = _EngineGUI.FileRequester( "Type name for new Mesh list or select existing",
+  const CTString fnSim = _EngineGUI.FileRequester("Type name for new Mesh list or select existing",
     "ASCII model files (*.aml)\0*.aml\0"
     "All files (*.*)\0*.*\0\0",
     "Open directory", "Models\\",fnSelected);
@@ -986,10 +985,9 @@ BOOL CSeriousSkaStudioView::OnAddMeshlist()
       // convert and load animset
       if(theApp.ConvertMesh(fnSim))
       {
-        fnSim = fnSim.NoExt() + ".bm";
         try
         {
-          pmiSelected->AddMesh_t(fnSim);
+          pmiSelected->AddMesh_t(fnSim.NoExt() + ".bm");
           theApp.UpdateRootModelInstance();
           pDoc->MarkAsChanged();
           return TRUE;
@@ -1017,11 +1015,10 @@ BOOL CSeriousSkaStudioView::OnAddMeshlist()
     // convert it to binary (just to exist)
     if(theApp.ConvertMesh(fnSim))
     {
-      fnSim = fnSim.NoExt() + ".bm";
       // add it to selected model instance
       try
       {
-        pmiSelected->AddMesh_t(fnSim);
+        pmiSelected->AddMesh_t(fnSim.NoExt() + ".bm");
         theApp.UpdateRootModelInstance();
       }
       catch(char *strError)
@@ -1044,7 +1041,6 @@ BOOL CSeriousSkaStudioView::OnAddMeshlist()
 void CSeriousSkaStudioView::OnAddSkeletonlist() 
 {
   CSeriousSkaStudioDoc *pDoc = GetDocument();
-  CTFileName fnSim;
 
   if(pmiSelected == NULL)
   {
@@ -1062,7 +1058,7 @@ void CSeriousSkaStudioView::OnAddSkeletonlist()
   CTFileName fnSelected = pmiSelected->mi_fnSourceFile;
   fnSelected = fnSelected.FileName();
   // get file name  
-  fnSim = _EngineGUI.FileRequester( "Type name for new Skeleton list or select existing",
+  const CTString fnSim = _EngineGUI.FileRequester("Type name for new Skeleton list or select existing",
     "ASCII model files (*.asl)\0*.asl\0"
     "All files (*.*)\0*.*\0\0",
     "Open directory", "Models\\", fnSelected);
@@ -1077,10 +1073,9 @@ void CSeriousSkaStudioView::OnAddSkeletonlist()
       // convert and load animset
       if(theApp.ConvertSkeleton(fnSim))
       {
-        fnSim = fnSim.NoExt() + ".bs";
         try
         {
-          pmiSelected->AddSkeleton_t(fnSim);
+          pmiSelected->AddSkeleton_t(fnSim.NoExt() + ".bs");
           theApp.UpdateRootModelInstance();
           pDoc->MarkAsChanged();
         }
@@ -1107,9 +1102,8 @@ void CSeriousSkaStudioView::OnAddSkeletonlist()
     // convert it to binary (just to exist)
     if(theApp.ConvertSkeleton(fnSim))
     {
-      fnSim = fnSim.NoExt() + ".bs";
       // add it to selected model instance
-      pmiSelected->AddSkeleton_t(fnSim);
+      pmiSelected->AddSkeleton_t(fnSim.NoExt() + ".bs");
       // save smc
       theApp.UpdateRootModelInstance();
     }
@@ -1126,7 +1120,6 @@ void CSeriousSkaStudioView::OnAddSkeletonlist()
 void CSeriousSkaStudioView::OnAddAnimset() 
 {
   CSeriousSkaStudioDoc *pDoc = GetDocument();
-  CTFileName fnSim;
 
   if(pmiSelected == NULL)
   {
@@ -1137,7 +1130,7 @@ void CSeriousSkaStudioView::OnAddAnimset()
   CTFileName fnSelected = pmiSelected->mi_fnSourceFile;
   fnSelected = fnSelected.FileName();
   // get file name  
-  fnSim = _EngineGUI.FileRequester( "Type name for new Animset or select existing",
+  const CTString fnSim = _EngineGUI.FileRequester("Type name for new Animset or select existing",
     "ASCII model files (*.aal)\0*.aal\0"
     "All files (*.*)\0*.*\0\0",
     "Open directory", "Models\\", fnSelected);
@@ -1152,10 +1145,9 @@ void CSeriousSkaStudioView::OnAddAnimset()
       // convert and load animset
       if(theApp.ConvertAnimSet(fnSim))
       {
-        fnSim = fnSim.NoExt() + ".ba";
         try
         {
-          pmiSelected->AddAnimSet_t(fnSim);
+          pmiSelected->AddAnimSet_t(fnSim.NoExt() + ".ba");
           theApp.UpdateRootModelInstance();
           pDoc->MarkAsChanged();
         }
@@ -1182,9 +1174,8 @@ void CSeriousSkaStudioView::OnAddAnimset()
     // convert it to binary (just to exist)
     if(theApp.ConvertAnimSet(fnSim))
     {
-      fnSim = fnSim.NoExt() + ".ba";
       // add it to selected model instance
-      pmiSelected->AddAnimSet_t(fnSim);
+      pmiSelected->AddAnimSet_t(fnSim.NoExt() + ".ba");
     }
   }
   catch(char *strError)
@@ -1234,17 +1225,15 @@ void CSeriousSkaStudioView::OnAddChildModelInstance()
     }
   }
  
-  CTFileName fnSim;
-  fnSim = _EngineGUI.FileRequester("Select a model config file",
+  const CTString fnSim = _EngineGUI.FileRequester("Select a model config file",
     FILTER_MODELCFG FILTER_ALL FILTER_END // [Cecil] Using filters
     "Open directory", "Models\\", "");
   if (fnSim=="") return;
 
-  CTFileName fnFull = ExpandPath::OnDisk(fnSim);
   CModelInstance *pcmi=NULL;
   try
   {
-    pcmi = LoadModelInstance_t(fnFull);
+    pcmi = LoadModelInstance_t(fnSim);
   }
   catch(char *strError)
   {
@@ -1629,6 +1618,7 @@ void CSeriousSkaStudioView::BrowseTexture(CTString strTextureDir)
 {
   CString strRegKeyName = "";
   if(strTextureDir=="Models\\") {
+    // [Cecil] NOTE: Is this supposed to be like this and not strRegKeyName, as well as when calling strRegKeyName() with the registry key?
     strTextureDir = "Open directory";
   }
 	CSeriousSkaStudioDoc *pDoc = GetDocument();

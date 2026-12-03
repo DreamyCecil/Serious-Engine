@@ -59,7 +59,7 @@ static BOOL LSLoadMod(CGameMenu *, const CTString &fnm) {
 };
 
 static void StartModsLoadMenu(void) {
-  CLoadSaveMenu::ChangeToFiles(TRANS("CHOOSE MOD"), LSSORT_NAMEUP, TRUE, SE1_MODS_SUBDIR, ".des", "", "", &LSLoadMod);
+  CLoadSaveMenu::ChangeToFiles(TRANS("CHOOSE MOD"), LSSORT_NAMEUP, TRUE, ExpandPath::OnDisk(SE1_MODS_SUBDIR), ".des", "", "", &LSLoadMod);
 };
 
 static void ExitGame(void) {

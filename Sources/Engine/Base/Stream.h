@@ -131,19 +131,21 @@ struct ENGINE_API ExpandPath {
   // Get a potential substitution for some file
   static bool GetSub(CTString &fnm);
 
-  // Get absolute base path to the root game directory
+  // Get absolute base path to the directory with game resources
+  // Not guaranteed to be the same as the root directory but it must be within it
   static CTString GameDir(void);
 
-  // Get absolute base path to the root mod directory
+  // Get absolute base path to the directory with mod resources
   static CTString ModDir(void);
 
   // Get full path on disk from any relative/absolute path
+  // Relative paths get prepended with the absolute path to the root game directory
   static CTString OnDisk(CTString fnmFile);
 
-  // Expand some path to the directory for temporary files
+  // Expand some path to the directory for temporary files (must be absolute)
   static CTString ToTemp(const CTString &fnmRelative);
 
-  // Expand some path to the directory for personal user data
+  // Expand some path to the directory for personal user data (must be absolute)
   static CTString ToUser(const CTString &fnmRelative, bool bMod = false);
 
   // Get full path for writing a file on disk
@@ -157,6 +159,9 @@ struct ENGINE_API ExpandPath {
   // Like ForReading() but without any substitutions for non-existing files
   // Accepted flags: DLI_SEARCHGAMES, DLI_ONLYMOD/DLI_IGNOREMOD, DLI_ONLYGRO/DLI_IGNOREGRO
   bool ForReading_internal(const CTString &fnmFile, ULONG ulFlags);
+
+  // Shortcut for getting an absolute path to some resource
+  static CTString FindRes(const CTString &fnmFile, bool bIncludeArchives = true);
 
   // Checks whether the expanded path points to a file inside an archive
   inline bool IsFromArchive(void) const {

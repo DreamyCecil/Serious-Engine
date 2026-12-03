@@ -471,12 +471,10 @@ INDEX CBrowseWindow::HitItem( CPoint point, FLOAT &fHitXOffset, FLOAT &fHitYOffs
 HGLOBAL CreateHDrop( const CTFileName &fnToDrag, BOOL bAddAppPath/*=TRUE*/)
 {
   CTFileName fnFullToDrag;
-  if( bAddAppPath)
-  {
-    fnFullToDrag = ExpandPath::OnDisk(fnToDrag);
-  }
-  else
-  {
+
+  if (bAddAppPath) {
+    fnFullToDrag = ExpandPath::FindRes(fnToDrag); // [Cecil] Expand path properly
+  } else {
     fnFullToDrag = fnToDrag;
   }
 
@@ -1172,7 +1170,7 @@ void CBrowseWindow::OnLButtonDblClk(UINT nFlags, CPoint point)
     else
     {
       // set it as new primitive's material default texture
-      theApp.SetNewActiveTexture(ExpandPath::OnDisk(fnItem));
+      theApp.SetNewActiveTexture(fnItem);
       // paste new active texture over polygon selection
       theApp.TexturizeSelection();
     }
@@ -1181,7 +1179,7 @@ void CBrowseWindow::OnLButtonDblClk(UINT nFlags, CPoint point)
   else if( fnItem.FileExt() == ".wld")
   {
   	// open document with item's file name
-    theApp.m_pDocTemplate->OpenDocumentFile(CString(ExpandPath::OnDisk(fnItem)));
+    theApp.m_pDocTemplate->OpenDocumentFile(CString(ExpandPath::FindRes(fnItem))); // [Cecil] Expand path properly
   }
 }
 
@@ -1241,7 +1239,7 @@ void CBrowseWindow::OnSelectForDropMarker()
 void CBrowseWindow::OnSetAsCurrentTexture()
 {
   // set it as new primitive's material default texture
-  theApp.SetNewActiveTexture(ExpandPath::OnDisk(_fnRightClickedItemFileName));
+  theApp.SetNewActiveTexture(_fnRightClickedItemFileName);
 }
 
 void CBrowseWindow::OnConvertClass()
@@ -1475,7 +1473,7 @@ void ExportTexture( CTFileName fnTexture)
         CTString strDefaultFile = fnFrame.NoDir();
         // invoke "Save as" dialog
         fnFrame = _EngineGUI.FileRequester( "Save As", FILTER_TGA FILTER_END,
-                  "Export texture directory", strDefaultDir, strDefaultFile, NULL, FALSE);
+                  "Export texture directory", strDefaultDir, strDefaultFile, NULL, false, true); // [Cecil] Keep absolute path
       }
       if( fnFrame != "")
       {

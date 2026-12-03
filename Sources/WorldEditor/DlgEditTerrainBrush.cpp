@@ -85,7 +85,7 @@ void CDlgEditTerrainBrush::OnImportTerrainBrush()
 {
   CTFileName fnBrush =  _EngineGUI.FileRequester(
     "Choose picture for brush", FILTER_TGA FILTER_PCX FILTER_ALL FILTER_END,
-    "Terrain brush directory", "Textures\\");
+    "Terrain brush directory", "Textures\\", "", NULL, true, true); // [Cecil] Keep absolute path
 
   SetFocus();
   SetActiveWindow();

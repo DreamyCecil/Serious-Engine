@@ -464,9 +464,8 @@ CTFileName CBrowser::GetIOFileName(CTString strTitle, BOOL bSave)
   ofnSaveVirtualTree.lpstrFile = chrChoosedFileName;
   ofnSaveVirtualTree.nMaxFile = 256;
 
-  char strInitDir[ 256];
-  strcpy(strInitDir, ExpandPath::OnDisk(pMainFrame->m_fnLastVirtualTree.FileDir()));
-  ofnSaveVirtualTree.lpstrInitialDir = strInitDir;
+  const CTString strInitDir = ExpandPath::OnDisk(pMainFrame->m_fnLastVirtualTree.FileDir());
+  ofnSaveVirtualTree.lpstrInitialDir = strInitDir.ConstData();
   ofnSaveVirtualTree.lpstrTitle = strTitle;
   ofnSaveVirtualTree.Flags = OFN_EXPLORER | OFN_ENABLEHOOK;
   ofnSaveVirtualTree.lpstrDefExt = "vrt";
@@ -831,8 +830,8 @@ void CBrowser::CloseSelectedDirectory(void)
 
 void CBrowser::OnDumpVt() 
 {
-  CTFileName fnName = _EngineGUI.FileRequester( "Dump virtual tree as ...",
-    "Text file\0*.txt\0" FILTER_ALL FILTER_END, "Dump virtual tree directory", "VirtualTrees\\");
+  CTFileName fnName = _EngineGUI.FileRequester("Dump virtual tree as ...", "Text file\0*.txt\0" FILTER_ALL FILTER_END,
+    "Dump virtual tree directory", "VirtualTrees\\", "", NULL, false, true); // [Cecil] Save and keep absolute path
   if( fnName == "") return;
 
   CTFileStream FileDump;

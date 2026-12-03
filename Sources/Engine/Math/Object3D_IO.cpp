@@ -219,9 +219,12 @@ void CObject3D::LoadAny3DFormat_t(
       BatchLoading_t(TRUE);
     }
     // call file load with file's full path name
-    CTString strFile = ExpandPath::OnDisk(fnmFileName);
+    ExpandPath expath;
+    expath.ForReading(fnmFileName, 0);
+
     char acFile[1024];
-    wsprintf(acFile,"%s",strFile);
+    wsprintf(acFile, "%s", expath.fnmExpanded.ConstData());
+
     e3_LoadFile(_hwnd, acFile);
     _pe3Scene=e3_GetScene(_hwnd);    
     // if scene is successefuly loaded

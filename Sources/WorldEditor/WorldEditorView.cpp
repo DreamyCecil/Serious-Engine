@@ -3750,7 +3750,7 @@ void CWorldEditorView::CallPopupMenu(CPoint point)
           pPopup->EnableMenuItem(ID_SELECT_DESCENDANTS, MF_DISABLED|MF_GRAYED);
         }
         // if clipboard world does not exist
-        if (GetFileAttributesA(ExpandPath::OnDisk(ExpandPath::ToTemp("ClipboardWorld.wld"))) == -1)
+        if (GetFileAttributesA(ExpandPath::ToTemp("ClipboardWorld.wld")) == -1)
         {
           // disable pasting
           pPopup->EnableMenuItem(ID_EDIT_PASTE, MF_DISABLED|MF_GRAYED);
@@ -5725,7 +5725,7 @@ void CWorldEditorView::OnTakeSs()
   CTFileName fnDocName = MfcStringToCT(GetDocument()->GetPathName());
   CTFileName fnScreenShoot =  _EngineGUI.FileRequester(
     "Choose file name for screen shoot", FILTER_TGA FILTER_ALL FILTER_END, KEY_NAME_SCREEN_SHOT_DIR,
-    ExpandPath::ToUser("ScreenShots\\"), fnDocName.FileName()+"xx"+".tga", NULL, FALSE); // [Cecil] From user data
+    ExpandPath::ToUser("ScreenShots\\"), fnDocName.FileName()+"xx"+".tga", NULL, false, true); // [Cecil] From user data; keep absolute path
   if( fnScreenShoot == "") return;
 
   // try to
@@ -6972,10 +6972,7 @@ void CWorldEditorView::OnCopyTexture()
       CTextureData *pTD = (CTextureData *)crRayHit.cr_pbpoBrushPolygon->bpo_abptTextures[pDoc->m_iTexture].bpt_toTexture.GetData();
       if( pTD != NULL)
       {
-        // get name from serial object
-        CTFileName fnTextureName = pTD->GetName();
-        // set it as new active texture
-        theApp.SetNewActiveTexture(ExpandPath::OnDisk(fnTextureName));
+        theApp.SetNewActiveTexture(pTD->GetName());
       }
     }
   }
@@ -9464,7 +9461,7 @@ void CWorldEditorView::PasteTexture( CBrushPolygon *pbpoPolygon)
 {
   if( theApp.m_ptdActiveTexture==NULL) return;
   CWorldEditorDoc* pDoc = GetDocument();
-  CTFileName fnTextureName = theApp.m_ptdActiveTexture->GetName();
+  const CTString &fnTextureName = theApp.m_ptdActiveTexture->GetName();
   try
   {
     if( (pbpoPolygon == NULL) || (pbpoPolygon->IsSelected( BPOF_SELECTED)) )
@@ -9734,8 +9731,10 @@ void CWorldEditorView::OnSavePicturesForEnvironment()
   CEntity *pen = &pDoc->m_selEntitySelection[0];
   pDoc->m_selEntitySelection.Unlock();
 
+  // [Cecil] Save and keep absolute path
   CTFileName fnName = _EngineGUI.FileRequester( "Save pictures as ...",
-    FILTER_TGA FILTER_ALL FILTER_END,"Environment pictures directory", "Textures\\");
+    FILTER_TGA FILTER_ALL FILTER_END,"Environment pictures directory", "Textures\\", "", NULL, false, true);
+
   if( fnName == "") return;
   CTFileName fnBase = fnName.NoExt();
 
@@ -11218,7 +11217,7 @@ void CWorldEditorView::OnExportDisplaceMap()
   CTFileName fnDisplaceMap = 
     _EngineGUI.FileRequester( "Select name to export displace map",
     "Pictures (*.tga)\0*.tga\0" FILTER_END,
-    NULL, fnDirectory, fnDefaultSelected, NULL, FALSE);
+    NULL, fnDirectory, fnDefaultSelected, NULL, false, true); // [Cecil] Keep absolute path
 
   if( fnDisplaceMap == "") return;
 
@@ -12746,7 +12745,7 @@ BOOL CWorldEditorView::SaveAutoTexture(FLOATaabbox3D boxBrush, CTFileName &fnTex
 
   // call file requester for pretender texture name
   CTFileName fnPretenderTexture = _EngineGUI.FileRequester( "Pretender texture name",
-    FILTER_TGA FILTER_END, "Auto save texture", "", "", NULL, TRUE);
+    FILTER_TGA FILTER_END, "Auto save texture", "", "", NULL, false, true); // [Cecil] Save and keep absolute path
   if( fnPretenderTexture == "") return FALSE;
 
   switch( dlg.m_iPretenderStyle)

@@ -75,7 +75,7 @@ CTFileName CEngineGUI::CreateTexture(const CTString &fnmToRecreate, std::vector<
   {
     fnResult = fnmToRecreate;
     CTextureData *ptdTextureToRecreate;
-    CTFileName fnToRecreateNoExt = fnmToRecreate.NoExt();
+    const CTString fnToRecreateNoExt = fnmToRecreate.NoExt();
     // try to
     try
     {
@@ -92,44 +92,31 @@ CTFileName CEngineGUI::CreateTexture(const CTString &fnmToRecreate, std::vector<
       // else this texture was created from script or from single picture
       else
       {
-        // search for script with same name
-        CTString strFullNameNoExt = ExpandPath::OnDisk(fnmToRecreate.NoExt());
-
         // if there is tga picture with same name
-        if (GetFileAttributesA((strFullNameNoExt + ".tga").ConstData()) != -1)
-        {
+        if (FileExists(fnToRecreateNoExt + ".tga")) {
           // call create normal texture dialog with tga picture name
-          CDlgCreateNormalTexture dlgCreateNormalTexture( fnToRecreateNoExt+".tga");
-          if( dlgCreateNormalTexture.m_bSourcePictureValid)
-          {
-            if( dlgCreateNormalTexture.DoModal() == IDOK)
-            {
-              fnResult = dlgCreateNormalTexture.m_fnCreatedFileName;
-            }
+          CDlgCreateNormalTexture dlgCreateNormalTexture(fnToRecreateNoExt + ".tga");
+
+          if (dlgCreateNormalTexture.m_bSourcePictureValid && dlgCreateNormalTexture.DoModal() == IDOK) {
+            fnResult = dlgCreateNormalTexture.m_fnCreatedFileName;
           }
-        }
+
         // else if there is pcx picture with same name
-        else if (GetFileAttributesA((strFullNameNoExt + ".pcx").ConstData()) != -1)
-        {
+        } else if (FileExists(fnToRecreateNoExt + ".pcx")) {
           // call create normal texture dialog with tga picture name
-          CDlgCreateNormalTexture dlgCreateNormalTexture( fnToRecreateNoExt+".pcx");
-          if( dlgCreateNormalTexture.m_bSourcePictureValid)
-          {
-            if( dlgCreateNormalTexture.DoModal() == IDOK)
-            {
-              fnResult = dlgCreateNormalTexture.m_fnCreatedFileName;
-            }
+          CDlgCreateNormalTexture dlgCreateNormalTexture(fnToRecreateNoExt + ".pcx");
+
+          if (dlgCreateNormalTexture.m_bSourcePictureValid && dlgCreateNormalTexture.DoModal() == IDOK) {
+            fnResult = dlgCreateNormalTexture.m_fnCreatedFileName;
           }
-        }
+
         // else if script exists
-        else if (GetFileAttributesA((strFullNameNoExt + ".scr").ConstData()) != -1)
-        {
+        } else if (FileExists(fnToRecreateNoExt + ".scr")) {
           // call create animated texture dialog with script name
           CDlgCreateAnimatedTexture dlgCreateAnimatedTexture({ fnToRecreateNoExt + ".scr" });
           dlgCreateAnimatedTexture.DoModal();
-        }
-        else
-        {
+
+        } else {
           WarningMessage("Cannot find source for recreating texture: \"%s\"", fnmToRecreate.ConstData());
         }
       }

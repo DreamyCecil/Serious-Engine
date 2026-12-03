@@ -29,7 +29,7 @@ class CDlgCreateNormalTexture : public CDialog
 {
 // Construction
 public:
-	CDlgCreateNormalTexture(CTFileName fnInputFile, CWnd* pParent = NULL);   // standard constructor
+	CDlgCreateNormalTexture(const CTString &fnmInputFile, CWnd* pParent = NULL);   // standard constructor
 	~CDlgCreateNormalTexture();
   void RefreshCreatedTexture(void);
   void ReleaseCreatedTexture(void);

@@ -43,7 +43,7 @@ class ENGINEGUI_API CEngineGUI : public IEngineGUI {
     // File requester with thumbnail display
     virtual CTFileName FileRequester(const char *strTitle = "Choose file", const char *strFilters = FILTER_ALL FILTER_END,
       const char *strRegistry = KEY_NAME_REQUEST_FILE_DIR, const char *strDefaultDir = "", const char *strFileSelectedByDefault = "",
-      std::vector<CTString> *paSelectedFiles = NULL, bool bIfOpen = true);
+      std::vector<CTString> *paSelectedFiles = NULL, bool bIfOpen = true, bool bKeepAbsolutePath = false);
 };
 
 // global engine gui handling object

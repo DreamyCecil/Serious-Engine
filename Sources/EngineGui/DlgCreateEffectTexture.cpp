@@ -416,19 +416,14 @@ BOOL CDlgCreateEffectTexture::OnInitDialog()
 
 void CDlgCreateEffectTexture::OnBrowseBase() 
 {
-  CTFileName fnNewBase;
-  // if there is base texture obtained, release it
-  if( m_tdCreated.td_ptdBaseTexture != NULL)
-  {
-    fnNewBase = _EngineGUI.BrowseTexture( m_tdCreated.td_ptdBaseTexture->GetName(),
-                                      KEY_NAME_BASE_TEXTURE_DIR, "Browse base texture");
+  CTString fnmCurrentBase = "";
+
+  if (m_tdCreated.td_ptdBaseTexture != NULL) {
+    fnmCurrentBase = m_tdCreated.td_ptdBaseTexture->GetName();
   }
-  else
-  {
-    fnNewBase = _EngineGUI.BrowseTexture( CTString(""), KEY_NAME_BASE_TEXTURE_DIR,
-                                      "Browse base texture");
-  }
-  SetNewBaseTexture( fnNewBase);
+
+  CTFileName fnNewBase = _EngineGUI.BrowseTexture(fnmCurrentBase, KEY_NAME_BASE_TEXTURE_DIR, "Browse base texture");
+  SetNewBaseTexture(fnNewBase);
   CreateTexture();
 }
 
@@ -475,7 +470,7 @@ void CDlgCreateEffectTexture::OnCreateAs()
 {
   // call save texture file requester
   CTFileName fnNewTexName = _EngineGUI.BrowseTexture(MfcStringToCT(m_strCreatedTextureName),
-    KEY_NAME_CREATE_TEXTURE_DIR, "Create texture as", FALSE);
+    KEY_NAME_CREATE_TEXTURE_DIR, "Create texture as", false, true); // [Cecil] Keep absolute path
   // if picked valid name
   if( fnNewTexName != "")
   {

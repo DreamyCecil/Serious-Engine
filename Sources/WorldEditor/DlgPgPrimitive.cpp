@@ -739,7 +739,7 @@ void CDlgPgPrimitive::OnLoadPrimitiveSettings()
 {
   // call file requester for list containing worlds to convert
   _fnPrimitiveSettingsSavedAs = _EngineGUI.FileRequester( "Choose file to load primitive settings",
-    "Primitive settings (*.prm)\0*.prm\0" FILTER_ALL FILTER_END, "Primitive settings", "", "", NULL, TRUE);
+    "Primitive settings (*.prm)\0*.prm\0" FILTER_ALL FILTER_END, "Primitive settings", "", "", NULL, true, true); // [Cecil] Keep absolute path
   if( _fnPrimitiveSettingsSavedAs == "") return;
 
   // read settings to current primitive
@@ -782,7 +782,7 @@ void CDlgPgPrimitive::OnSaveAsPrimitiveSettings()
 {
   // call file requester for list containing worlds to convert
   _fnPrimitiveSettingsSavedAs = _EngineGUI.FileRequester( "Choose file to load primitive settings",
-    "Primitive settings (*.prm)\0*.prm\0" FILTER_ALL FILTER_END, "Primitive settings", "", "", NULL, FALSE);
+    "Primitive settings (*.prm)\0*.prm\0" FILTER_ALL FILTER_END, "Primitive settings", "", "", NULL, false, true); // [Cecil] Keep absolute path
   if( _fnPrimitiveSettingsSavedAs == "") return;
   OnSavePrimitiveSettings();
 }

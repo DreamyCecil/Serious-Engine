@@ -858,7 +858,7 @@ void CWorldEditorApp::ReadFromIniFileOnInit(void)
   // if exists in ini file
   if( strTexture != _T(""))
   {
-    theApp.SetNewActiveTexture(ExpandPath::OnDisk(MfcStringToCT(strTexture)));
+    theApp.SetNewActiveTexture(MfcStringToCT(strTexture));
   }
 
   INI_READ( "Paint power", "1.0");
@@ -1502,10 +1502,8 @@ void CWorldEditorApp::WriteToIniFileOnEnd(void)
 
   if( theApp.m_ptdActiveTexture != NULL)
   {
-    CTFileName fnTextureForPrimitive( theApp.m_ptdActiveTexture->GetName());
-    fnTextureForPrimitive.NormalizePath();
-    strcpy( strIni, fnTextureForPrimitive);
-    WriteProfileString(_T("World editor prefs"), _T("Default primitive texture"), CString(strIni));
+    const CTString &fnmTexture = theApp.m_ptdActiveTexture->GetName();
+    WriteProfileString(_T("World editor prefs"), _T("Default primitive texture"), CString(fnmTexture.ConstData()));
   }
 
   SET_FLOAT( m_fPaintPower);
@@ -2048,14 +2046,12 @@ void CWorldEditorApp::SetNewActiveTexture( CTFileName fnFullTexName)
   CMainFrame *pMainFrame = (CMainFrame *)m_pMainWnd;
   // to hold new texture
   CTextureData *pdtNewTexture = NULL;
-  // to hold short texture name
-  CTFileName fnTexName = fnFullTexName;
   // try to
   try
   {
     // obtain the new texture
-    fnTexName.RemoveApplicationPath_t();
-    pdtNewTexture = _pTextureStock->Obtain_t( fnTexName);
+    fnFullTexName.RemoveApplicationPath_t();
+    pdtNewTexture = _pTextureStock->Obtain_t(fnFullTexName);
   }
   // if failed
   catch( char *err_str)
@@ -2123,9 +2119,7 @@ void CWorldEditorApp::TexturizeSelection(void)
       // if polygon mode
       if( (pDoc->m_iMode == POLYGON_MODE) && (m_ptdActiveTexture != NULL) )
       {
-        // get name from serial object
-        CTFileName fnTextureName = m_ptdActiveTexture->GetName();
-        pDoc->PasteTextureOverSelection_t( fnTextureName);
+        pDoc->PasteTextureOverSelection_t(m_ptdActiveTexture->GetName());
       }
     }
     // if failed
@@ -2143,11 +2137,11 @@ void CWorldEditorApp::OnFileOpen()
   // call file requester for opening documents
   std::vector<CTString> aOpenedWorlds;
   _EngineGUI.FileRequester( "Choose worlds to open", FILTER_WLD FILTER_ALL FILTER_END,
-    "Open world directory", "Worlds\\", "", &aOpenedWorlds);
+    "Open world directory", "Worlds\\", "", &aOpenedWorlds, true, true); // [Cecil] Keep absolute path
 
   for (const CTString &fnm : aOpenedWorlds) {
     // try to load document
-    m_pDocTemplate->OpenDocumentFile(CString(ExpandPath::OnDisk(fnm)));
+    m_pDocTemplate->OpenDocumentFile(CString(fnm));
   }
 }
 
@@ -2156,9 +2150,10 @@ void CWorldEditorApp::OnConvertWorlds()
   _pShell->Execute( CTString("con_bNoWarnings=1;"));
 
   // call file requester for list containing worlds to convert
-  CTFileName fnFileList = _EngineGUI.FileRequester( "Choose list file for conversion",
-                          FILTER_LST FILTER_TXT FILTER_ALL FILTER_END, "List files directory", "");
-  if( fnFileList == "") return;
+  CTFileName fnFileList = _EngineGUI.FileRequester("Choose list file for conversion",
+    FILTER_LST FILTER_TXT FILTER_ALL FILTER_END, "List files directory", "", "", NULL, true, true); // [Cecil] Keep absolute path
+
+  if (fnFileList == "") return;
 
   INDEX ctLines = 0;
   char achrLine[256];
@@ -2218,8 +2213,14 @@ void CWorldEditorApp::OnConvertWorlds()
 
       // convert needed type of object
       fnmFile = CTString( achrLine);
-      fnmFileFull = ExpandPath::OnDisk(fnmFile);
       fnmExt  = fnmFile.FileExt();
+
+      if (fnmFile.IsAbsolute()) {
+        fnmFileFull = fnmFile;
+      } else {
+        fnmFileFull = ExpandPath::GameDir() + fnmFile;
+      }
+
       struct _stat    FileStat;
       struct _utimbuf FileTime;
 
@@ -2351,7 +2352,7 @@ CEntity *CWorldEditorApp::CreateWorldBaseEntity(CWorld &woWorld, BOOL bZoning,
   return penwb;
 }
 
-BOOL CWorldEditorApp::Add3DObject(CWorldEditorDoc *pDoc, CEntity *penwb, CTFileName fnFile, BOOL bAdd)
+BOOL CWorldEditorApp::Add3DObject(CWorldEditorDoc *pDoc, CEntity *penwb, const CTString &fnmFile, BOOL bAdd)
 {
   CObject3D o3d;
   // temporary world
@@ -2368,10 +2369,10 @@ BOOL CWorldEditorApp::Add3DObject(CWorldEditorDoc *pDoc, CEntity *penwb, CTFileN
     // load 3D object
     FLOATmatrix3D mStretch;
     mStretch.Diagonal(1.0f);
-    if (fnFile.FileExt()==".obj") { // Maya Obj has different orientation
+    if (fnmFile.FileExt() == ".obj") { // Maya Obj has different orientation
       mStretch.Diagonal(FLOAT3D(-1.0f, 1.0f, -1.0f));
     }
-    o3d.LoadAny3DFormat_t( fnFile, mStretch);
+    o3d.LoadAny3DFormat_t(fnmFile, mStretch);
 
     FOREACHINDYNAMICARRAY(o3d.ob_aoscSectors, CObjectSector, itosc)
     {
@@ -2472,7 +2473,7 @@ INDEX CWorldEditorApp::Insert3DObjects(CWorldEditorDoc *pDoc)
   std::vector<CTString> aFiles;
   CTFileName fn3D = _EngineGUI.FileRequester( "Import 3D object series",
     FILTER_3DOBJ FILTER_LWO FILTER_OBJ FILTER_3DS FILTER_ALL FILTER_END,
-    "Import 3D object directory", "", "", &aFiles);
+    "Import 3D object directory", "", "", &aFiles, true, true); // [Cecil] Keep absolute path
 
   if (aFiles.size() == 0) return 0;
 

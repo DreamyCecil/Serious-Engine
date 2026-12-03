@@ -19,9 +19,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
   #pragma once
 #endif
 
-// adjust file path automatically for application path prefix
-void AdjustFilePath_t(CTFileName &fnm);
-
 class CDependInfo {
 public:
   // atributes

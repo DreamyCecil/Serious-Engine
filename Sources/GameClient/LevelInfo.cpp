@@ -238,7 +238,7 @@ void LoadDemosList(void)
 
   // list the levels directory with subdirs
   CDynamicStackArray<CTFileName> afnmDir;
-  MakeDirList(afnmDir, CTString("Demos\\"), "Demos\\Auto-*.dem", DLI_RECURSIVE);
+  MakeDirList(afnmDir, ExpandPath::OnDisk("Demos\\"), "Demos\\Auto-*.dem", DLI_RECURSIVE);
 
   // for each file in the directory
   for (INDEX i=0; i<afnmDir.Count(); i++) {

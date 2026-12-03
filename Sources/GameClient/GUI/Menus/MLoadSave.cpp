@@ -258,7 +258,7 @@ void CLoadSaveMenu::ChangeToDemos(BOOL bRecord, ELSSortType eSorting,
   pgm->gm_bAllowThumbnails = TRUE;
   pgm->gm_bSave = bRecord;
   pgm->gm_bManage = TRUE;
-  pgm->gm_fnmDirectory = "Demos\\";
+  pgm->gm_fnmDirectory = ExpandPath::OnDisk("Demos\\");
   pgm->gm_fnmSelected = "";
   pgm->gm_fnmExt = ".dem";
 
@@ -285,7 +285,7 @@ void CLoadSaveMenu::ChangeToSave(ELSSortType eSorting, const CTString &strDir, c
   pgm->gm_bAllowThumbnails = TRUE;
   pgm->gm_bSave = TRUE;
   pgm->gm_bManage = TRUE;
-  pgm->gm_fnmDirectory = ExpandPath::ToUser(strDir, TRUE); // [Cecil] From user data in a mod
+  pgm->gm_fnmDirectory = ExpandPath::ToUser(strDir, true); // [Cecil] From user data in a mod
   pgm->gm_fnmSelected = "";
   pgm->gm_fnmBaseName = strBase;
   pgm->gm_fnmExt = ".sav";
@@ -308,7 +308,7 @@ void CLoadSaveMenu::ChangeToLoad(BOOL bQuick, ELSSortType eSorting, const CTStri
   pgm->gm_bAllowThumbnails = TRUE;
   pgm->gm_bSave = FALSE;
   pgm->gm_bManage = TRUE;
-  pgm->gm_fnmDirectory = ExpandPath::ToUser(strDir, TRUE); // [Cecil] From user data in a mod
+  pgm->gm_fnmDirectory = ExpandPath::ToUser(strDir, true); // [Cecil] From user data in a mod
   pgm->gm_fnmSelected = "";
   pgm->gm_fnmExt = ".sav";
   pgm->gm_mgNotes.SetText(strNotes);

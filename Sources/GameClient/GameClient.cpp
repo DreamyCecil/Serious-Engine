@@ -160,7 +160,7 @@ static void DirectoryLockOn(void)
 {
   // create lock filename
   static CTFileName _fnmLock;
-  _fnmLock = ExpandPath::GameDir() + "SeriousSam.loc";
+  _fnmLock = ExpandPath::ToTemp("SeriousSam.loc");
   // try to open lock file
   _hLock = CreateFileA(
     _fnmLock.ConstData(), 
@@ -374,7 +374,7 @@ static BOOL InitClient(HINSTANCE hInstance, const CommandLineSetup &cmd) {
   }
 
   // [Cecil] Display a warning about mods with modified game logic based on the presence of any DLL files
-  {
+  if (_fnmMod != "") {
     CDynamicStackArray<CTString> afnmLibraries;
     MakeDirList(afnmLibraries, "Bin\\", "*.dll", DLI_RECURSIVE | DLI_ONLYMOD | DLI_IGNOREGRO);
 

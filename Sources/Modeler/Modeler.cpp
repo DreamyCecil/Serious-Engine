@@ -495,38 +495,36 @@ BOOL CModelerApp::OnIdle(LONG lCount)
 /////////////////////////////////////////////////////////////////////////////
 void CModelerApp::CreateNewDocument( CTFileName fnRequestedFile)
 {
-  CTFileName fnMdlFile    = fnRequestedFile.NoExt() + ".mdl";
-  CTFileName fnScriptFile = fnRequestedFile.NoExt() + ".scr";
+  CTFileName fnMdlFile    = ExpandPath::OnDisk(fnRequestedFile.NoExt() + ".mdl");
+  CTFileName fnScriptFile = ExpandPath::OnDisk(fnRequestedFile.NoExt() + ".scr");
   
-  if( fnRequestedFile.FileExt() != ".scr")
+  if (fnRequestedFile.FileExt() != ".scr")
   {
-    if (GetFileAttributesA(ExpandPath::OnDisk(fnScriptFile)) != -1)
+    if (GetFileAttributesA(fnScriptFile) != -1)
     {
       if( MessageBoxA( m_pMainWnd->m_hWnd, "Script file allready exists, "
                                           "do you want to overwrite it?",
                  "Warning !", MB_YESNO | MB_ICONWARNING |
                  MB_DEFBUTTON1| MB_SYSTEMMODAL | MB_TOPMOST) == IDYES)
       {
-        DeleteFileA(ExpandPath::OnDisk(fnScriptFile));
-      }
-      else
-      {
+        DeleteFileA(fnScriptFile);
+      } else {
         return;
       }
     }
+
     CEditModel em;
     
-    try
-    {
-      em.CreateScriptFile_t( fnRequestedFile);
-    }
-    catch( char *err_str)
-    {
-      AfxMessageBox( CString(err_str));
+    try {
+      // [Cecil] Make path relative
+      fnRequestedFile.RemoveApplicationPath_t();
+      em.CreateScriptFile_t(fnRequestedFile);
+    } catch (char *strError) {
+      AfxMessageBox(CString(strError));
       return;
     }
   }
-  else if (GetFileAttributesA(ExpandPath::OnDisk(fnMdlFile)) != -1)
+  else if (GetFileAttributesA(fnMdlFile) != -1)
   {
     if( MessageBoxA( m_pMainWnd->m_hWnd, "Model file allready exists, do you want to "
                     "overwrite it and loose all possible data describing mapping, "
@@ -559,8 +557,8 @@ void CModelerApp::CreateNewDocument( CTFileName fnRequestedFile)
 	ASSERT_VALID(pFrame);
 
   pDocument->SetModifiedFlag();
-  pDocument->SetPathName(CString(ExpandPath::OnDisk(fnMdlFile)), FALSE);
-  pDocument->SetTitle(CString(fnMdlFile.FileName() + ".mdl"));
+  pDocument->SetPathName(CString(fnMdlFile), FALSE);
+  pDocument->SetTitle(CString(fnMdlFile.NoDir()));
 
   char strError[ 256];
   if( !((CModelerDoc *)pDocument)->CreateModelFromScriptFile( fnScriptFile, strError))
@@ -579,7 +577,7 @@ void CModelerApp::OnFileNew()
   _EngineGUI.FileRequester("Create new model from 3D or script file",
     "3D objects and scripts\0*.lwo;*.obj;*.3ds;*.scr\0"
     FILTER_3DOBJ FILTER_LWO FILTER_OBJ FILTER_3DS FILTER_SCR FILTER_ALL FILTER_END,
-    "Create model directory", "Models\\", "", &aCreateModel);
+    "Create model directory", "Models\\", "", &aCreateModel, true, true); // [Cecil] Keep absolute path
 
   // create new models
   for (const CTString &fnm : aCreateModel) {
@@ -597,16 +595,14 @@ void CModelerApp::OnFileOpen()
     "Script files (*.scr)\0*.scr\0"
     "Model or script files (*.mdl; *.scr)\0*.mdl;*.scr\0"
     "All files (*.*)\0*.*\0\0",
-    "Open model directory", "Models\\", "", &aOpenModel);
+    "Open model directory", "Models\\", "", &aOpenModel, true, true); // [Cecil] Keep absolute path
 
   // create new models
   for (const CTString &fnm : aOpenModel) {
-    // we will use full file name to call OnOpenDocument()
-    CTFileName fnFullRequestedFile = ExpandPath::OnDisk(fnm);
     // choose right document template using file's extension
     CDocTemplate *pDocTemplate = m_pdtModelDocTemplate;
     BOOL bScriptDocument = FALSE;
-    if( fnFullRequestedFile.FileExt() == ".scr")
+    if (fnm.FileExt() == ".scr")
     {
       pDocTemplate = m_pdtScriptTemplate;
       bScriptDocument = TRUE;
@@ -625,7 +621,7 @@ void CModelerApp::OnFileOpen()
     // Model documents must be opened before view creation
     if( !bScriptDocument)
     {
-      if( !pDocument->OnOpenDocument( CString(fnFullRequestedFile)))
+      if (!pDocument->OnOpenDocument(CString(fnm)))
       {
 		    AfxMessageBox(AFX_IDP_FAILED_TO_CREATE_DOC);
 		    //delete pDocument;       // explicit delete on error
@@ -649,7 +645,7 @@ void CModelerApp::OnFileOpen()
     // Script documents must be opened after view creation
     if( bScriptDocument)
     {
-      if( !pDocument->OnOpenDocument( CString(fnFullRequestedFile)))
+      if (!pDocument->OnOpenDocument(CString(fnm)))
       {
 		    AfxMessageBox(AFX_IDP_FAILED_TO_CREATE_DOC);
 		    delete pDocument;       // explicit delete on error
@@ -658,8 +654,8 @@ void CModelerApp::OnFileOpen()
     }
 
     pDocument->SetModifiedFlag( FALSE);
-    pDocument->SetPathName(CString(fnFullRequestedFile), TRUE);
-    pDocument->SetTitle(CString(fnFullRequestedFile.NoDir()));
+    pDocument->SetPathName(CString(fnm), TRUE);
+    pDocument->SetTitle(CString(fnm.NoDir()));
 	  pDocTemplate->InitialUpdateFrame(pFrame, pDocument, TRUE);
   }
 }

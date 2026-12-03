@@ -354,8 +354,15 @@ public:
 // [Cecil] Migrated methods from CTFileName
 public:
 
-  // [Cecil] Reworked to remove any absolute path leading inside the game or mod directory,
-  // leaving relative paths alone and throwing whenever the absolute path is fully outside
+  // [Cecil] Reworked to remove absolute path to the game or mod resources, leaving relative paths alone
+  // and throwing if the absolute path is outside the directory with game/mod resources, for example:
+  // Game root:      "C:/SeriousSam/"
+  // Game resources: "C:/SeriousSam/Content/"
+  // Mod resources:  "C:/SeriousSam/Mods/MyMod/"
+  // 1. "C:/SeriousSam/Content/Levels/MyLevel.wld"    -> "Levels/MyLevel.wld"
+  // 2. "C:/SeriousSam/Mods/MyMod/Levels/MyLevel.wld" -> "Levels/MyLevel.wld" if mod is active, otherwise THROW
+  // 3. "C:/SeriousSam/Levels/MyLevel.wld"            -> THROW
+  // 4. "C:/SamTFE/Levels/MyLevel.wld"                -> THROW
   void RemoveApplicationPath_t(void);
 
   // Filename is its own name (used for storing in nametable)

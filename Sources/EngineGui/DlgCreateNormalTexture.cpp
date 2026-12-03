@@ -34,7 +34,7 @@ static BOOL _bWasForced32 = FALSE;
 // CDlgCreateNormalTexture dialog
 
 
-CDlgCreateNormalTexture::CDlgCreateNormalTexture( CTFileName fnInputFile, CWnd* pParent /*=NULL*/)
+CDlgCreateNormalTexture::CDlgCreateNormalTexture(const CTString &fnmInputFile, CWnd* pParent /*=NULL*/)
 	: CDialog(CDlgCreateNormalTexture::IDD, pParent)
 {
   //{{AFX_DATA_INIT(CDlgCreateNormalTexture)
@@ -46,11 +46,10 @@ CDlgCreateNormalTexture::CDlgCreateNormalTexture( CTFileName fnInputFile, CWnd* 
   m_bSourcePictureValid = FALSE;
   m_bPreviewWindowsCreated = FALSE;
   m_ptdCreated = NULL;
-  
-  CTFileName fnTexFileName = fnInputFile.NoExt() + ".tex";
+
   // remember source and created texture name
-  m_fnSourceFileName  = fnInputFile;
-  m_fnCreatedFileName = fnTexFileName;
+  m_fnSourceFileName  = fnmInputFile;
+  m_fnCreatedFileName = fnmInputFile.NoExt() + ".tex";
   // set initial values for create mip maps flag and size for create texture dialog
   m_bCreateMipmaps  = AfxGetApp()->GetProfileInt(_T("Creating textures"), _T("Create mipmaps"), 1);
   m_mexCreatedWidth = AfxGetApp()->GetProfileInt(_T("Creating textures"), _T("Mex width"),  -1);
@@ -63,11 +62,7 @@ CDlgCreateNormalTexture::CDlgCreateNormalTexture( CTFileName fnInputFile, CWnd* 
     if (iiImageInfo.GetGfxFileInfo_t( m_fnSourceFileName)==UNSUPPORTED_FILE)
     {
       // [Cecil] Expand path properly
-      ExpandPath expath;
-      expath.ForReading(m_fnSourceFileName, DLI_SEARCHGAMES);
-
-      // throw error
-      ThrowF_t("File '%s' has unsupported file format", expath.fnmExpanded.ConstData());
+      ThrowF_t("File '%s' has unsupported file format", ExpandPath::FindRes(m_fnSourceFileName).ConstData());
     }
     // get dimensions
     m_pixSourceWidth  = iiImageInfo.ii_Width;
@@ -90,7 +85,7 @@ CDlgCreateNormalTexture::CDlgCreateNormalTexture( CTFileName fnInputFile, CWnd* 
   // try to
   try
   { // obtain texture with the same name (if already exists)
-    CTextureData *pTD = _pTextureStock->Obtain_t( fnTexFileName);
+    CTextureData *pTD = _pTextureStock->Obtain_t(m_fnCreatedFileName);
     pTD->Reload();
     // now pick up initial number of mip levels
     m_bCreateMipmaps = pTD->td_ctFineMipLevels>1;
@@ -111,7 +106,7 @@ CDlgCreateNormalTexture::CDlgCreateNormalTexture( CTFileName fnInputFile, CWnd* 
   if( _bWasForced32) m_wndViewCreatedTexture.m_bForce32 = TRUE;
   RefreshCreatedTexture();
   // set created texture name
-  m_strCreatedTextureName = fnTexFileName.ConstData();
+  m_strCreatedTextureName = m_fnCreatedFileName.ConstData();
   // prepare string telling size of source picture
   char strSize[ 64];
   sprintf( strSize, "%d x %d", m_pixSourceWidth, m_pixSourceHeight);

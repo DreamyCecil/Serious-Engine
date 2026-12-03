@@ -151,9 +151,9 @@ void CCtrlBrowseFile::OnClicked()
     pchFilters = FILTER_MODELCFG FILTER_ALL FILTER_END;
   }
 
-  // Call file requester
+  // [Cecil] NOTE: This must always return relative paths to avoid hard dependencies in world files!!!
   const CTString fnChosenFile = _EngineGUI.FileRequester("Choose file", pchFilters, KEY_NAME_REQUEST_FILE_DIR,
-    fnIntersectingFile.FileDir(), fnIntersectingFile.NoDir());
+    fnIntersectingFile.FileDir(), fnIntersectingFile.NoDir(), NULL, true, false);
 
   if (fnChosenFile == "") return;
 

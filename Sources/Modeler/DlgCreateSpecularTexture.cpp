@@ -491,12 +491,12 @@ BOOL CDlgCreateSpecularTexture::PreTranslateMessage(MSG* pMsg)
 
 void CDlgCreateSpecularTexture::OnOK() 
 {
-  CTFileName fnFinal = _EngineGUI.FileRequester("Save texture as ...",
-    FILTER_TEX FILTER_ALL FILTER_END, "Specular map textures directory", "Textures\\");
+  const CTString fnFinal = _EngineGUI.FileRequester("Save texture as ...", FILTER_TEX FILTER_ALL FILTER_END,
+    "Specular map textures directory", "Textures\\", "", NULL, false, true); // [Cecil] Save and keep absolute path
 
   if (fnFinal != "") {
     // [Cecil] Expand paths properly
-    CopyFileA(ExpandPath::OnDisk(ExpandPath::ToTemp("SpecularTemp.tex")).ConstData(), ExpandPath::OnDisk(fnFinal).ConstData(), FALSE);
+    CopyFileA(ExpandPath::ToTemp("SpecularTemp.tex").ConstData(), fnFinal.ConstData(), FALSE);
   }
 
 	CDialog::OnOK();

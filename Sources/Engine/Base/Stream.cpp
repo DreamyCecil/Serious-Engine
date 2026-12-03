@@ -230,12 +230,11 @@ void InitStreams(void)
 
   CPrintF(TRANS("Loading group files...\n"));
 
-  // for each group file in base directory
+  // Load group files from the game resources directory
   LoadPackages(ExpandPath::GameDir(), "*.gro");
 
-  // if there is a mod active
+  // Load group files from the mod directory
   if (_fnmMod != "") {
-    // for each group file in mod directory
     LoadPackages(ExpandPath::ModDir(), "*.gro");
   }
 
@@ -1558,14 +1557,15 @@ bool ExpandPath::GetSub(CTString &fnm) {
 
 extern CTFileName _fnmInternalAppPath;
 
-// Get absolute base path to the root game directory
+// [Cecil] Get absolute base path to the directory with game resources
+// Not guaranteed to be the same as the root directory but it must be within it
 CTString ExpandPath::GameDir(void) {
   ASSERTMSG(_bSeriousEngineInitialized, "Using ExpandPath::GameDir() before engine initialization!");
 
   return _fnmInternalAppPath;
 };
 
-// Get absolute base path to the root mod directory
+// [Cecil] Get absolute base path to the directory with mod resources
 CTString ExpandPath::ModDir(void) {
   ASSERTMSG(_bSeriousEngineInitialized, "Using ExpandPath::ModDir() before engine initialization!");
   ASSERTMSG(_fnmMod != "", "Using ExpandPath::ModDir() without an active mod!");
@@ -1574,6 +1574,7 @@ CTString ExpandPath::ModDir(void) {
 };
 
 // [Cecil] Get full path on disk from any relative/absolute path
+// Relative paths get prepended with the absolute path to the root game directory
 CTString ExpandPath::OnDisk(CTString fnmFile) {
   ASSERTMSG(_bSeriousEngineInitialized, "Using ExpandPath::OnDisk() before engine initialization!");
 
@@ -1586,7 +1587,7 @@ CTString ExpandPath::OnDisk(CTString fnmFile) {
   return _fnmInternalAppPath + fnmFile;
 };
 
-// [Cecil] Expand some path to the directory for temporary files
+// [Cecil] Expand some path to the directory for temporary files (must be absolute)
 CTString ExpandPath::ToTemp(const CTString &fnmRelative) {
   ASSERTMSG(_bSeriousEngineInitialized, "Using ExpandPath::ToTemp() before engine initialization!");
 
@@ -1594,7 +1595,7 @@ CTString ExpandPath::ToTemp(const CTString &fnmRelative) {
   return OnDisk("Temp\\" + fnmRelative);
 };
 
-// [Cecil] Expand some path to the directory for personal user data
+// [Cecil] Expand some path to the directory for personal user data (must be absolute)
 CTString ExpandPath::ToUser(const CTString &fnmRelative, bool bMod) {
   ASSERTMSG(_bSeriousEngineInitialized, "Using ExpandPath::ToUser() before engine initialization!");
 
@@ -1629,7 +1630,7 @@ bool ExpandPath::ForWriting(const CTString &fnmFile, ULONG ulFlags) {
 
     fnmExpanded = fnmNormalized;
     eType = E_PATH_ABSOLUTE;
-    return TRUE;
+    return true;
   }
 
   // If considering the active mod
@@ -1639,19 +1640,19 @@ bool ExpandPath::ForWriting(const CTString &fnmFile, ULONG ulFlags) {
       // Write into the mod directory
       fnmExpanded = ExpandPath::ModDir() + fnmNormalized;
       eType = E_PATH_MOD;
-      return TRUE;
+      return true;
     }
 
   // Not a mod but should've been
   } else if (bOnlyMod) {
     // Can't write
-    return FALSE;
+    return false;
   }
 
   // Write into the root game directory
   fnmExpanded = ExpandPath::GameDir() + fnmNormalized;
   eType = E_PATH_GAME;
-  return TRUE;
+  return true;
 };
 
 // [Cecil] Check if file exists at a specific path (relative or absolute)
@@ -1689,7 +1690,7 @@ bool ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
     if (IsFromArchive()) {
       // Ignore archives
       if (bIgnoreGRO) {
-        return FALSE;
+        return false;
       }
 
       if (_fnmMod != "" && pZipEntry->IsMod()) {
@@ -1698,17 +1699,17 @@ bool ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
         eType = E_PATH_GAME;
       }
 
-      return TRUE;
+      return true;
 
     // Not an archive but should've been
     } else if (bOnlyGRO) {
       // Can't read
-      return FALSE;
+      return false;
     }
 
     // Any other absolute path
     eType = E_PATH_ABSOLUTE;
-    return TRUE;
+    return true;
   }
 
   // [Cecil] Check file at a specific directory and return if it exists
@@ -1716,7 +1717,7 @@ bool ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
     if (CheckFileAt(_Dir, fnmFile, fnmExpanded)) { \
       eType = _Type; \
       pZipEntry = NULL; \
-      return TRUE; \
+      return true; \
     } \
   }
 
@@ -1731,7 +1732,7 @@ bool ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
       // inside its archive, for example: "C:\\SeriousSam\\Mods\\MyMod\\Content.gro\\MyModels\\Model01.mdl"
       fnmExpanded = pZipEntry->GetArchive() + "\\" + fnmFile;
       eType = E_PATH_MOD;
-      return TRUE;
+      return true;
     }
 
     // Try mod directory after archives
@@ -1740,7 +1741,7 @@ bool ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
   // Not a mod but should've been
   } else if (bOnlyMod) {
     // Can't read
-    return FALSE;
+    return false;
   }
 
   // Try game root directory before archives
@@ -1752,7 +1753,7 @@ bool ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
     // inside its archive, for example: "C:\\SeriousSam\\MyAssets.gro\\MyModels\\Model01.mdl"
     fnmExpanded = pZipEntry->GetArchive() + "\\" + fnmFile;
     eType = E_PATH_GAME;
-    return TRUE;
+    return true;
   }
 
   // Try game root directory after archives
@@ -1773,7 +1774,7 @@ bool ExpandPath::ForReading_internal(const CTString &fnmFile, ULONG ulFlags) {
   }
 
   // File not found
-  return FALSE;
+  return false;
 };
 
 // [Cecil] Get full path for reading a file from disk or from some archive
@@ -1783,14 +1784,24 @@ bool ExpandPath::ForReading(const CTString &fnmFile, ULONG ulFlags) {
   fnmNormalized.NormalizePath();
 
   // Found the file for reading
-  if (ForReading_internal(fnmNormalized, ulFlags)) return TRUE;
+  if (ForReading_internal(fnmNormalized, ulFlags)) return true;
 
   // Try searching for a substitution, if the original isn't found
   if (GetSub(fnmNormalized)) {
     // Found the substitution
-    if (ForReading_internal(fnmNormalized, ulFlags)) return TRUE;
+    if (ForReading_internal(fnmNormalized, ulFlags)) return true;
   }
 
   // Cannot find a substitution
-  return FALSE;
+  return false;
+};
+
+// [Cecil] Shortcut for getting an absolute path to some resource
+CTString ExpandPath::FindRes(const CTString &fnmFile, bool bIncludeArchives) {
+  const ULONG ulFlags = (bIncludeArchives ? DLI_SEARCHGAMES : DLI_SEARCHGAMES | DLI_IGNOREGRO);
+
+  ExpandPath expath;
+  if (expath.ForReading(fnmFile, ulFlags)) return expath.fnmExpanded;
+
+  return "";
 };

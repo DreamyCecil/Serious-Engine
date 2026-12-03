@@ -568,11 +568,9 @@ void CDlgClient::OnBtBrowseTexture()
 
     // browse texture
     //CDynamicArray<CTFileName> afnTexture;
-    CTFileName fnTexture = _EngineGUI.FileRequester( "Open texture files", 
+    const CTString fnTexture = _EngineGUI.FileRequester( "Open texture files", 
       FILTER_TEX, "Open directory", "Models\\", "", NULL);
-    if(fnTexture=="") {
-      return;
-    }
+    if (fnTexture == "") return;
 
     INDEX iTexID = pti->GetID();
     CTextureObject *pto = &pti->ti_toTexture;

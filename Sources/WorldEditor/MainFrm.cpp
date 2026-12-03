@@ -1460,11 +1460,11 @@ void CMainFrame::OnConsole()
 
 void CMainFrame::OnToolRecreateTexture()
 {
-  CTFileName fnTextureToRecreate = _EngineGUI.BrowseTexture(
-    CTString(""), KEY_NAME_CREATE_TEXTURE_DIR, "Browse texture to recreate");
-  if( fnTextureToRecreate != "")
-  {
-    _EngineGUI.CreateTexture( fnTextureToRecreate);
+  CTFileName fnTextureToRecreate = _EngineGUI.BrowseTexture("", KEY_NAME_CREATE_TEXTURE_DIR,
+    "Browse texture to recreate", true, true); // [Cecil] Keep absolute path
+
+  if (fnTextureToRecreate != "") {
+    _EngineGUI.CreateTexture(fnTextureToRecreate);
   }
 }
 
@@ -1472,8 +1472,7 @@ void CMainFrame::OnRecreateCurrentTexture()
 {
   // there must be valid texture
   if( theApp.m_ptdActiveTexture == NULL) return;
-  CTextureData *pTD = theApp.m_ptdActiveTexture;
-  CTFileName fnTextureName = pTD->GetName();
+  const CTString &fnTextureName = theApp.m_ptdActiveTexture->GetName();
   // call recreate texture dialog
   _EngineGUI.CreateTexture( fnTextureName);
   // try to
