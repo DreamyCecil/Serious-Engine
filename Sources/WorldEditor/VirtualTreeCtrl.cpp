@@ -20,6 +20,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "WorldEditor.h"
 #include "VirtualTreeCtrl.h"
 
+#include <inttypes.h>
+
 #ifdef _DEBUG
 #undef new
 #define new DEBUG_NEW
@@ -99,7 +101,7 @@ void CVirtualTreeCtrl::OnLButtonDown(UINT nFlags, CPoint point)
   if( pVTN!=NULL && pVTN->vnt_pvtnParent!=NULL)
   {
     CTString strAddr;
-    strAddr.PrintF("VTN%d", (char *)pVTN);
+    strAddr.PrintF("VTN%" PRIuPTR, (uintptr_t)pVTN);
     HGLOBAL hglobal = CreateHDrop( strAddr, FALSE);
     m_DataSource.CacheGlobalData( CF_HDROP, hglobal);
     m_DataSource.DoDragDrop( DROPEFFECT_COPY);
@@ -187,8 +189,9 @@ void CVirtualTreeCtrl::OnDropFiles(HDROP hDropInfo)
       CTString strAddr = MfcStringToCT(chrFile);
       if( strAddr != "")
       {
-        CVirtualTreeNode *pVTNSrc;
-        strAddr.ScanF("VTN%d", &pVTNSrc);
+        uintptr_t uVTNSrc;
+        strAddr.ScanF("VTN%" PRIuPTR, &uVTNSrc);
+        CVirtualTreeNode *pVTNSrc = (CVirtualTreeNode *)uVTNSrc;
         if(pVTNSrc==pVTNDst) return;
         pVTNSrc->MoveToDirectory( pVTNDst);
         // delete all items
