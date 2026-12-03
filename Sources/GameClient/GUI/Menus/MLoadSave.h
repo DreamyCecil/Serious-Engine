@@ -46,6 +46,7 @@ public:
   CTFileName gm_fnmDirectory; // directory that should be read
   CTFileName gm_fnmBaseName;  // base file name for saving (numbers are auto-added)
   CTFileName gm_fnmExt;       // accepted file extension
+  BOOL gm_bListFromExtras;    // [Cecil] Allow listing files from mounted directories
   BOOL gm_bSave;              // set when chosing file for saving
   BOOL gm_bManage;            // set if managing (rename/delet is enabled)
   CTString gm_strSaveDes;     // default description (if saving)
@@ -90,7 +91,7 @@ public:
   // [Cecil] Change to a generic list of files
   static void ChangeToFiles(const CTString &strTitle, ELSSortType eSorting, BOOL bThumbnails,
     const CTString &strDir, const CTString &strExt, const CTString &strSelected, const CTString &strNotes,
-    CLoadSaveMenu::FAfterChoosing pCallback);
+    CLoadSaveMenu::FAfterChoosing pCallback, BOOL bListFromExtras = TRUE);
 
   // [Cecil] Change to a list of demos
   static void ChangeToDemos(BOOL bRecord, ELSSortType eSorting,

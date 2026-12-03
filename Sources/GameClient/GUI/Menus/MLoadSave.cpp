@@ -66,9 +66,9 @@ void CLoadSaveMenu::OnStart(void) {
     delete &itfi.Current();
   }
 
-  // list the directory
+  // [Cecil] Match any file with the specified extension and optionally from other games
   CDynamicStackArray<CTFileName> afnmDir;
-  MakeDirList(afnmDir, gm_fnmDirectory, "", 0);
+  MakeDirList(afnmDir, gm_fnmDirectory, "*" + gm_fnmExt, gm_bListFromExtras ? DLI_SEARCHGAMES | DLI_SEARCHEXTRA : 0);
   gm_iLastFile = -1;
 
   // for each file in the directory
@@ -196,10 +196,6 @@ void CLoadSaveMenu::FillListItems(void)
 // called to get info of a file from directory, or to skip it
 BOOL CLoadSaveMenu::ParseFile(const CTFileName &fnm, CTString &strName)
 {
-  if (fnm.FileExt() != gm_fnmExt) {
-    return FALSE;
-  }
-
   CTFileName fnSaveGameDescription = fnm.NoExt() + ".des";
   try {
     strName.Load_t(fnSaveGameDescription);
@@ -227,7 +223,7 @@ BOOL CLoadSaveMenu::ParseFile(const CTFileName &fnm, CTString &strName)
 // [Cecil] Change to a generic list of files
 void CLoadSaveMenu::ChangeToFiles(const CTString &strTitle, ELSSortType eSorting, BOOL bThumbnails,
   const CTString &strDir, const CTString &strExt, const CTString &strSelected, const CTString &strNotes,
-  CLoadSaveMenu::FAfterChoosing pCallback)
+  CLoadSaveMenu::FAfterChoosing pCallback, BOOL bListFromExtras)
 {
   CLoadSaveMenu *pgm = new CLoadSaveMenu;
   pgm->Initialize_t();
@@ -240,6 +236,7 @@ void CLoadSaveMenu::ChangeToFiles(const CTString &strTitle, ELSSortType eSorting
   pgm->gm_fnmDirectory = strDir;
   pgm->gm_fnmSelected = strSelected;
   pgm->gm_fnmExt = strExt;
+  pgm->gm_bListFromExtras = bListFromExtras;
   pgm->gm_mgNotes.SetText(strNotes);
   pgm->gm_pAfterFileChosen = pCallback;
 
@@ -261,6 +258,7 @@ void CLoadSaveMenu::ChangeToDemos(BOOL bRecord, ELSSortType eSorting,
   pgm->gm_fnmDirectory = ExpandPath::OnDisk("Demos\\");
   pgm->gm_fnmSelected = "";
   pgm->gm_fnmExt = ".dem";
+  pgm->gm_bListFromExtras = FALSE;
 
   if (bRecord) {
     pgm->gm_fnmBaseName = "Demo";
@@ -289,6 +287,7 @@ void CLoadSaveMenu::ChangeToSave(ELSSortType eSorting, const CTString &strDir, c
   pgm->gm_fnmSelected = "";
   pgm->gm_fnmBaseName = strBase;
   pgm->gm_fnmExt = ".sav";
+  pgm->gm_bListFromExtras = FALSE;
   pgm->gm_strSaveDes = strSaveDes;
   pgm->gm_mgNotes.SetText(strNotes);
   pgm->gm_pAfterFileChosen = pCallback;
@@ -311,6 +310,7 @@ void CLoadSaveMenu::ChangeToLoad(BOOL bQuick, ELSSortType eSorting, const CTStri
   pgm->gm_fnmDirectory = ExpandPath::ToUser(strDir, true); // [Cecil] From user data in a mod
   pgm->gm_fnmSelected = "";
   pgm->gm_fnmExt = ".sav";
+  pgm->gm_bListFromExtras = FALSE;
   pgm->gm_mgNotes.SetText(strNotes);
   pgm->gm_pAfterFileChosen = pCallback;
 

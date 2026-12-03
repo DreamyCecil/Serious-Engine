@@ -142,7 +142,8 @@ static BOOL LSLoadPlayerModel(CGameMenu *pgm, const CTString &fnm) {
 
 static void StartPlayerModelLoadMenu(CMenuGadget *pmg) {
   CPlayerProfileMenu &gmProfile = *(CPlayerProfileMenu *)pmg->GetParentMenu();
-  CLoadSaveMenu::ChangeToFiles(TRANS("CHOOSE MODEL"), LSSORT_FILEUP, TRUE, "Models\\Player\\", ".amc", gmProfile.gm_strLastAppearance, "", &LSLoadPlayerModel);
+  CLoadSaveMenu::ChangeToFiles(TRANS("CHOOSE MODEL"), LSSORT_FILEUP, TRUE, "Models\\Player\\", ".amc",
+    gmProfile.gm_strLastAppearance, "", &LSLoadPlayerModel, TRUE);
 };
 
 #define ADD_SELECT_PLAYER_MG( index, mg, mgprev, mgnext, me)\
