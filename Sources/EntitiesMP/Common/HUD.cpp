@@ -298,13 +298,12 @@ static void PrepareColorTransitions( COLOR colFine, COLOR colHigh, COLOR colMedi
 
 
 // calculates shake ammount and color value depanding on value change
-#define SHAKE_TIME (2.0f)
 static COLOR AddShaker( PIX const pixAmmount, INDEX const iCurrentValue, INDEX &iLastValue,
                         FLOAT &tmChanged, FLOAT &fMoverX, FLOAT &fMoverY)
 {
   // update shaking if needed
   fMoverX = fMoverY = 0.0f;
-  const TIME tmNow = _pTimer->GetLerpedCurrentTick();
+  const SECOND tmNow = _pTimer->GetLerpedCurrentTick();
   if( iCurrentValue != iLastValue) {
     iLastValue = iCurrentValue;
     tmChanged = (FLOAT)tmNow;
@@ -312,14 +311,18 @@ static COLOR AddShaker( PIX const pixAmmount, INDEX const iCurrentValue, INDEX &
     // in case of loading (timer got reseted)
     tmChanged = ClampUp( tmChanged, tmNow);
   }
-  
+
+  constexpr TIME tmShakeTime = 2.0;
+
   // no shaker?
-  const TIME tmDelta = ClampDn(tmNow - tmChanged, 0.0); // [Cecil] Down to zero
-  if( tmDelta > SHAKE_TIME) return NONE;
+  const TIME tmDelta = ClampDn(tmNow - (SECOND)tmChanged, 0.0); // [Cecil] Down to zero
+  if (tmDelta > tmShakeTime) return NONE;
+
   // shake, baby shake!
   const FLOAT fAmmount    = _fResolutionScaling * _fCustomScaling * pixAmmount;
-  const FLOAT fMultiplier = (SHAKE_TIME-tmDelta)/SHAKE_TIME *fAmmount;
-  const INDEX iRandomizer = (INDEX)(tmNow*511.0f)*fAmmount*iCurrentValue;
+  const FLOAT fMultiplier = (tmShakeTime - tmDelta) / tmShakeTime * fAmmount;
+  // [Cecil] Round time to 4 seconds and convert to 64-bit integer to avoid overflows of any kind
+  const UQUAD iRandomizer = fmod(tmNow, 4.0) * 511.0 * fAmmount * iCurrentValue;
   const FLOAT fNormRnd1   = (FLOAT)((iRandomizer ^ (iRandomizer>>9)) & 1023) * 0.0009775f;  // 1/1023 - normalized
   const FLOAT fNormRnd2   = (FLOAT)((iRandomizer ^ (iRandomizer>>7)) & 1023) * 0.0009775f;  // 1/1023 - normalized
   fMoverX = (fNormRnd1 -0.5f) * fMultiplier;
@@ -327,7 +330,8 @@ static COLOR AddShaker( PIX const pixAmmount, INDEX const iCurrentValue, INDEX &
   // clamp to adjusted ammount (pixels relative to resolution and HUD scale
   fMoverX = Clamp( fMoverX, -fAmmount, fAmmount);
   fMoverY = Clamp( fMoverY, -fAmmount, fAmmount);
-  if( tmDelta < SHAKE_TIME/3) return C_WHITE;
+
+  if (tmDelta < tmShakeTime / 3) return C_WHITE;
   else return NONE;
 //return FloatToInt(tmDelta*4) & 1 ? C_WHITE : NONE;
 }
