@@ -83,7 +83,7 @@ private:
 
   // Get byte shift inside the chunk ID for the specified "character" of the ID based on the endianness
   static constexpr size_t GetCharShift(size_t i) noexcept {
-    ASSERTMSG(i < 4, "Byte shift is too large for CChunkID");
+    //ASSERTMSG(i < 4, "Byte shift is too large for CChunkID");
     return (SE1_BYTEORDER_LE ? i : (3 - i));
   };
 
