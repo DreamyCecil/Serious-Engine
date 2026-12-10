@@ -127,7 +127,7 @@ static inline PIX PIXCoord(FLOAT f) // (f+0.9999f) or (ceil(f))
 }
 
 
-static inline PIX PIXCoord(FIX16_16 x) { return (PIX)Ceil(x); };
+static inline PIX PIXCoord(FIX16_16 x) { return (SLONG)x.Ceil(); };
 
 
 /*

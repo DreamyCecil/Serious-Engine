@@ -31,11 +31,11 @@ class FixedPoint {
     static constexpr IntType iHalf     = IntType(iOne >> 1);  // Internal representation of "0.5"
 
   public:
-    IntType holder;
+    IntType holder{};
 
   public:
     // Default constructor
-    constexpr FixedPoint() {};
+    constexpr FixedPoint() = default;
 
     // Copy constructor
     constexpr FixedPoint(const MyType &x) { holder = x.holder; };
@@ -62,11 +62,11 @@ class FixedPoint {
     constexpr FixedPoint(IntType iNewHolder, bool bFixedPointDummy) : holder(iNewHolder) {};
 
     // Cast to integer type
-    constexpr operator IntType(void) const { return holder >> iFracSize; };
+    explicit constexpr operator IntType(void) const { return holder >> iFracSize; };
 
     // Cast to float
-    constexpr operator FLOAT(void)  const { return FLOAT((DOUBLE)holder / (DOUBLE)iOne); };
-    constexpr operator DOUBLE(void) const { return (DOUBLE)holder / (DOUBLE)iOne; };
+    explicit constexpr operator FLOAT(void)  const { return FLOAT((DOUBLE)holder / (DOUBLE)iOne); };
+    explicit constexpr operator DOUBLE(void) const { return (DOUBLE)holder / (DOUBLE)iOne; };
 
   public:
     // Negation
@@ -130,7 +130,7 @@ class FixedPoint {
     constexpr bool operator==(MyType x) const { return holder == x.holder; };
     constexpr bool operator!=(MyType x) const { return holder != x.holder; };
 
-  // Rounding and truncation (returns fixed-point with zeroed fraction)
+  // Rounding and truncation
   public:
 
     constexpr MyType Floor(void) const {
@@ -150,21 +150,6 @@ class FixedPoint {
     // Return fixed-point fraction
     constexpr MyType GetFraction(void) const {
       return MyType(holder & iFracMask, true);
-    };
-
-  // Rounding and truncation (returns underlying integer type shifted by the fraction size)
-  public:
-
-    friend constexpr IntType Floor(MyType x) {
-      return x.holder >> iFracSize;
-    };
-
-    friend constexpr IntType Ceil(MyType x) {
-      return (x.holder >> iFracSize) + IntType((x.holder & iFracMask) != 0);
-    };
-
-    friend constexpr IntType Round(MyType x) {
-      return (x.holder >> iFracSize) + IntType((x.holder & iFracMask) >= iHalf);
     };
 
     // Retrieve the integer part and the fractional part (either may be NULL if not needed)

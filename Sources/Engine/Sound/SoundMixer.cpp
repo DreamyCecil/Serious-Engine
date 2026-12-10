@@ -204,8 +204,8 @@ __forceinline void MixOneSample(MixedSample left, MixedSample right, SLONG *pslD
   const sfix16_t fixRFactor(fixRelRightOfs.GetFraction().holder, true);
 
   // Interpolate between samples
-  slLeftSample  = Floor(sfix16_t(slLeftSample)  * (fixOneS - fixLFactor) + sfix16_t(left.slNext)  * fixLFactor);
-  slRightSample = Floor(sfix16_t(slRightSample) * (fixOneS - fixRFactor) + sfix16_t(right.slNext) * fixRFactor);
+  slLeftSample  = (SQUAD)(sfix16_t(slLeftSample)  * (fixOneS - fixLFactor) + sfix16_t(left.slNext)  * fixLFactor);
+  slRightSample = (SQUAD)(sfix16_t(slRightSample) * (fixOneS - fixRFactor) + sfix16_t(right.slNext) * fixRFactor);
 
   // Filter samples
   slLastLeftSample  += ((slLeftSample  - slLastLeftSample)  * slLeftFilter)  >> 15;
@@ -318,8 +318,8 @@ inline void MixAudioChunk(const CSoundData *psd, const UWORD iChannels) {
     }
 
     // [Cecil] Samples go in order of channels, so they should be offset as such
-    const UQUAD iFrameL = Floor(fixRelLeftOfs)  * iChannels;
-    const UQUAD iFrameR = Floor(fixRelRightOfs) * iChannels;
+    const UQUAD iFrameL = (UQUAD)fixRelLeftOfs  * iChannels;
+    const UQUAD iFrameR = (UQUAD)fixRelRightOfs * iChannels;
 
     // Mono: 0 1, 0 1 / Stereo: 0 2, 1 3
     const UQUAD iCurL  = iFrameL;                                         // First sample of current frame
@@ -555,7 +555,7 @@ void MixSound( CSoundObject *pso)
     const ufix16_t fixMaxStep = fixStep + ufix16_t(Abs(fixStepDelta.holder), true);
     const ufix16_t fixFurthest = Max(fixRelLeftOfs, fixRelRightOfs);
     const ufix16_t fixWantedFrames = ufix16_t(ctMixerBufferSize) * fixMaxStep;
-    const ULONG ulWantedFrames = Ceil(fixFurthest + fixWantedFrames) + 1; // +1 extra frame for interpolation in the end
+    const ULONG ulWantedFrames = (UQUAD)(fixFurthest + fixWantedFrames).Ceil() + 1; // +1 extra frame for interpolation in the end
 
     // [Cecil] Reallocate decoder buffer if wanted frames don't fit
     const ULONG ulFrameSize = af.GetBytesPerFrame();
