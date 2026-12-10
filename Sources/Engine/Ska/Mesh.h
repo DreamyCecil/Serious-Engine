@@ -49,30 +49,32 @@ struct ENGINE_API MeshLOD
   CTString mlod_fnSourceFile;// file name of ascii am file, used in Ska studio
 };
 
-struct ENGINE_API MeshVertex
+struct MeshVertex
 {
-  FLOAT x, y, z;
+  FLOAT3D v;
   ULONG dummy; // 16 byte alingment
 };
+static_assert(sizeof(MeshVertex) == 16);
 
-struct ENGINE_API MeshNormal
+struct MeshNormal
 {
-  FLOAT nx, ny, nz;
+  FLOAT3D nv;
   ULONG dummy; // 16 byte alingment
 };
+static_assert(sizeof(MeshNormal) == 16);
 
-struct ENGINE_API MeshUVMap
+struct MeshUVMap
 {
   ULONG muv_iID;
   CStaticArray<struct MeshTexCoord>  muv_aTexCoords; // texture coordinates
 };
 
-struct ENGINE_API MeshTexCoord
+struct MeshTexCoord
 {
   FLOAT u, v;
 };
 
-struct ENGINE_API MeshSurface
+struct MeshSurface
 {
   INDEX msrf_iFirstVertex;
   INDEX msrf_ctVertices;
@@ -85,31 +87,31 @@ struct ENGINE_API MeshSurface
   MeshSurface() : msrf_pShader(NULL) {};
 };
 
-struct ENGINE_API MeshTriangle
+struct MeshTriangle
 {
   INDEX iVertex[3];  
 };
 
-struct ENGINE_API MeshWeightMap
+struct MeshWeightMap
 {
   int mwm_iID;
   CStaticArray<struct MeshVertexWeight> mwm_aVertexWeight; // weight maps
 };
 
-struct ENGINE_API MeshVertexWeight
+struct MeshVertexWeight
 {
   INDEX mww_iVertex;      // absolute index of the vertex this weight refers to
   FLOAT mww_fWeight;      // weight for this bone [0.0 - 1.0]
 };
 
-struct ENGINE_API MeshMorphMap
+struct MeshMorphMap
 {
   INDEX mmp_iID;
   BOOL  mmp_bRelative;
   CStaticArray<struct MeshVertexMorph> mmp_aMorphMap; // Morph maps
 };
 
-struct ENGINE_API MeshVertexMorph
+struct MeshVertexMorph
 {
   INDEX mwm_iVxIndex;      // absolute index of the vertex this weight refers to
   FLOAT mwm_x;

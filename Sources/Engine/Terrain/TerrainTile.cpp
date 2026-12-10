@@ -564,8 +564,8 @@ void CTerrainTile::UpdateQuadTreeNode()
 
   // prepare box that will extract vertices (x and z of old box are allready valid)
   bboxNewBox = qtn.qtn_aabbox;
-  bboxNewBox.minvect(2) = 0;
-  bboxNewBox.maxvect(2) = 65536 * _ptrTerrain->tr_vStretch(2);
+  bboxNewBox.Min(2) = 0;
+  bboxNewBox.Max(2) = 65536 * _ptrTerrain->tr_vStretch(2);
 
   // extract vertices in box
   ExtractPolygonsInBox(_ptrTerrain,bboxNewBox,&pavVertices,&paiIndices,ctVertices,ctIndices);

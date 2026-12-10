@@ -381,13 +381,13 @@ INDEX AreVerticesDiferent(INDEX iCurentIndex, INDEX iLastIndex)
   // check surfaces
   CHECK(_aSortArray[iCurentIndex].sa_iSurfaceIndex,_aSortArray[iLastIndex].sa_iSurfaceIndex);
   // check vertices
-  CHECKF(pMeshLOD->mlod_aVertices[iCurentIndex].y,pMeshLOD->mlod_aVertices[iLastIndex].y);
-  CHECKF(pMeshLOD->mlod_aVertices[iCurentIndex].x,pMeshLOD->mlod_aVertices[iLastIndex].x);
-  CHECKF(pMeshLOD->mlod_aVertices[iCurentIndex].z,pMeshLOD->mlod_aVertices[iLastIndex].z);
+  CHECKF(pMeshLOD->mlod_aVertices[iCurentIndex].v(2), pMeshLOD->mlod_aVertices[iLastIndex].v(2));
+  CHECKF(pMeshLOD->mlod_aVertices[iCurentIndex].v(1), pMeshLOD->mlod_aVertices[iLastIndex].v(1));
+  CHECKF(pMeshLOD->mlod_aVertices[iCurentIndex].v(3), pMeshLOD->mlod_aVertices[iLastIndex].v(3));
   // check normals
-  CHECKF(pMeshLOD->mlod_aNormals[iCurentIndex].ny,pMeshLOD->mlod_aNormals[iLastIndex].ny);
-  CHECKF(pMeshLOD->mlod_aNormals[iCurentIndex].nx,pMeshLOD->mlod_aNormals[iLastIndex].nx);
-  CHECKF(pMeshLOD->mlod_aNormals[iCurentIndex].nz,pMeshLOD->mlod_aNormals[iLastIndex].nz);
+  CHECKF(pMeshLOD->mlod_aNormals[iCurentIndex].nv(2), pMeshLOD->mlod_aNormals[iLastIndex].nv(2));
+  CHECKF(pMeshLOD->mlod_aNormals[iCurentIndex].nv(1), pMeshLOD->mlod_aNormals[iLastIndex].nv(1));
+  CHECKF(pMeshLOD->mlod_aNormals[iCurentIndex].nv(3), pMeshLOD->mlod_aNormals[iLastIndex].nv(3));
   // check uvmaps
   INDEX ctUVMaps = pMeshLOD->mlod_aUVMaps.Count();
   for(INDEX iuvm=0;iuvm<ctUVMaps;iuvm++)

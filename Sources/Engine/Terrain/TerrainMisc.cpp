@@ -67,8 +67,8 @@ static BOOL HitBoundingBox(FLOAT3D &vOrigin, FLOAT3D &vDir, FLOAT3D &vHit, FLOAT
   double origin[NUMDIM], dir[NUMDIM]; /*ray */
   double coord[NUMDIM]; /* hit point */
 
-  minB[0]   = bbox.minvect(1); minB[1] = bbox.minvect(2); minB[2] = bbox.minvect(3);
-  maxB[0]   = bbox.maxvect(1); maxB[1] = bbox.maxvect(2); maxB[2] = bbox.maxvect(3);
+  minB[0]   = bbox.Min(1); minB[1] = bbox.Min(2); minB[2] = bbox.Min(3);
+  maxB[0]   = bbox.Max(1); maxB[1] = bbox.Max(2); maxB[2] = bbox.Max(3);
   origin[0] = vOrigin(1); origin[1] = vOrigin(2); origin[2] = vOrigin(3);
   dir[0]    = vDir(1);    dir[1]    = vDir(2);    dir[2]    = vDir(3);
 
@@ -134,8 +134,8 @@ static BOOL RayHitsAABBox(FLOAT3D &vOrigin, FLOAT3D &vDir, FLOAT3D &vHit, FLOATa
   FLOAT coord[3];
   
 
-  minB[0]   = bbox.minvect(1); minB[1] = bbox.minvect(2); minB[2] = bbox.minvect(3);
-  maxB[0]   = bbox.maxvect(1); maxB[1] = bbox.maxvect(2); maxB[2] = bbox.maxvect(3);
+  minB[0]   = bbox.Min(1); minB[1] = bbox.Min(2); minB[2] = bbox.Min(3);
+  maxB[0]   = bbox.Max(1); maxB[1] = bbox.Max(2); maxB[2] = bbox.Max(3);
   origin[0] = vOrigin(1); origin[1] = vOrigin(2); origin[2] = vOrigin(3);
   dir[0]    = vDir(1);    dir[1]    = vDir(2);    dir[2]    = vDir(3);
 
@@ -295,12 +295,12 @@ Rect ExtractPolygonsInBox(CTerrain *ptrTerrain, const FLOATaabbox3D &bboxExtract
   ASSERT(ptrTerrain!=NULL);
 
   FLOATaabbox3D bbox = bboxExtract;
-  
-  bbox.minvect(1) /= ptrTerrain->tr_vStretch(1);
-  bbox.minvect(3) /= ptrTerrain->tr_vStretch(3);
-  bbox.maxvect(1) /= ptrTerrain->tr_vStretch(1);
-  bbox.maxvect(3) /= ptrTerrain->tr_vStretch(3);
-  
+
+  bbox.Min(1) /= ptrTerrain->tr_vStretch(1);
+  bbox.Min(3) /= ptrTerrain->tr_vStretch(3);
+  bbox.Max(1) /= ptrTerrain->tr_vStretch(1);
+  bbox.Max(3) /= ptrTerrain->tr_vStretch(3);
+
   _avExtVertices.PopAll();
   _aiExtIndices.PopAll();
   _aiExtColors.PopAll();
@@ -308,16 +308,16 @@ Rect ExtractPolygonsInBox(CTerrain *ptrTerrain, const FLOATaabbox3D &bboxExtract
   Rect rc;
   if(!bFixSize) {
     // max vector of bbox in incremented for one, because first vertex is at 0,0,0 in world and in heightmap is at 1,1
-    rc.rc_iLeft   = Clamp((INDEX)(bbox.minvect(1)-0),(INDEX)0,ptrTerrain->tr_pixHeightMapWidth);
-    rc.rc_iTop    = Clamp((INDEX)(bbox.minvect(3)-0),(INDEX)0,ptrTerrain->tr_pixHeightMapHeight);
-    rc.rc_iRight  = Clamp((INDEX)ceil(bbox.maxvect(1)+1),(INDEX)0,ptrTerrain->tr_pixHeightMapWidth);
-    rc.rc_iBottom = Clamp((INDEX)ceil(bbox.maxvect(3)+1),(INDEX)0,ptrTerrain->tr_pixHeightMapHeight);
+    rc.rc_iLeft   = Clamp((INDEX)(bbox.Min(1)-0),(INDEX)0,ptrTerrain->tr_pixHeightMapWidth);
+    rc.rc_iTop    = Clamp((INDEX)(bbox.Min(3)-0),(INDEX)0,ptrTerrain->tr_pixHeightMapHeight);
+    rc.rc_iRight  = Clamp((INDEX)ceil(bbox.Max(1)+1),(INDEX)0,ptrTerrain->tr_pixHeightMapWidth);
+    rc.rc_iBottom = Clamp((INDEX)ceil(bbox.Max(3)+1),(INDEX)0,ptrTerrain->tr_pixHeightMapHeight);
   } else {
     // max vector of bbox in incremented for one, because first vertex is at 0,0,0 in world and in heightmap is at 1,1
-    rc.rc_iLeft   = Clamp((INDEX)(bbox.minvect(1)-0),(INDEX)0,ptrTerrain->tr_pixHeightMapWidth);
-    rc.rc_iTop    = Clamp((INDEX)(bbox.minvect(3)-0),(INDEX)0,ptrTerrain->tr_pixHeightMapHeight);
-    rc.rc_iRight  = Clamp((INDEX)(bbox.maxvect(1)+0),(INDEX)0,ptrTerrain->tr_pixHeightMapWidth);
-    rc.rc_iBottom = Clamp((INDEX)(bbox.maxvect(3)+0),(INDEX)0,ptrTerrain->tr_pixHeightMapHeight);
+    rc.rc_iLeft   = Clamp((INDEX)(bbox.Min(1)-0),(INDEX)0,ptrTerrain->tr_pixHeightMapWidth);
+    rc.rc_iTop    = Clamp((INDEX)(bbox.Min(3)-0),(INDEX)0,ptrTerrain->tr_pixHeightMapHeight);
+    rc.rc_iRight  = Clamp((INDEX)(bbox.Max(1)+0),(INDEX)0,ptrTerrain->tr_pixHeightMapWidth);
+    rc.rc_iBottom = Clamp((INDEX)(bbox.Max(3)+0),(INDEX)0,ptrTerrain->tr_pixHeightMapHeight);
   }
 
   INDEX iStartX = rc.rc_iLeft;
@@ -863,10 +863,10 @@ static Rect GetUpdateRectFromBox(CTerrain *ptrTerrain, FLOATaabbox3D &boxUpdate)
   // Prepare update rect
   FLOAT fSHDiffX = (FLOAT)ptrTerrain->tr_pixHeightMapWidth  / ptrTerrain->GetShadowMapWidth();
   FLOAT fSHDiffZ = (FLOAT)ptrTerrain->tr_pixHeightMapHeight / ptrTerrain->GetShadowMapHeight();
-  rcUpdate.rc_iLeft   = (INDEX)floor((boxUpdate.minvect(1)/ptrTerrain->tr_vStretch(1)) / fSHDiffX);
-  rcUpdate.rc_iRight  = (INDEX)ceil ((boxUpdate.maxvect(1)/ptrTerrain->tr_vStretch(1)) / fSHDiffX);
-  rcUpdate.rc_iTop    = (INDEX)floor((boxUpdate.minvect(3)/ptrTerrain->tr_vStretch(3)) / fSHDiffZ);
-  rcUpdate.rc_iBottom = (INDEX)ceil ((boxUpdate.maxvect(3)/ptrTerrain->tr_vStretch(3)) / fSHDiffZ);
+  rcUpdate.rc_iLeft   = (INDEX)floor((boxUpdate.Min(1)/ptrTerrain->tr_vStretch(1)) / fSHDiffX);
+  rcUpdate.rc_iRight  = (INDEX)ceil ((boxUpdate.Max(1)/ptrTerrain->tr_vStretch(1)) / fSHDiffX);
+  rcUpdate.rc_iTop    = (INDEX)floor((boxUpdate.Min(3)/ptrTerrain->tr_vStretch(3)) / fSHDiffZ);
+  rcUpdate.rc_iBottom = (INDEX)ceil ((boxUpdate.Max(3)/ptrTerrain->tr_vStretch(3)) / fSHDiffZ);
   return rcUpdate;
 }
 
@@ -878,14 +878,14 @@ static FLOATaabbox3D AbsoluteToRelative(const CTerrain *ptrTerrain, const FLOATa
   CEntity *pen = ptrTerrain->tr_penEntity;
   
   #define TRANSPT(x) (x-pen->en_plPlacement.pl_PositionVector) * !pen->en_mRotation
-  bboxRelative  = TRANSPT(FLOAT3D(bbox.minvect(1),bbox.minvect(2),bbox.minvect(3)));
-  bboxRelative |= TRANSPT(FLOAT3D(bbox.minvect(1),bbox.minvect(2),bbox.maxvect(3)));
-  bboxRelative |= TRANSPT(FLOAT3D(bbox.maxvect(1),bbox.minvect(2),bbox.minvect(3)));
-  bboxRelative |= TRANSPT(FLOAT3D(bbox.maxvect(1),bbox.minvect(2),bbox.maxvect(3)));
-  bboxRelative |= TRANSPT(FLOAT3D(bbox.minvect(1),bbox.maxvect(2),bbox.minvect(3)));
-  bboxRelative |= TRANSPT(FLOAT3D(bbox.minvect(1),bbox.maxvect(2),bbox.maxvect(3)));
-  bboxRelative |= TRANSPT(FLOAT3D(bbox.maxvect(1),bbox.maxvect(2),bbox.minvect(3)));
-  bboxRelative |= TRANSPT(FLOAT3D(bbox.maxvect(1),bbox.maxvect(2),bbox.maxvect(3)));
+  bboxRelative  = TRANSPT(FLOAT3D(bbox.Min(1), bbox.Min(2), bbox.Min(3)));
+  bboxRelative |= TRANSPT(FLOAT3D(bbox.Min(1), bbox.Min(2), bbox.Max(3)));
+  bboxRelative |= TRANSPT(FLOAT3D(bbox.Max(1), bbox.Min(2), bbox.Min(3)));
+  bboxRelative |= TRANSPT(FLOAT3D(bbox.Max(1), bbox.Min(2), bbox.Max(3)));
+  bboxRelative |= TRANSPT(FLOAT3D(bbox.Min(1), bbox.Max(2), bbox.Min(3)));
+  bboxRelative |= TRANSPT(FLOAT3D(bbox.Min(1), bbox.Max(2), bbox.Max(3)));
+  bboxRelative |= TRANSPT(FLOAT3D(bbox.Max(1), bbox.Max(2), bbox.Min(3)));
+  bboxRelative |= TRANSPT(FLOAT3D(bbox.Max(1), bbox.Max(2), bbox.Max(3)));
   return bboxRelative;
 }
 
@@ -925,12 +925,12 @@ void UpdateTerrainShadowMap(CTerrain *ptrTerrain, FLOATaabbox3D *pboxUpdate/*=NU
       return;
     }
 
-    boxUpdate.minvect(1) = Clamp(boxUpdate.minvect(1),boxAllTerrain.minvect(1),boxAllTerrain.maxvect(1));
-    boxUpdate.minvect(3) = Clamp(boxUpdate.minvect(3),boxAllTerrain.minvect(3),boxAllTerrain.maxvect(3));
-    boxUpdate.maxvect(1) = Clamp(boxUpdate.maxvect(1),boxAllTerrain.minvect(1),boxAllTerrain.maxvect(1));
-    boxUpdate.maxvect(3) = Clamp(boxUpdate.maxvect(3),boxAllTerrain.minvect(3),boxAllTerrain.maxvect(3));
-    boxUpdate.minvect(2) = boxAllTerrain.minvect(2);
-    boxUpdate.maxvect(2) = boxAllTerrain.maxvect(2);
+    boxUpdate.Min(1) = Clamp(boxUpdate.Min(1), boxAllTerrain.Min(1), boxAllTerrain.Max(1));
+    boxUpdate.Min(3) = Clamp(boxUpdate.Min(3), boxAllTerrain.Min(3), boxAllTerrain.Max(3));
+    boxUpdate.Max(1) = Clamp(boxUpdate.Max(1), boxAllTerrain.Min(1), boxAllTerrain.Max(1));
+    boxUpdate.Max(3) = Clamp(boxUpdate.Max(3), boxAllTerrain.Min(3), boxAllTerrain.Max(3));
+    boxUpdate.Min(2) = boxAllTerrain.Min(2);
+    boxUpdate.Max(2) = boxAllTerrain.Max(2);
   }
 
   _ptrTerrain = ptrTerrain;
@@ -973,8 +973,9 @@ void UpdateTerrainShadowMap(CTerrain *ptrTerrain, FLOATaabbox3D *pboxUpdate/*=NU
           _ctShadowMapUpdates++;
 
           // if light box is inside update box
-          if(boxLight.minvect(1)>=boxUpdate.minvect(1) && boxLight.minvect(3)>boxUpdate.minvect(3) && 
-            boxLight.maxvect(1)<=boxUpdate.maxvect(1) && boxLight.maxvect(3)<=boxUpdate.maxvect(3)) {
+          // [Cecil] 'boxLight.Min(3) > boxUpdate.Min(3)' -> 'boxLight.Min(3) >= boxUpdate.Min(3)' (fixed wrong comparison operator)
+          if (boxLight.Min(1) >= boxUpdate.Min(1) && boxLight.Min(3) >= boxUpdate.Min(3)
+           && boxLight.Max(1) <= boxUpdate.Max(1) && boxLight.Max(3) <= boxUpdate.Max(3)) {
             // Recalculate only light box
             Rect rcLightUpdate = GetUpdateRectFromBox(ptrTerrain,boxLight);
             CalcPointLight(plLight,pls,rcLightUpdate);

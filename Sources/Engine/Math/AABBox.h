@@ -67,10 +67,21 @@ public:
   inline const Vector<Type, iDimensions> Size(void) const;
   /* Get center vector (middle of box). */
   inline const Vector<Type, iDimensions> Center(void) const;
-  /* Get minimal vector (lower left of box). */
-  inline const Vector<Type, iDimensions> &Min(void) const;
-  /* Get maximal vector (upper right of box). */
-  inline const Vector<Type, iDimensions> &Max(void) const;
+
+  // Get minimal vector (lower left of box)
+  constexpr       Vector<Type, iDimensions> &Min(void)       { return minvect; };
+  constexpr const Vector<Type, iDimensions> &Min(void) const { return minvect; };
+
+  constexpr       Type &Min(size_t i)       { return minvect(i); };
+  constexpr const Type &Min(size_t i) const { return minvect(i); };
+
+  // Get maximal vector (upper right of box)
+  constexpr       Vector<Type, iDimensions> &Max(void)       { return maxvect; };
+  constexpr const Vector<Type, iDimensions> &Max(void) const { return maxvect; };
+
+  constexpr       Type &Max(size_t i)       { return maxvect(i); };
+  constexpr const Type &Max(size_t i) const { return maxvect(i); };
+
   /* Check if empty. */
   inline BOOL IsEmpty(void) const;
 
@@ -216,22 +227,6 @@ template<class Type, int iDimensions>
 inline const Vector<Type, iDimensions> AABBox<Type, iDimensions>::Size(void) const {
   // size is difference between min and max vectors
   return maxvect - minvect;
-}
-
-/*
- * Get minimal vector (lower left of box).
- */
-template<class Type, int iDimensions>
-inline const Vector<Type, iDimensions> &AABBox<Type, iDimensions>::Min(void) const {
-  return minvect;
-}
-
-/*
- * Get maximal vector (upper right of box).
- */
-template<class Type, int iDimensions>
-inline const Vector<Type, iDimensions> &AABBox<Type, iDimensions>::Max(void) const {
-  return maxvect;
 }
 
 /* 

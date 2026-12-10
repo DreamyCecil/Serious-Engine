@@ -3125,7 +3125,7 @@ void CModelObject::RenderShadow_View( CRenderModel &rm, const CPlacement3D &plLi
 
   // project object handle so we can calc how it is far away from viewer
   const FLOAT3D vRef = plShadowPlaneObj.ProjectPoint(FLOAT3D(0,0,0)) *rm.rm_mObjectToView +rm.rm_vObjectToView;
-  plShadowPlaneObj.pl_distance += ClampDn( -vRef(3)*0.001f, 0.01f); // move plane towards the viewer a bit to avoid z-fighting
+  plShadowPlaneObj.Offset(ClampDn(-vRef(3) * 0.001f, 0.01f)); // move plane towards the viewer a bit to avoid z-fighting
 
   // get distance from shadow plane to light
   const FLOAT fDl = plShadowPlaneObj.PointDistance(_vLightObj);
@@ -3383,7 +3383,7 @@ void CModelObject::AddSimpleShadow_View( CRenderModel &rm, const FLOAT fIntensit
 
   // project object handle so we can calc how it is far away from viewer
   const FLOAT3D vRef = plShadowPlaneObj.ProjectPoint(FLOAT3D(0,0,0)) *rm.rm_mObjectToView +rm.rm_vObjectToView;
-  plShadowPlaneObj.pl_distance += ClampDn( -vRef(3)*0.001f, 0.01f); // move plane towards the viewer a bit to avoid z-fighting
+  plShadowPlaneObj.Offset(ClampDn(-vRef(3) * 0.001f, 0.01f)); // move plane towards the viewer a bit to avoid z-fighting
 
   // find points on plane nearest to bounding box edges
   FLOAT3D vMin = rm.rm_vObjectMinBB * 1.25f;

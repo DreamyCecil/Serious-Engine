@@ -915,9 +915,7 @@ vert3_array_value
     yyerror("Incorect number of vertices - %d",_ctVertices);
   }
 
-  pMeshLOD->mlod_aVertices[_iVertex].x = $1[0];
-  pMeshLOD->mlod_aVertices[_iVertex].y = $1[1];
-  pMeshLOD->mlod_aVertices[_iVertex].z = $1[2];
+  pMeshLOD->mlod_aVertices[_iVertex].v = FLOAT3D($1[0], $1[1], $1[2]);
   _iVertex++;
 }
 ;
@@ -957,9 +955,7 @@ norm3_array_value
     yyerror("Incorect number of normals - %d",_ctNormals);
   }
 
-  pMeshLOD->mlod_aNormals[_iNormal].nx = $1[0];
-  pMeshLOD->mlod_aNormals[_iNormal].ny = $1[1];
-  pMeshLOD->mlod_aNormals[_iNormal].nz = $1[2];
+  pMeshLOD->mlod_aNormals[_iNormal].nv = { $1[0], $1[1], $1[2] };
   _iNormal++;
 }
 ;

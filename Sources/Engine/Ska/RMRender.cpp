@@ -131,34 +131,34 @@ inline static void MakeIdentityMatrix(Matrix12 &mat)
 }
 
 // transform vector with given matrix
-static void TransformVector(FLOAT3 &v, const Matrix12 &m)
+static void TransformVector(FLOAT3D &v, const Matrix12 &m)
 {
-  float x = v[0];
-  float y = v[1];
-  float z = v[2];
-  v[0] = m[0]*x + m[1]*y + m[ 2]*z + m[ 3];
-  v[1] = m[4]*x + m[5]*y + m[ 6]*z + m[ 7];
-  v[2] = m[8]*x + m[9]*y + m[10]*z + m[11];
+  const FLOAT x = v(1);
+  const FLOAT y = v(2);
+  const FLOAT z = v(3);
+  v(1) = m[0]*x + m[1]*y + m[ 2]*z + m[ 3];
+  v(2) = m[4]*x + m[5]*y + m[ 6]*z + m[ 7];
+  v(3) = m[8]*x + m[9]*y + m[10]*z + m[11];
 }
 void TransformVertex(GFXVertex &v, const Matrix12 &m)
 {
-  float x = v.x;
-  float y = v.y;
-  float z = v.z;
+  const FLOAT x = v.x;
+  const FLOAT y = v.y;
+  const FLOAT z = v.z;
   v.x = m[0]*x + m[1]*y + m[ 2]*z + m[ 3];
   v.y = m[4]*x + m[5]*y + m[ 6]*z + m[ 7];
   v.z = m[8]*x + m[9]*y + m[10]*z + m[11];
 }
 
 // rotate vector with given matrix ( does not translate vector )
-void RotateVector(FLOAT3 &v, const Matrix12 &m)
+void RotateVector(FLOAT3D &v, const Matrix12 &m)
 {
-  float x = v[0];
-  float y = v[1];
-  float z = v[2];
-  v[0] = m[0]*x + m[1]*y + m[ 2]*z;
-  v[1] = m[4]*x + m[5]*y + m[ 6]*z;
-  v[2] = m[8]*x + m[9]*y + m[10]*z;
+  const FLOAT x = v(1);
+  const FLOAT y = v(2);
+  const FLOAT z = v(3);
+  v(1) = m[0]*x + m[1]*y + m[ 2]*z;
+  v(2) = m[4]*x + m[5]*y + m[ 6]*z;
+  v(3) = m[8]*x + m[9]*y + m[10]*z;
 }
 
 // copy one matrix12 to another
@@ -429,8 +429,8 @@ void RM_GetModelVertices( CModelInstance &mi, CStaticStackArray<FLOAT3D> &avVert
       // for each vertex in prepared mesh
       for(INDEX ivtx=0;ivtx<ctvtx;ivtx++) {
         #pragma message(">> Fix this")
-        FLOAT3D vVtx = FLOAT3D(_pavFinalVertices[ivtx].x,_pavFinalVertices[ivtx].y,_pavFinalVertices[ivtx].z);
-        FLOAT3D vNor = FLOAT3D(_panFinalNormals[ivtx].nx,_panFinalNormals[ivtx].ny,_panFinalNormals[ivtx].nz);
+        const FLOAT3D &vVtx = _pavFinalVertices[ivtx].v;
+        const FLOAT3D &vNor = _panFinalNormals[ivtx].nv;
         // add vertex to given vertex array
         avVertices[ivtx+ctvtxGiven] = vVtx+(vNor*fNormalOffset);
       }
@@ -479,17 +479,9 @@ FLOAT RM_TestRayCastHit(CModelInstance &mi, FLOATmatrix3D &mRotation, const FLOA
 				MeshSurface &mshsurf = mshlod.mlod_aSurfaces[isurf];
 				INDEX cttri = mshsurf.msrf_aTriangles.Count();
 				for (int itri=0; itri<cttri;itri++) {
-					FLOAT3D vVertex0(_pavFinalVertices[mshsurf.msrf_aTriangles[itri].iVertex[0]].x,
-													 _pavFinalVertices[mshsurf.msrf_aTriangles[itri].iVertex[0]].y,
-													 _pavFinalVertices[mshsurf.msrf_aTriangles[itri].iVertex[0]].z);
-
-					FLOAT3D vVertex1(_pavFinalVertices[mshsurf.msrf_aTriangles[itri].iVertex[1]].x,
-													 _pavFinalVertices[mshsurf.msrf_aTriangles[itri].iVertex[1]].y,
-													 _pavFinalVertices[mshsurf.msrf_aTriangles[itri].iVertex[1]].z);
-
-					FLOAT3D vVertex2(_pavFinalVertices[mshsurf.msrf_aTriangles[itri].iVertex[2]].x,
-													 _pavFinalVertices[mshsurf.msrf_aTriangles[itri].iVertex[2]].y,
-													 _pavFinalVertices[mshsurf.msrf_aTriangles[itri].iVertex[2]].z);
+					const FLOAT3D &vVertex0 = _pavFinalVertices[mshsurf.msrf_aTriangles[itri].iVertex[0]].v;
+					const FLOAT3D &vVertex1 = _pavFinalVertices[mshsurf.msrf_aTriangles[itri].iVertex[1]].v;
+					const FLOAT3D &vVertex2 = _pavFinalVertices[mshsurf.msrf_aTriangles[itri].iVertex[2]].v;
 
 					FLOATplane3D plTriPlane(vVertex0,vVertex1,vVertex2);
 					FLOAT fDistance0 = plTriPlane.PointDistance(vOrigin);
@@ -619,8 +611,8 @@ void RM_AddSimpleShadow_View(CModelInstance &mi, const FLOAT fIntensity, const F
 
   // project object handle so we can calc how it is far away from viewer
   FLOAT3D vRef = plShadowPlaneObj.ProjectPoint(FLOAT3D(0,0,0));
-  TransformVector(vRef.vector,_mObjToViewStretch);
-  plShadowPlaneObj.pl_distance += ClampDn( -vRef(3)*0.001f, 0.01f); // move plane towards the viewer a bit to avoid z-fighting
+  TransformVector(vRef, _mObjToViewStretch);
+  plShadowPlaneObj.Offset(ClampDn(-vRef(3) * 0.001f, 0.01f)); // move plane towards the viewer a bit to avoid z-fighting
 
   FLOATaabbox3D box;
   mi.GetCurrentColisionBox( box);
@@ -632,10 +624,10 @@ void RM_AddSimpleShadow_View(CModelInstance &mi, const FLOAT fIntensity, const F
   FLOAT3D v01 = plShadowPlaneObj.ProjectPoint(FLOAT3D(vMin(1),vMin(2),vMax(3)));
   FLOAT3D v10 = plShadowPlaneObj.ProjectPoint(FLOAT3D(vMax(1),vMin(2),vMin(3)));
   FLOAT3D v11 = plShadowPlaneObj.ProjectPoint(FLOAT3D(vMax(1),vMin(2),vMax(3)));
-  TransformVector(v00.vector,_mObjToViewStretch);
-  TransformVector(v01.vector,_mObjToViewStretch);
-  TransformVector(v10.vector,_mObjToViewStretch);
-  TransformVector(v11.vector,_mObjToViewStretch);
+  TransformVector(v00, _mObjToViewStretch);
+  TransformVector(v01, _mObjToViewStretch);
+  TransformVector(v10, _mObjToViewStretch);
+  TransformVector(v11, _mObjToViewStretch);
 
   // calc done
   // _pfModelProfile.StopTimer( CModelProfile::PTI_VIEW_SIMP_CALC);
@@ -770,7 +762,7 @@ static void RenderWireframeBox(FLOAT3D vMinVtx, FLOAT3D vMaxVtx, COLOR col)
   vBoxVtxs[6] = FLOAT3D( vMaxVtx(1), vMaxVtx(2), vMaxVtx(3));
   vBoxVtxs[7] = FLOAT3D( vMinVtx(1), vMaxVtx(2), vMaxVtx(3));
 
-  for(INDEX iwx=0;iwx<8;iwx++) TransformVector(vBoxVtxs[iwx].vector,_mObjToViewStretch);
+  for(INDEX iwx=0;iwx<8;iwx++) TransformVector(vBoxVtxs[iwx], _mObjToViewStretch);
 
   // connect vertices into lines of bounding box
   INDEX iBoxLines[12][2];
@@ -902,10 +894,10 @@ static void RenderNormals()
   INDEX ctNormals = _aFinalNormals.Count();
   for(INDEX ivx=0;ivx<ctNormals;ivx++)
   {
-    FLOAT3D vNormal = FLOAT3D(_panFinalNormals[ivx].nx,_panFinalNormals[ivx].ny,_panFinalNormals[ivx].nz);
+    const FLOAT3D &vNormal = _panFinalNormals[ivx].nv;
     // vNormal.Normalize();
-    FLOAT3D vVtx1 = FLOAT3D(_pavFinalVertices[ivx].x,_pavFinalVertices[ivx].y,_pavFinalVertices[ivx].z);
-    FLOAT3D vVtx2 = vVtx1 + (vNormal/5);
+    const FLOAT3D &vVtx1 = _pavFinalVertices[ivx].v;
+    const FLOAT3D vVtx2 = vVtx1 + (vNormal/5);
     _pdp->DrawLine3D(vVtx1,vVtx2,0xFFFFFFFF);
   }
 }
@@ -922,11 +914,11 @@ static void RenderBone(RenBone &rb, COLOR col)
   vRingPt[1] = FLOAT3D( fSize,-fSize,-fSize*2);
   vRingPt[2] = FLOAT3D( fSize, fSize,-fSize*2);
   vRingPt[3] = FLOAT3D(-fSize, fSize,-fSize*2);
-  TransformVector(vBoneEnd.vector,rb.rb_mBonePlacement);
-  TransformVector(vRingPt[0].vector,rb.rb_mBonePlacement);
-  TransformVector(vRingPt[1].vector,rb.rb_mBonePlacement);
-  TransformVector(vRingPt[2].vector,rb.rb_mBonePlacement);
-  TransformVector(vRingPt[3].vector,rb.rb_mBonePlacement);
+  TransformVector(vBoneEnd, rb.rb_mBonePlacement);
+  TransformVector(vRingPt[0], rb.rb_mBonePlacement);
+  TransformVector(vRingPt[1], rb.rb_mBonePlacement);
+  TransformVector(vRingPt[2], rb.rb_mBonePlacement);
+  TransformVector(vRingPt[3], rb.rb_mBonePlacement);
 
   // connect start point of bone with end point
   INDEX il=0;
@@ -1333,7 +1325,7 @@ void RM_BeginRenderingView(CAnyProjection3D &apr, CDrawPort *pdp)
   apr->Prepare();
   // in case of mirror projection, move mirror clip plane a bit father from the mirrored models,
   // so we have less clipping (for instance, player feet)
-  if( apr->pr_bMirror) apr->pr_plMirrorView.pl_distance -= 0.06f; // -0.06 is because entire projection is offseted by +0.05
+  if( apr->pr_bMirror) apr->pr_plMirrorView.Offset(-0.06f); // -0.06 is because entire projection is offseted by +0.05
   _aprProjection = apr;
   _pdp->SetProjection( _aprProjection);
 
@@ -2218,26 +2210,26 @@ static void PrepareMeshForRendering(RenMesh &rmsh, INDEX iSkeletonlod)
           MeshNormal &mnSrc = mlod.mlod_aNormals[vtx];
           MeshVertexMorph &mvmDst = rm.rmp_pmmmMorphMap->mmp_aMorphMap[ivx];
           // blend vertices
-          _aMorphedVtxs[vtx].x += rm.rmp_fFactor*(mvmDst.mwm_x - mvSrc.x);
-          _aMorphedVtxs[vtx].y += rm.rmp_fFactor*(mvmDst.mwm_y - mvSrc.y);
-          _aMorphedVtxs[vtx].z += rm.rmp_fFactor*(mvmDst.mwm_z - mvSrc.z);
+          _aMorphedVtxs[vtx].v(1) += rm.rmp_fFactor*(mvmDst.mwm_x - mvSrc.v(1));
+          _aMorphedVtxs[vtx].v(2) += rm.rmp_fFactor*(mvmDst.mwm_y - mvSrc.v(2));
+          _aMorphedVtxs[vtx].v(3) += rm.rmp_fFactor*(mvmDst.mwm_z - mvSrc.v(3));
           // blend normals
-          _aMorphedNormals[vtx].nx += rm.rmp_fFactor*(mvmDst.mwm_nx - mnSrc.nx);
-          _aMorphedNormals[vtx].ny += rm.rmp_fFactor*(mvmDst.mwm_ny - mnSrc.ny);
-          _aMorphedNormals[vtx].nz += rm.rmp_fFactor*(mvmDst.mwm_nz - mnSrc.nz);
+          _aMorphedNormals[vtx].nv(1) += rm.rmp_fFactor*(mvmDst.mwm_nx - mnSrc.nv(1));
+          _aMorphedNormals[vtx].nv(2) += rm.rmp_fFactor*(mvmDst.mwm_ny - mnSrc.nv(2));
+          _aMorphedNormals[vtx].nv(3) += rm.rmp_fFactor*(mvmDst.mwm_nz - mnSrc.nv(3));
         } else {
           // blend absolute (1-f)*cur + f*dst
           INDEX vtx = rm.rmp_pmmmMorphMap->mmp_aMorphMap[ivx].mwm_iVxIndex;
           MeshVertex &mvSrc = mlod.mlod_aVertices[vtx];
           MeshVertexMorph &mvmDst = rm.rmp_pmmmMorphMap->mmp_aMorphMap[ivx];
           // blend vertices
-          _aMorphedVtxs[vtx].x = (1.0f-rm.rmp_fFactor) * _aMorphedVtxs[vtx].x + rm.rmp_fFactor*mvmDst.mwm_x;
-          _aMorphedVtxs[vtx].y = (1.0f-rm.rmp_fFactor) * _aMorphedVtxs[vtx].y + rm.rmp_fFactor*mvmDst.mwm_y;
-          _aMorphedVtxs[vtx].z = (1.0f-rm.rmp_fFactor) * _aMorphedVtxs[vtx].z + rm.rmp_fFactor*mvmDst.mwm_z;
+          _aMorphedVtxs[vtx].v(1) = (1.0f-rm.rmp_fFactor) * _aMorphedVtxs[vtx].v(1) + rm.rmp_fFactor*mvmDst.mwm_x;
+          _aMorphedVtxs[vtx].v(2) = (1.0f-rm.rmp_fFactor) * _aMorphedVtxs[vtx].v(2) + rm.rmp_fFactor*mvmDst.mwm_y;
+          _aMorphedVtxs[vtx].v(3) = (1.0f-rm.rmp_fFactor) * _aMorphedVtxs[vtx].v(3) + rm.rmp_fFactor*mvmDst.mwm_z;
           // blend normals
-          _aMorphedNormals[vtx].nx = (1.0f-rm.rmp_fFactor) * _aMorphedNormals[vtx].nx + rm.rmp_fFactor*mvmDst.mwm_nx;
-          _aMorphedNormals[vtx].ny = (1.0f-rm.rmp_fFactor) * _aMorphedNormals[vtx].ny + rm.rmp_fFactor*mvmDst.mwm_ny;
-          _aMorphedNormals[vtx].nz = (1.0f-rm.rmp_fFactor) * _aMorphedNormals[vtx].nz + rm.rmp_fFactor*mvmDst.mwm_nz;
+          _aMorphedNormals[vtx].nv(1) = (1.0f-rm.rmp_fFactor) * _aMorphedNormals[vtx].nv(1) + rm.rmp_fFactor*mvmDst.mwm_nx;
+          _aMorphedNormals[vtx].nv(2) = (1.0f-rm.rmp_fFactor) * _aMorphedNormals[vtx].nv(2) + rm.rmp_fFactor*mvmDst.mwm_ny;
+          _aMorphedNormals[vtx].nv(3) = (1.0f-rm.rmp_fFactor) * _aMorphedNormals[vtx].nv(3) + rm.rmp_fFactor*mvmDst.mwm_nz;
         }
       }
     }
@@ -2284,22 +2276,18 @@ static void PrepareMeshForRendering(RenMesh &rmsh, INDEX iSkeletonlod)
         MeshNormal mn = _aMorphedNormals[ivx];
         
         // transform vertex and normal with this weight transform matrix
-        TransformVector((FLOAT3&)mv,mStrTransform);
-        RotateVector((FLOAT3&)mn,mTransform); // Don't stretch normals
+        TransformVector(mv.v, mStrTransform);
+        RotateVector(mn.nv, mTransform); // Don't stretch normals
 
         // Add new values to final vertices
-        _aFinalVtxs[ivx].x += mv.x * vw.mww_fWeight;
-        _aFinalVtxs[ivx].y += mv.y * vw.mww_fWeight;
-        _aFinalVtxs[ivx].z += mv.z * vw.mww_fWeight;
-        _aFinalNormals[ivx].nx += mn.nx * vw.mww_fWeight;
-        _aFinalNormals[ivx].ny += mn.ny * vw.mww_fWeight;
-        _aFinalNormals[ivx].nz += mn.nz * vw.mww_fWeight;
+        _aFinalVtxs[ivx].v += mv.v * vw.mww_fWeight;
+        _aFinalNormals[ivx].nv += mn.nv * vw.mww_fWeight;
       }
     }
     _pavFinalVertices = &_aFinalVtxs[0];
     _panFinalNormals  = &_aFinalNormals[0];
     // mesh is in view space so transform light to view space
-    RotateVector(_vLightDirInView.vector,_mObjToView);
+    RotateVector(_vLightDirInView, _mObjToView);
     // set flag that mesh is in view space
     rmsh.rmsh_bTransToViewSpace = TRUE;
     // reset view matrix bacause model is allready transformed in view space
@@ -2324,20 +2312,16 @@ static void PrepareMeshForRendering(RenMesh &rmsh, INDEX iSkeletonlod)
         MeshVertex &mv = _aMorphedVtxs[ivx];
         MeshNormal &mn = _aMorphedNormals[ivx];
         // Transform vertex
-        TransformVector((FLOAT3&)mv,mStrTransform);
+        TransformVector(mv.v, mStrTransform);
         // Rotate normal
-        RotateVector((FLOAT3&)mn,mTransform);
-        _aFinalVtxs[ivx].x = mv.x;
-        _aFinalVtxs[ivx].y = mv.y;
-        _aFinalVtxs[ivx].z = mv.z;
-        _aFinalNormals[ivx].nx = mn.nx;
-        _aFinalNormals[ivx].ny = mn.ny;
-        _aFinalNormals[ivx].nz = mn.nz;
+        RotateVector(mn.nv, mTransform);
+        _aFinalVtxs[ivx].v = mv.v;
+        _aFinalNormals[ivx].nv = mn.nv;
       }
       _pavFinalVertices = &_aFinalVtxs[0];
       _panFinalNormals  = &_aFinalNormals[0];
       // mesh is in view space so transform light to view space
-      RotateVector(_vLightDirInView.vector,_mObjToView);
+      RotateVector(_vLightDirInView, _mObjToView);
       // set flag that mesh is in view space
       rmsh.rmsh_bTransToViewSpace = TRUE;
       // reset view matrix bacause model is allready transformed in view space
@@ -2357,7 +2341,7 @@ static void PrepareMeshForRendering(RenMesh &rmsh, INDEX iSkeletonlod)
 
       RenModel &rm = _aRenModels[rmsh.rmsh_iRenModelIndex];
       RenBone &rb = _aRenBones[rm.rm_iParentBoneIndex];
-      RotateVector(_vLightDirInView.vector,rb.rb_mBonePlacement);
+      RotateVector(_vLightDirInView, rb.rb_mBonePlacement);
       _pavFinalVertices = &mlod.mlod_aVertices[0];
       _panFinalNormals  = &mlod.mlod_aNormals[0];
       // mark this mesh as in object space
@@ -2445,8 +2429,8 @@ BOOL RM_GetBoneAbsPosition(CModelInstance &mi,INDEX iBoneID, FLOAT3D &vStartPoin
     if(rb.rb_psbBone->sb_iID == iBoneID) {
       vStartPoint = FLOAT3D(0,0,0);
       vEndPoint   = FLOAT3D(0,0,rb.rb_psbBone->sb_fBoneLength);
-      TransformVector(vStartPoint.vector,rb.rb_mBonePlacement);
-      TransformVector(vEndPoint.vector,rb.rb_mBonePlacement);
+      TransformVector(vStartPoint, rb.rb_mBonePlacement);
+      TransformVector(vEndPoint, rb.rb_mBonePlacement);
       ClearRenArrays();
       return TRUE;
     }

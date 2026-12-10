@@ -61,7 +61,7 @@ void BeginModelRenderingView( CAnyProjection3D &prProjection, CDrawPort *pdp)
   prProjection->Prepare();
   // in case of mirror projection, move mirror clip plane a bit father from the mirrored models,
   // so we have less clipping (for instance, player feet)
-  if( prProjection->pr_bMirror) prProjection->pr_plMirrorView.pl_distance -= 0.06f; // -0.06 is because entire projection is offseted by +0.05
+  if (prProjection->pr_bMirror) prProjection->pr_plMirrorView.Offset(-0.06f); // -0.06 is because entire projection is offseted by +0.05
   _aprProjection = prProjection;
   _pdp->SetProjection( _aprProjection);
   // make FPU precision low

@@ -733,8 +733,6 @@ void CSeriousSkaStudioView::OnMouseMove(UINT nFlags, CPoint point)
 
       // set default bone placement
       QVect qvBonePlacement;
-      memset(&qvBonePlacement,0,sizeof(QVect));
-      qvBonePlacement.qRot.q_w = 1;
       // find parent bone of selected model instance
       RenBone rb;
       if(RM_GetRenBoneAbs(*pDoc->m_ModelInstance,pmi->mi_iParentBoneID,rb)) {
@@ -1253,8 +1251,7 @@ void CSeriousSkaStudioView::OnAddChildModelInstance()
   pcmi->mi_iParentBoneID = iParentBoneID;
 
   // reset offset
-  memset(&pcmi->mi_qvOffset,0,sizeof(QVect));
-  pcmi->mi_qvOffset.qRot.q_w = 1;
+  pcmi->mi_qvOffset = QVect();
   // if there is selected model instance ,add as child
   pmiSelected->mi_cmiChildren.Add(pcmi);
   theApp.UpdateRootModelInstance();

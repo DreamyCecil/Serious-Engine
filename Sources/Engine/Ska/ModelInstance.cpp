@@ -121,8 +121,7 @@ CModelInstance::CModelInstance()
   mi_colModelColor = 0xFFFFFFFF;
   mi_aqAnims.aq_Lists.SetAllocationStep(1);
   mi_cmiChildren.SetAllocationStep(1);
-  memset(&mi_qvOffset,0,sizeof(QVect));
-  mi_qvOffset.qRot.q_w = 1;
+  mi_qvOffset = QVect();
   mi_iCurentBBox = -1;
   // set default all frames bbox
 //  mi_cbAllFramesBBox.SetName("All Frames Bounding box");

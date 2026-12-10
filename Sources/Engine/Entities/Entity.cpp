@@ -480,14 +480,14 @@ void CEntity::GetCollisionBoxParameters(INDEX iBox, FLOATaabbox3D &box, INDEX &i
 {
   // if this is ska model
   if(en_RenderType==RT_SKAMODEL || en_RenderType==RT_SKAEDITORMODEL) {
-    box.minvect = GetModelInstance()->GetCollisionBoxMin(iBox);
-    box.maxvect = GetModelInstance()->GetCollisionBoxMax(iBox);
+    box.Min() = GetModelInstance()->GetCollisionBoxMin(iBox);
+    box.Max() = GetModelInstance()->GetCollisionBoxMax(iBox);
     FLOATaabbox3D boxNS = box;
     box.StretchByVector(GetModelInstance()->mi_vStretch);
     iEquality = GetModelInstance()->GetCollisionBoxDimensionEquality(iBox);
   } else {
-    box.minvect = en_pmoModelObject->GetCollisionBoxMin(iBox);
-    box.maxvect = en_pmoModelObject->GetCollisionBoxMax(iBox);
+    box.Min() = en_pmoModelObject->GetCollisionBoxMin(iBox);
+    box.Max() = en_pmoModelObject->GetCollisionBoxMax(iBox);
     box.StretchByVector(en_pmoModelObject->mo_Stretch);
     iEquality = en_pmoModelObject->GetCollisionBoxDimensionEquality(iBox);
   }

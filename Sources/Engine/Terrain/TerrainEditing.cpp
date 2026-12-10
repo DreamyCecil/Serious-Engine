@@ -41,16 +41,16 @@ static FLOATaabbox3D CalculateAABBoxFromRect(CTerrain *ptrTerrain, Rect rcExtrac
   // Get entity that holds this terrain
   CEntity *penEntity = ptrTerrain->tr_penEntity;
 
-  FLOATaabbox3D bboxExtract;
   FLOATaabbox3D bboxAllTerrain;
   ptrTerrain->GetAllTerrainBBox(bboxAllTerrain);
 
-  FLOAT fMinY = bboxAllTerrain.minvect(2);
-  FLOAT fMaxY = bboxAllTerrain.maxvect(2);
+  const FLOAT fMinY = bboxAllTerrain.Min(2);
+  const FLOAT fMaxY = bboxAllTerrain.Max(2);
 
-  bboxExtract.minvect = FLOAT3D(rcExtract.rc_iLeft  * ptrTerrain->tr_vStretch(1),fMinY,rcExtract.rc_iTop    * ptrTerrain->tr_vStretch(3));
-  bboxExtract.maxvect = FLOAT3D(rcExtract.rc_iRight * ptrTerrain->tr_vStretch(1),fMaxY,rcExtract.rc_iBottom * ptrTerrain->tr_vStretch(3));
-  return bboxExtract;
+  return FLOATaabbox3D(
+    FLOAT3D(rcExtract.rc_iLeft  * ptrTerrain->tr_vStretch(1),fMinY,rcExtract.rc_iTop    * ptrTerrain->tr_vStretch(3)),
+    FLOAT3D(rcExtract.rc_iRight * ptrTerrain->tr_vStretch(1),fMaxY,rcExtract.rc_iBottom * ptrTerrain->tr_vStretch(3))
+  );;
 }
 
 // Find if there are any tiles in given rect that are not in lowest nor in highest lod without using TT_NO_LODING flag
@@ -138,16 +138,16 @@ void ShowSelectionInternal(CTerrain *ptrTerrain, Rect &rcExtract, CTextureData *
   bboxSelection   |= FLOAT3D(rcSelection.rc_iRight, 0, rcSelection.rc_iBottom);
 
   // Stretch selection box
-  bboxSelection.minvect(1) *= ptrTerrain->tr_vStretch(1);
-  bboxSelection.minvect(3) *= ptrTerrain->tr_vStretch(3);
-  bboxSelection.maxvect(1) *= ptrTerrain->tr_vStretch(1);
-  bboxSelection.maxvect(3) *= ptrTerrain->tr_vStretch(3);
+  bboxSelection.Min(1) *= ptrTerrain->tr_vStretch(1);
+  bboxSelection.Min(3) *= ptrTerrain->tr_vStretch(3);
+  bboxSelection.Max(1) *= ptrTerrain->tr_vStretch(1);
+  bboxSelection.Max(3) *= ptrTerrain->tr_vStretch(3);
 
   // Set selection box height
   FLOATaabbox3D bboxAllTerrain;
   ptrTerrain->GetAllTerrainBBox(bboxAllTerrain);
-  bboxSelection.minvect(2) = bboxAllTerrain.minvect(2);
-  bboxSelection.maxvect(2) = bboxAllTerrain.maxvect(2);
+  bboxSelection.Min(2) = bboxAllTerrain.Min(2);
+  bboxSelection.Max(2) = bboxAllTerrain.Max(2);
 
   GFXVertex *pavVertices;
   INDEX     *paiIndices;

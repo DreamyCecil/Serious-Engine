@@ -31,8 +31,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 struct QVect
 {
-  FLOAT3D vPos;
-  FLOATquat3D qRot;
+  FLOAT3D vPos{0, 0, 0};
+  FLOATquat3D qRot{1, 0, 0, 0};
 };
 
 struct ENGINE_API SkeletonLOD

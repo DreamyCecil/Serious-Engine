@@ -154,7 +154,7 @@ ENGINE_API void MatrixMultiply(Matrix12 &c,const Matrix12 &m, const Matrix12 &n)
 ENGINE_API void MatrixMultiplyCP(Matrix12 &c,const Matrix12 &m, const Matrix12 &n);
 ENGINE_API void MatrixTranspose(Matrix12 &r, const Matrix12 &m);
 ENGINE_API void TransformVertex(GFXVertex &v, const Matrix12 &m);
-ENGINE_API void RotateVector(FLOAT3 &v, const Matrix12 &m);
+ENGINE_API void RotateVector(FLOAT3D &v, const Matrix12 &m);
 
 // model flags
 ENGINE_API void RM_SetFlags(ULONG ulNewFlags);

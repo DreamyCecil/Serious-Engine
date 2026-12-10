@@ -72,13 +72,6 @@ constexpr UBYTE MAX_UBYTE = 0xFF;
   classname::classname(const classname &c) { ASSERT(FALSE); };            \
   classname &classname::operator=(const classname &c){ ASSERT(FALSE); return *this; }; 
 
-// standard angles
-constexpr FLOAT ANGLE_0   =   0.0f;
-constexpr FLOAT ANGLE_90  =  90.0f;
-constexpr FLOAT ANGLE_180 = 180.0f;
-constexpr FLOAT ANGLE_270 = 270.0f;
-constexpr FLOAT ANGLE_360 = 360.0f;
-
 // you need <stddef.h> for this!
 #define structptr(structure, member, ptr) \
 ( (struct structure *) ( ((UBYTE *)(ptr)) - \
@@ -116,6 +109,13 @@ typedef double SECOND;
 #define CLR_CLRF(clrref) ( ((clrref & 0x000000ff) << 24) | \
                            ((clrref & 0x0000ff00) <<  8) | \
                            ((clrref & 0x00ff0000) >>  8))
+
+// standard angles
+constexpr FLOAT ANGLE_0   =   0.0f;
+constexpr FLOAT ANGLE_90  =  90.0f;
+constexpr FLOAT ANGLE_180 = 180.0f;
+constexpr FLOAT ANGLE_270 = 270.0f;
+constexpr FLOAT ANGLE_360 = 360.0f;
 
 // z-buffer depth constants
 constexpr FLOAT ZBUF_FRONT = 0.0f;

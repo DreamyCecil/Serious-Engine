@@ -1606,8 +1606,7 @@ void CTerrain::UpdateQuadTree()
     for(INDEX iqtn=qtl.qtl_iFirstNode;iqtn<ctqtn;iqtn++) {
       QuadTreeNode &qtn = tr_aqtnQuadTreeNodes[iqtn];
       // trash qtn box
-      qtn.qtn_aabbox.maxvect = FLOAT3D(-1,-1,-1);
-      qtn.qtn_aabbox.minvect = FLOAT3D( 1, 1, 1);
+      qtn.qtn_aabbox.SetToNormalizedEmpty();
 
       // for each child of qtn
       for(INDEX ichild=0;ichild<4;ichild++) {

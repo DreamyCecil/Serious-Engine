@@ -61,7 +61,7 @@ void DoSpecularLayer(INDEX iSpeculaTexture,INDEX iSpecularColor)
     const FLOAT fRz = vLightDir(3) - 2*vNot(3)*fNL;
 
     FLOAT3D fRV = FLOAT3D(fRx,fRy,fRz);
-    RotateVector(fRV.vector,mObjToView);
+    RotateVector(fRV, mObjToView);
     // map reflected vector to texture
     const FLOAT f1oFM = 0.5f / sqrt(2+2*fRV(3));  // was 2*sqrt(2+2*fRVz)
     ptcUVMap[ivx].s = fRV(1)*f1oFM +0.5f;
@@ -124,7 +124,7 @@ void DoReflectionLayer(INDEX iReflectionTexture,INDEX iReflectionColor,BOOL bFul
   for(INDEX ivx=0;ivx<ctVertices;ivx++) {
     // reflect light vector around vertex normal in object space
     FLOAT3D vNor = FLOAT3D(paNormals[ivx].nx,paNormals[ivx].ny,paNormals[ivx].nz);
-    RotateVector(vNor.vector,mObjToAbs);
+    RotateVector(vNor, mObjToAbs);
 
     // reflect viewer around normal
     const FLOAT fNV  = vNor(1)*vViewer(1) + vNor(2)*vViewer(2) + vNor(3)*vViewer(3);

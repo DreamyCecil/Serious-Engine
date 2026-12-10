@@ -208,8 +208,8 @@ static BOOL HitAABBox(const FLOAT3D &vOrigin, const FLOAT3D &vTarget, FLOAT3D &v
                       FLOAT3D &vHitEnd, const FLOATaabbox3D &bbox) 
 {
   const FLOAT3D vDir = (vTarget - vOrigin).Normalize();
-  const FLOAT3D vMin = bbox.minvect;
-  const FLOAT3D vMax = bbox.maxvect;
+  const FLOAT3D &vMin = bbox.Min();
+  const FLOAT3D &vMax = bbox.Max();
   FLOAT3D vBeginCandidatePlane;
   FLOAT3D vEndCandidatePlane;
   FLOAT3D vBeginTDistance;
