@@ -26,6 +26,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include <Engine/Base/Lists.h>
 #include <Engine/Base/Synchronization.h>
+#include <Engine/Math/Functions.h>
 
 // [Cecil] Timer value units (nanoseconds) in one second
 const SQUAD _llTimerValueSecondLen = SQUAD(1e9);
@@ -186,33 +187,32 @@ public:
 ENGINE_API extern CTimer *_pTimer;
 
 // [Cecil] Convert seconds to in-game ticks, rounded to the nearest integer
-inline TICK SecToTicks(SECOND tm) {
-  const SECOND fAddToRound = (tm < 0.0 ? -0.5 : 0.5);
-  return static_cast<TICK>(floor(tm * (SECOND)CTimer::TickRate + fAddToRound));
+constexpr TICK SecToTicks(SECOND tm) {
+  return static_cast<TICK>(ConstExprRound(tm * (SECOND)CTimer::TickRate));
 };
 
-// [Cecil] Convert seconds to in-game ticks, rounded down to the nearest integer
+// [Cecil] Convert seconds to in-game ticks, rounded down to the nearest integer (towards 0)
 // It cuts off any remaining fraction after multiplying seconds by the tickrate if the time didn't match any tick
 // Use SecToTicks() to eliminate any potential float imprecision that would result in one less tick than intended
-inline TICK SecToTicksDn(SECOND tm) {
+constexpr TICK SecToTicksDn(SECOND tm) {
   // Round down regardless of the sign (up towards 0, if negative)
   const SECOND tmTicks = tm * (SECOND)CTimer::TickRate;
-  return static_cast<TICK>(tmTicks < 0 ? ceil(tmTicks) : floor(tmTicks));
+  return static_cast<TICK>(tmTicks < 0 ? ConstExprCeil(tmTicks) : ConstExprFloor(tmTicks));
 };
 
-// [Cecil] Convert seconds to in-game ticks, rounded up to the nearest integer
+// [Cecil] Convert seconds to in-game ticks, rounded up to the nearest integer (away from 0)
 // It is rounded up in order to preserve the smallest possible amount of extra delay that there may be,
 // otherwise the time might end up being the same and cause inconsistencies during specific comparisons
-inline TICK SecToTicksUp(SECOND tm) {
+constexpr TICK SecToTicksUp(SECOND tm) {
   // Round up regardless of the sign (down towards -INF, if negative)
   const SECOND tmTicks = tm * (SECOND)CTimer::TickRate;
-  return static_cast<TICK>(tmTicks < 0 ? floor(tmTicks) : ceil(tmTicks));
+  return static_cast<TICK>(tmTicks < 0 ? ConstExprFloor(tmTicks) : ConstExprCeil(tmTicks));
 };
 
 // [Cecil] Convert in-game ticks to seconds
 // The resulting time may not be the most correct due to the float value imprecision with larger numbers
 // but it's still better than rounding to the nearest second if the ticks are divided before the conversion
-inline TIME TicksToSec(TICK tck) {
+constexpr TIME TicksToSec(TICK tck) {
   return static_cast<TIME>(static_cast<SECOND>(tck) * CTimer::TickQuantum);
 };
 
