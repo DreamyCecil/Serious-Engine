@@ -46,9 +46,9 @@ constexpr SLONG MAX_SLONG = 0x7FFFFFFFL;
 constexpr SWORD MAX_SWORD = 0x7FFF;
 constexpr SBYTE MAX_SBYTE = 0x7F;
 
-constexpr SLONG MIN_SLONG = 0x80000000L;
-constexpr SWORD MIN_SWORD = 0x8000;
-constexpr SBYTE MIN_SBYTE = 0x80;
+constexpr SLONG MIN_SLONG = SLONG(0x80000000L);
+constexpr SWORD MIN_SWORD = SWORD(0x8000);
+constexpr SBYTE MIN_SBYTE = SBYTE(0x80);
 
 constexpr ULONG MIN_ULONG = 0x00000000UL;
 constexpr UWORD MIN_UWORD = 0x0000;
@@ -311,7 +311,7 @@ template<class Type> class CStaticStackArray;
 template<class Type> class CStaticArrayIterator;
 template<class Type> class CLinearAllocator;
 template<class Type> class CDynamicContainer;
-template<class Type, int iRows, int iColumns> class Matrix;
+template<class Type> class Matrix3D;
 template<class Type, int iDimensions> class AABBox;
 template<class Type, int iDimensions> class Vector;
 template<class Type, int iDimensions> class Plane;
@@ -353,12 +353,8 @@ typedef OBBox<FLOAT>            FLOATobbox3D;
 typedef OBBox<DOUBLE>           DOUBLEobbox3D;
 
 // matrices
-typedef Matrix<PIX, 2, 2>       PIXmatrix2D;
-typedef Matrix<PIX, 3, 3>       PIXmatrix3D;
-typedef Matrix<ANGLE, 3, 3>     ANGLEmatrix3D;
-typedef Matrix<FLOAT, 2, 2>     FLOATmatrix2D;
-typedef Matrix<FLOAT, 3, 3>     FLOATmatrix3D;
-typedef Matrix<DOUBLE, 3, 3>    DOUBLEmatrix3D;
+typedef Matrix3D<FLOAT>  FLOATmatrix3D;
+typedef Matrix3D<DOUBLE> DOUBLEmatrix3D;
 typedef FLOAT Matrix12[12];
 
 // quaternions

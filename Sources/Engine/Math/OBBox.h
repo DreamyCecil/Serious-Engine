@@ -48,7 +48,7 @@ public:
     Type tSize0, Type tSize1, Type tSize2);
   /* Constructor from axis aligned box and placement. */
   inline OBBox(const AABBox<Type, 3> &aabbox, 
-    const Vector<Type, 3> &vPos, const Matrix<Type, 3, 3> &mRot);
+    const Vector<Type, 3> &vPos, const Matrix3D<Type> &mRot);
   /* Constructor from axis aligned box without placement. */
   inline OBBox(const AABBox<Type, 3> &aabbox);
 
@@ -82,7 +82,7 @@ inline OBBox<Type>::OBBox() {
 /* Constructor from axis aligned box and placement. */
 template<class Type>
 inline OBBox<Type>::OBBox(const AABBox<Type, 3> &aabbox, 
-  const Vector<Type, 3> &vPos, const Matrix<Type, 3, 3> &mRot)
+  const Vector<Type, 3> &vPos, const Matrix3D<Type> &mRot)
 {
   // translate and rotate the center
   box_vO = aabbox.Center()*mRot+vPos;

@@ -75,8 +75,8 @@ public:
   inline Plane<Type, iDimensions> operator-(const Vector<Type, iDimensions> &vector2) const;
   inline Plane<Type, iDimensions> &operator-=(const Vector<Type, iDimensions> &vector2);
   // multiplication by a square matrix (sides swapped -- see implementation for notes)
-  inline Plane<Type, iDimensions> &operator*=(const Matrix<Type, iDimensions, iDimensions> &matrix2);
-  Plane<Type, iDimensions> operator*(const Matrix<Type, iDimensions, iDimensions> &matrix2) const;
+  inline Plane<Type, iDimensions> &operator*=(const Matrix3D<Type> &matrix2);
+  Plane<Type, iDimensions> operator*(const Matrix3D<Type> &matrix2) const;
 };
 
 // inline functions implementation
@@ -287,12 +287,12 @@ inline Plane<Type, iDimensions> Plane<Type, iDimensions>::operator-(const Vector
 // NOTE: The matrix should have been on the left side of the vector, but the template syntax 
 // wouldn't allow that.
 template<class Type, int iDimensions>
-inline Plane<Type, iDimensions> &Plane<Type, iDimensions>::operator*=(const Matrix<Type, iDimensions, iDimensions> &matrix2) {
+inline Plane<Type, iDimensions> &Plane<Type, iDimensions>::operator*=(const Matrix3D<Type> &matrix2) {
   (*static_cast<Vector<Type, iDimensions> *>(this))*=matrix2;
   return *this;
 }
 template<class Type, int iDimensions>
-inline Plane<Type, iDimensions> Plane<Type, iDimensions>::operator*(const Matrix<Type, iDimensions, iDimensions> &matrix2) const {
+inline Plane<Type, iDimensions> Plane<Type, iDimensions>::operator*(const Matrix3D<Type> &matrix2) const {
   return Plane<Type, iDimensions>(*this)*=matrix2;
 }
 

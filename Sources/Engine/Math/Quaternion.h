@@ -41,9 +41,9 @@ public:
   inline Type Eps(Type value) const;
 
   // conversion to matrix
-  void ToMatrix(Matrix<Type, 3, 3> &m) const;
+  void ToMatrix(Matrix3D<Type> &m) const;
   // conversion from matrix
-  void FromMatrix(Matrix<Type, 3, 3> &m);
+  void FromMatrix(Matrix3D<Type> &m);
 
   // conversion to/from axis-angle
   void FromAxisAngle(const Vector<Type, 3> &n, Type a);
@@ -299,7 +299,7 @@ void Quaternion<Type>::FromEuler(const Vector<Type, 3> &a)
 
 // conversion to matrix
 template<class Type>
-void Quaternion<Type>::ToMatrix(Matrix<Type, 3, 3> &m) const
+void Quaternion<Type>::ToMatrix(Matrix3D<Type> &m) const
 {
   Type xx = 2*q_x*q_x; Type xy = 2*q_x*q_y; Type xz = 2*q_x*q_z;
   Type yy = 2*q_y*q_y; Type yz = 2*q_y*q_z; Type zz = 2*q_z*q_z;
@@ -312,7 +312,7 @@ void Quaternion<Type>::ToMatrix(Matrix<Type, 3, 3> &m) const
 
 // conversion from matrix
 template<class Type>
-void Quaternion<Type>::FromMatrix(Matrix<Type, 3, 3> &m)
+void Quaternion<Type>::FromMatrix(Matrix3D<Type> &m)
 {
     Type trace = m(1,1)+m(2,2)+m(3,3);
     Type root;

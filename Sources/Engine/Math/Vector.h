@@ -73,8 +73,8 @@ public:
   __forceinline Vector<Type, iDimensions> &operator/=(const Type scalar);
   __forceinline Vector<Type, iDimensions> operator/(const Type scalar) const;
   // multiplication by a square matrix (sides swapped -- see implementation for notes)
-  __forceinline Vector<Type, iDimensions> &operator*=(const Matrix<Type, iDimensions, iDimensions> &matrix2);
-  __forceinline Vector<Type, iDimensions> operator*(const Matrix<Type, iDimensions, iDimensions> &matrix2) const;
+  __forceinline Vector<Type, 3> &operator*=(const Matrix3D<Type> &matrix2);
+  __forceinline Vector<Type, 3> operator*(const Matrix3D<Type> &matrix2) const;
   // scalar product - dot product, inner product
   __forceinline Type operator%(const Vector<Type, iDimensions> &vector2) const;
   // vector product - cross product, outer product
@@ -447,44 +447,21 @@ __forceinline Vector<Type, iDimensions> Vector<Type, iDimensions>::operator/(con
  */
 // NOTE: The matrix should have been on the left side of the vector, but the template syntax wouldn't allow that.
 
-template<> __forceinline
-Vector<DOUBLE,3> Vector<DOUBLE,3>::operator*(const Matrix<DOUBLE,3,3> &matrix2) const
-{
-  Vector<DOUBLE,3> result;
-  result(1) = matrix2(1,1) * (*this)(1) + matrix2(1,2) * (*this)(2) + matrix2(1,3) * (*this)(3);
-  result(2) = matrix2(2,1) * (*this)(1) + matrix2(2,2) * (*this)(2) + matrix2(2,3) * (*this)(3);
-  result(3) = matrix2(3,1) * (*this)(1) + matrix2(3,2) * (*this)(2) + matrix2(3,3) * (*this)(3);
-  return result;
-}
-
-template<> __forceinline
-Vector<FLOAT,3> Vector<FLOAT,3>::operator*(const Matrix<FLOAT,3,3> &matrix2) const
-{
-  Vector<FLOAT,3> result;
-  result(1) = matrix2(1,1) * (*this)(1) + matrix2(1,2) * (*this)(2) + matrix2(1,3) * (*this)(3);
-  result(2) = matrix2(2,1) * (*this)(1) + matrix2(2,2) * (*this)(2) + matrix2(2,3) * (*this)(3);
-  result(3) = matrix2(3,1) * (*this)(1) + matrix2(3,2) * (*this)(2) + matrix2(3,3) * (*this)(3);
-  return result;
-}
-
 template<class Type, int iDimensions>
-__forceinline Vector<Type, iDimensions> &Vector<Type, iDimensions>::operator*=(const Matrix<Type, iDimensions, iDimensions> &matrix2)
+__forceinline Vector<Type, 3> &Vector<Type, iDimensions>::operator*=(const Matrix3D<Type> &matrix2)
 {
   (*this) = (*this) * matrix2;
   return *this;
 }
 
 template<class Type, int iDimensions>
-__forceinline Vector<Type, iDimensions> Vector<Type, iDimensions>::operator*(const Matrix<Type, iDimensions, iDimensions> &matrix2) const
+__forceinline Vector<Type, 3> Vector<Type, iDimensions>::operator*(const Matrix3D<Type> &matrix2) const
 {
-  ASSERT( iDimensions!=3);  // 3 is optimized special case 
-  Vector<Type, iDimensions> result;
-  for(int iRow=1; iRow<=iDimensions; iRow++) {
-    result(iRow) = (Type)0;
-    for(int s=1; s<=iDimensions; s++) {
-      result(iRow) += matrix2(iRow, s) * (*this)(s);
-    }
-  }
+  static_assert(iDimensions == 3); 
+  Vector<Type, 3> result;
+  result(1) = matrix2(1,1) * (*this)(1) + matrix2(1,2) * (*this)(2) + matrix2(1,3) * (*this)(3);
+  result(2) = matrix2(2,1) * (*this)(1) + matrix2(2,2) * (*this)(2) + matrix2(2,3) * (*this)(3);
+  result(3) = matrix2(3,1) * (*this)(1) + matrix2(3,2) * (*this)(2) + matrix2(3,3) * (*this)(3);
   return result;
 }
 

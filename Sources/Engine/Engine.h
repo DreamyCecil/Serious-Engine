@@ -26,7 +26,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <string.h>
 #include <stddef.h>
 #include <time.h>
-#include <math.h>
 #include <search.h>   // for qsort
 #include <float.h>    // for FPU control
 
