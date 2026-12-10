@@ -42,21 +42,21 @@ typedef  int64_t SQUAD;
 // [Cecil] Platform-specific types
 #include <Engine/OS/PlatformTypes.h>
 
-#define MAX_SLONG ((SLONG)0x7FFFFFFFL)
-#define MAX_SWORD ((SWORD)0x7FFF)
-#define MAX_SBYTE ((SBYTE)0x7F)
+constexpr SLONG MAX_SLONG = 0x7FFFFFFFL;
+constexpr SWORD MAX_SWORD = 0x7FFF;
+constexpr SBYTE MAX_SBYTE = 0x7F;
 
-#define MIN_SLONG ((SLONG)0x80000000L)
-#define MIN_SWORD ((SWORD)0x8000)
-#define MIN_SBYTE ((SBYTE)0x80)
+constexpr SLONG MIN_SLONG = 0x80000000L;
+constexpr SWORD MIN_SWORD = 0x8000;
+constexpr SBYTE MIN_SBYTE = 0x80;
 
-#define MIN_ULONG ((ULONG)0x00000000L)
-#define MIN_UWORD ((UWORD)0x0000)
-#define MIN_UBYTE ((UBYTE)0x00)
+constexpr ULONG MIN_ULONG = 0x00000000UL;
+constexpr UWORD MIN_UWORD = 0x0000;
+constexpr UBYTE MIN_UBYTE = 0x00;
 
-#define MAX_ULONG ((ULONG)0xFFFFFFFFL)
-#define MAX_UWORD ((UWORD)0xFFFF)
-#define MAX_UBYTE ((UBYTE)0xFF)
+constexpr ULONG MAX_ULONG = 0xFFFFFFFFUL;
+constexpr UWORD MAX_UWORD = 0xFFFF;
+constexpr UBYTE MAX_UBYTE = 0xFF;
 
 #define FALSE 0
 #define TRUE  1
@@ -73,11 +73,11 @@ typedef  int64_t SQUAD;
   classname &classname::operator=(const classname &c){ ASSERT(FALSE); return *this; }; 
 
 // standard angles
-#define ANGLE_0    (  0.0f)
-#define ANGLE_90   ( 90.0f)
-#define ANGLE_180  (180.0f)
-#define ANGLE_270  (270.0f)
-#define ANGLE_360  (360.0f)
+constexpr FLOAT ANGLE_0   =   0.0f;
+constexpr FLOAT ANGLE_90  =  90.0f;
+constexpr FLOAT ANGLE_180 = 180.0f;
+constexpr FLOAT ANGLE_270 = 270.0f;
+constexpr FLOAT ANGLE_360 = 360.0f;
 
 // you need <stddef.h> for this!
 #define structptr(structure, member, ptr) \
@@ -118,30 +118,30 @@ typedef double SECOND;
                            ((clrref & 0x00ff0000) >>  8))
 
 // z-buffer depth constants
-#define ZBUF_FRONT  (0.0f)
-#define ZBUF_BACK   (1.0f)
+constexpr FLOAT ZBUF_FRONT = 0.0f;
+constexpr FLOAT ZBUF_BACK  = 1.0f;
 
 // alpha factor constants
-#define CT_OPAQUE      MAX_UBYTE
-#define CT_TRANSPARENT MIN_UBYTE
+constexpr UBYTE CT_OPAQUE      = MAX_UBYTE;
+constexpr UBYTE CT_TRANSPARENT = MIN_UBYTE;
 
 // line types (masks)
-#define _FULL_	   0xFFFFFFFF
-#define _SYMMET16_ 0xFF88FF88
-#define _SYMMET32_ 0xFFFF0180
-#define _POINT_    0xAAAAAAAA
+constexpr ULONG _FULL_     = 0xFFFFFFFFUL;
+constexpr ULONG _SYMMET16_ = 0xFF88FF88UL;
+constexpr ULONG _SYMMET32_ = 0xFFFF0180UL;
+constexpr ULONG _POINT_    = 0xAAAAAAAAUL;
 
-#define _DOT2_	   0xCCCCCCCC
-#define _DOT4_	   0xF0F0F0F0
-#define _DOT8_	   0xFF00FF00
-#define _DOT16_    0xFFFF0000
+constexpr ULONG _DOT2_     = 0xCCCCCCCCUL;
+constexpr ULONG _DOT4_     = 0xF0F0F0F0UL;
+constexpr ULONG _DOT8_     = 0xFF00FF00UL;
+constexpr ULONG _DOT16_    = 0xFFFF0000UL;
 
-#define _TY31_	   0xEEEEEEEE
-#define _TY62_	   0xFCFCFCFC
-#define _TY124_    0xFFF0FFF0
-#define _TY13_	   0x88888888
-#define _TY26_	   0xC0C0C0C0
-#define _TY412_    0xF000F000
+constexpr ULONG _TY31_     = 0xEEEEEEEEUL;
+constexpr ULONG _TY62_     = 0xFCFCFCFCUL;
+constexpr ULONG _TY124_    = 0xFFF0FFF0UL;
+constexpr ULONG _TY13_     = 0x88888888UL;
+constexpr ULONG _TY26_     = 0xC0C0C0C0UL;
+constexpr ULONG _TY412_    = 0xF000F000UL;
 
 // some mexels constants
 #define MAX_MEX_LOG2 10
@@ -156,20 +156,20 @@ typedef double SECOND;
 #define ARRAYCOUNT(array) (sizeof(array)/sizeof((array)[0]))
 
 // sound volume constants
-#define SL_VOLUME_MIN (0.0f)
-#define SL_VOLUME_MAX (4.0f)
+constexpr FLOAT SL_VOLUME_MIN = 0.0f;
+constexpr FLOAT SL_VOLUME_MAX = 4.0f;
 
-inline DOUBLE FLOATtoDOUBLE(const FLOAT f) { return DOUBLE(f); }
-inline FLOAT DOUBLEtoFLOAT(const DOUBLE d) { return FLOAT(d);  }
+constexpr DOUBLE FLOATtoDOUBLE(FLOAT f) { return static_cast<DOUBLE>(f); }
+constexpr FLOAT DOUBLEtoFLOAT(DOUBLE d) { return static_cast<FLOAT>(d); }
 
-inline float UpperLimit(float x) { return +3E38f; }
-inline float LowerLimit(float x) { return -3E38f; }
-inline double UpperLimit(double x) { return +1E308; }
-inline double LowerLimit(double x) { return -1E308; }
-inline SLONG UpperLimit(SLONG x) { return MAX_SLONG; }
-inline SLONG LowerLimit(SLONG x) { return MIN_SLONG; }
-inline SWORD UpperLimit(SWORD x) { return MAX_SWORD; }
-inline SWORD LowerLimit(SWORD x) { return MIN_SWORD; }
+constexpr FLOAT UpperLimit(FLOAT x) { return +3E38f; }
+constexpr FLOAT LowerLimit(FLOAT x) { return -3E38f; }
+constexpr DOUBLE UpperLimit(DOUBLE x) { return +1E308; }
+constexpr DOUBLE LowerLimit(DOUBLE x) { return -1E308; }
+constexpr SLONG UpperLimit(SLONG x) { return MAX_SLONG; }
+constexpr SLONG LowerLimit(SLONG x) { return MIN_SLONG; }
+constexpr SWORD UpperLimit(SWORD x) { return MAX_SWORD; }
+constexpr SWORD LowerLimit(SWORD x) { return MIN_SWORD; }
 
 // class predeclarations
 class CAnimData;

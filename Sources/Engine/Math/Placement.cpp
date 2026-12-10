@@ -138,11 +138,11 @@ void CPlacement3D::Lerp(const CPlacement3D &pl0, const CPlacement3D &pl1, FLOAT 
 {
   // lerp the position
   pl_PositionVector(1) =
-    LerpFLOAT(pl0.pl_PositionVector(1), pl1.pl_PositionVector(1), fFactor);
+    ::Lerp(pl0.pl_PositionVector(1), pl1.pl_PositionVector(1), fFactor);
   pl_PositionVector(2) =
-    LerpFLOAT(pl0.pl_PositionVector(2), pl1.pl_PositionVector(2), fFactor);
+    ::Lerp(pl0.pl_PositionVector(2), pl1.pl_PositionVector(2), fFactor);
   pl_PositionVector(3) =
-    LerpFLOAT(pl0.pl_PositionVector(3), pl1.pl_PositionVector(3), fFactor);
+    ::Lerp(pl0.pl_PositionVector(3), pl1.pl_PositionVector(3), fFactor);
 
   // lerp the orientation
   pl_OrientationAngle(1) =
