@@ -152,17 +152,17 @@ template<class Type, int iDimensions>
 __forceinline Type Vector<Type, iDimensions>::Length(void) const {
   // [Cecil] Specialized length of 2D and 3D vectors
   if constexpr (iDimensions == 2) {
-    return static_cast<Type>(sqrt(static_cast<DOUBLE>(vector[0] * vector[0] + vector[1] * vector[1])));
+    return static_cast<Type>(std::sqrt(static_cast<DOUBLE>(vector[0] * vector[0] + vector[1] * vector[1])));
 
   } else if constexpr (iDimensions == 3) {
-    return static_cast<Type>(sqrt(static_cast<DOUBLE>(vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2])));
+    return static_cast<Type>(std::sqrt(static_cast<DOUBLE>(vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2])));
 
   } else {
     Type result{0};
     for (int i = 0; i < iDimensions; i++) {
       result += vector[i] * vector[i];
     }
-    return static_cast<Type>(sqrt(static_cast<DOUBLE>(result)));
+    return static_cast<Type>(std::sqrt(static_cast<DOUBLE>(result)));
   }
 };
 

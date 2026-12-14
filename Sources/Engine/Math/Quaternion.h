@@ -21,8 +21,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #endif
 
 #include <Engine/Base/Assert.h>
-
-#include <cmath>
+#include <Engine/Math/Functions.h>
 
 // Template class for quaternion of arbitrary precision
 template<class Type>
@@ -141,8 +140,9 @@ public:
   // Transcendental functions
   friend inline Quaternion<Type> Exp(const Quaternion<Type> &q) {
     const DOUBLE fAngle = std::sqrt(static_cast<DOUBLE>(q.q_x * q.q_x + q.q_y * q.q_y + q.q_z * q.q_z));
-    const DOUBLE fSin = Sin(fAngle);
-    const DOUBLE fCos = Cos(fAngle);
+    // [Cecil] NOTE: Not the same as Sin() & Cos(), which operate in degrees
+    const DOUBLE fSin = std::sin(fAngle);
+    const DOUBLE fCos = std::cos(fAngle);
 
     if (Abs(fSin) < 0.001) {
       return { static_cast<Type>(fCos), q.q_x, q.q_y, q.q_z };
@@ -160,8 +160,9 @@ public:
 
   friend inline Quaternion<Type> Log(const Quaternion<Type> &q) {
     if (Abs(q.q_w) < Type{1}) {
-      const DOUBLE fAngle = ACos(static_cast<DOUBLE>(q.q_w));
-      const DOUBLE fSin   = Sin(fAngle);
+      // [Cecil] NOTE: Not the same as ACos() & Sin(), which operate in degrees
+      const DOUBLE fAngle = std::acos(static_cast<DOUBLE>(q.q_w));
+      const DOUBLE fSin   = std::sin(fAngle);
 
       if (Abs(fSin) >= 0.001) {
         const DOUBLE fRatio = fAngle / fSin;
@@ -203,12 +204,13 @@ inline Quaternion<Type> Slerp(TypeFactor tT, const Quaternion<Type> &q1, const Q
 
   if (1.0 - fCos > 0.001) {
     // Standard case (slerp)
-    const DOUBLE fAngle = ACos(fCos);
-    const DOUBLE fSin   = Sin(fAngle);
-    fF1 = Sin((1.0 - fFactor) * fAngle) / fSin;
-    fF2 = Sin(fFactor * fAngle) / fSin;
+    // [Cecil] NOTE: Not the same as ACos() & Sin(), which operate in degrees
+    const DOUBLE fAngle = std::acos(fCos);
+    const DOUBLE fSin   = std::sin(fAngle);
+    fF1 = std::sin((1.0 - fFactor) * fAngle) / fSin;
+    fF2 = std::sin(fFactor * fAngle) / fSin;
 
-  } else {        
+  } else {
     // Linear interpolation
     fF1 = 1.0 - fFactor;
     fF2 = fFactor;
@@ -310,19 +312,20 @@ inline void Quaternion<Type>::ToMatrix(Matrix3D<Type> &m) const {
 // Axis-angle conversion
 template<class Type>
 inline void Quaternion<Type>::FromAxisAngle(const Vector<Type, 3> &n, Type a) {
-  const DOUBLE fSin = Sin(static_cast<DOUBLE>(a) * 0.5);
-  const DOUBLE fCos = Cos(static_cast<DOUBLE>(a) * 0.5);
-  q_x = n(1) * fSin;
-  q_y = n(2) * fSin;
-  q_z = n(3) * fSin;
-  q_w = fCos;
+  // [Cecil] NOTE: Not the same as Sin() & Cos(), which operate in degrees
+  const Type tSin = std::sin(a / 2);
+  const Type tCos = std::cos(a / 2);
+  q_x = n(1) * tSin;
+  q_y = n(2) * tSin;
+  q_z = n(3) * tSin;
+  q_w = tCos;
 };
 
 template<class Type>
 inline void Quaternion<Type>::ToAxisAngle(Vector<Type, 3> &n, Type &a) const {
   const DOUBLE fCos = static_cast<DOUBLE>(q_w);
   const DOUBLE fSin = std::sqrt(1.0 - fCos * fCos);
-  a = static_cast<Type>(2.0 * ACos(fCos));
+  a = static_cast<Type>(2.0 * std::acos(fCos)); // [Cecil] NOTE: Not the same as ACos(), which operates in degrees
 
   // If angle is not zero
   if (Abs(fSin) >= 0.001) {
