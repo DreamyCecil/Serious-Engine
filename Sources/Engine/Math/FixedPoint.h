@@ -19,12 +19,12 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 // Template for fixed-point arithmetic; redesigned to support any integer type (including unsigned)
 // and dynamic width of the integer part based on the width of the fractional part
 template<typename IntType, int iFrac>
-class FixedPoint {
+class [[nodiscard]] FixedPoint {
   private:
-    typedef FixedPoint<IntType, iFrac> MyType;
+    using MyType = FixedPoint<IntType, iFrac>;
 
   public:
-    typedef IntType Type;
+    using Type = IntType;
     static constexpr int iFracSize = iFrac; // Fraction size in bits
     static constexpr IntType iOne      = IntType(1) << iFrac; // Internal representation of "1.0"
     static constexpr IntType iFracMask = IntType(iOne - 1);   // Mask that covers the fraction bits

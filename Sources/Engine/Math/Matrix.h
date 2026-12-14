@@ -52,8 +52,8 @@ public:
   constexpr void Diagonal(const Vector<Type, 3> &v);
 
   // get main vectors of matrix
-  inline Vector<Type, 3> GetRow(size_t iRow) const;
-  inline Vector<Type, 3> GetColumn(size_t iColumn) const;
+  constexpr Vector<Type, 3> GetRow(size_t iRow) const;
+  constexpr Vector<Type, 3> GetColumn(size_t iColumn) const;
 
 public:
   // Make a transposed matrix
@@ -86,6 +86,10 @@ public:
   };
 };
 
+// [Cecil] Sanity checks
+static_assert(sizeof(FLOATmatrix3D) == 36);
+static_assert(sizeof(DOUBLEmatrix3D) == 72);
+
 // Set matrix main diagonal
 template<class Type>
 constexpr void Matrix3D<Type>::Diagonal(Type x) {
@@ -112,7 +116,7 @@ constexpr void Matrix3D<Type>::Diagonal(const Vector<Type, 3> &v) {
 };
 
 template<class Type>
-inline Vector<Type, 3> Matrix3D<Type>::GetRow(size_t iRow) const {
+constexpr Vector<Type, 3> Matrix3D<Type>::GetRow(size_t iRow) const {
   return Vector<Type, 3>(
     matrix[iRow - 1][0],
     matrix[iRow - 1][1],
@@ -121,7 +125,7 @@ inline Vector<Type, 3> Matrix3D<Type>::GetRow(size_t iRow) const {
 };
 
 template<class Type>
-inline Vector<Type, 3> Matrix3D<Type>::GetColumn(size_t iColumn) const {
+constexpr Vector<Type, 3> Matrix3D<Type>::GetColumn(size_t iColumn) const {
   return Vector<Type, 3>(
     matrix[0][iColumn - 1],
     matrix[1][iColumn - 1],

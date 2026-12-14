@@ -6,17 +6,17 @@
 #endif
 
 // mirror a position vector by a given plane
-inline void ReflectPositionVectorByPlane(const FLOATplane3D &plPlane, FLOAT3D &vPoint)
+constexpr void ReflectPositionVectorByPlane(const FLOATplane3D &plPlane, FLOAT3D &vPoint)
 {
   vPoint-=((FLOAT3D &)plPlane)*(2*plPlane.PointDistance(vPoint));
 }
 // mirror a direction vector by a given plane
-inline void ReflectDirectionVectorByPlane(const FLOATplane3D &plPlane, FLOAT3D &vDirection)
+constexpr void ReflectDirectionVectorByPlane(const FLOATplane3D &plPlane, FLOAT3D &vDirection)
 {
   vDirection-=((FLOAT3D &)plPlane)*(2*(((FLOAT3D &)plPlane)%vDirection));
 }
 // mirror a rotation matrix by a given plane
-inline void ReflectRotationMatrixByPlane_cols(const FLOATplane3D &plPlane, FLOATmatrix3D &m)
+constexpr void ReflectRotationMatrixByPlane_cols(const FLOATplane3D &plPlane, FLOATmatrix3D &m)
 { // reflect columns vectors
     FLOAT3D vX(m(1,1),m(2,1),m(3,1));
     FLOAT3D vY(m(1,2),m(2,2),m(3,2));
@@ -30,7 +30,7 @@ inline void ReflectRotationMatrixByPlane_cols(const FLOATplane3D &plPlane, FLOAT
     m(2,1) = vX(2); m(2,2) = vY(2); m(2,3) = vZ(2);
     m(3,1) = vX(3); m(3,2) = vY(3); m(3,3) = vZ(3);
 }
-inline void ReflectRotationMatrixByPlane_rows(const FLOATplane3D &plPlane, FLOATmatrix3D &m)
+constexpr void ReflectRotationMatrixByPlane_rows(const FLOATplane3D &plPlane, FLOATmatrix3D &m)
 { // reflect row vectors
     FLOAT3D vX(m(1,1),m(1,2),m(1,3));
     FLOAT3D vY(m(2,1),m(2,2),m(2,3));
@@ -46,21 +46,21 @@ inline void ReflectRotationMatrixByPlane_rows(const FLOATplane3D &plPlane, FLOAT
 }
 
 // get component of a vector parallel to given reference vector
-static inline void GetParallelComponent(
+constexpr void GetParallelComponent(
   const FLOAT3D &vFull, const FLOAT3D &vReference, FLOAT3D &vParallel)
 {
   vParallel = vReference*(vFull%vReference);
 }
 
 // get component of a vector normal to given reference vector
-static inline void GetNormalComponent(
+constexpr void GetNormalComponent(
   const FLOAT3D &vFull, const FLOAT3D &vReference, FLOAT3D &vNormal)
 {
   vNormal = vFull-vReference*(vFull%vReference);
 }
 
 // get components of a vector parallel and normal to given reference vector
-static inline void GetParallelAndNormalComponents(
+constexpr void GetParallelAndNormalComponents(
   const FLOAT3D &vFull, const FLOAT3D &vReference, FLOAT3D &vParallel, FLOAT3D &vNormal)
 {
   vParallel = vReference*(vFull%vReference);

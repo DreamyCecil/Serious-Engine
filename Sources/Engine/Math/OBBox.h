@@ -1,4 +1,5 @@
-/* Copyright (c) 2002-2012 Croteam Ltd. 
+/* Copyright (c) 2002-2012 Croteam Ltd.
+   Copyright (c) 2026 Dreamy Cecil
 This program is free software; you can redistribute it and/or modify
 it under the terms of version 2 of the GNU General Public License as published by
 the Free Software Foundation
@@ -25,262 +26,257 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <Engine/Math/Plane.h>
 #include <Engine/Math/OBBox.h>
 
-/*
- * Template for oriented bounding box of arbitrary type in 3D
- */
+// Template for oriented bounding box of arbitrary type in 3D space
 template<class Type>
-class OBBox {
-// implementation:
-public:
-  Vector<Type, 3> box_vO;          // center of the box
-  Vector<Type, 3> box_avAxis[3];   // axis direction vectors
-  Type box_atSize[3];              // size on each of the axis (in both directions)
-
-  /* Clear to normalized empty bounding box. */
-  inline void SetToNormalizedEmpty(void);
-// interface:
-public:
-  /* Default constructor. */
-  inline OBBox(void);
-  /* Constructor from components. */
-  inline OBBox(const Vector<Type, 3> &vO,
-    const Vector<Type, 3> &vAxis0, const Vector<Type, 3> &vAxis1, const Vector<Type, 3> &vAxis2,
-    Type tSize0, Type tSize1, Type tSize2);
-  /* Constructor from axis aligned box and placement. */
-  inline OBBox(const AABBox<Type, 3> &aabbox, 
-    const Vector<Type, 3> &vPos, const Matrix3D<Type> &mRot);
-  /* Constructor from axis aligned box without placement. */
-  inline OBBox(const AABBox<Type, 3> &aabbox);
-
-  // classify box with respect to a plane
-  inline Type TestAgainstPlane(const Plane<Type, 3> &pl) const;
-  // check if two boxes intersect/touch
-  inline BOOL HasContactWith(const OBBox<Type> &boxB) const;
-
-  /* Check if empty. */
-  inline BOOL IsEmpty(void) const;
-};
-
-/*
- * Clear to normalized empty bounding box.
- */
-template<class Type>
-inline void OBBox<Type>::SetToNormalizedEmpty(void) {
-  for ( int i=0; i<3; i++ ) {
-    box_atSize[i] = LowerLimit(Type(0));
-  }
-}
-
-/*
- * Constructor for empty bounding box.
- */
-template<class Type>
-inline OBBox<Type>::OBBox() {
-  SetToNormalizedEmpty();
-}
-
-/* Constructor from axis aligned box and placement. */
-template<class Type>
-inline OBBox<Type>::OBBox(const AABBox<Type, 3> &aabbox, 
-  const Vector<Type, 3> &vPos, const Matrix3D<Type> &mRot)
+class [[nodiscard]] OBBox
 {
-  // translate and rotate the center
-  box_vO = aabbox.Center()*mRot+vPos;
-  // extracted orientation from the rotation matrix
-  box_avAxis[0](1) = mRot(1,1); box_avAxis[0](2) = mRot(2,1); box_avAxis[0](3) = mRot(3,1);
-  box_avAxis[1](1) = mRot(1,2); box_avAxis[1](2) = mRot(2,2); box_avAxis[1](3) = mRot(3,2);
-  box_avAxis[2](1) = mRot(1,3); box_avAxis[2](2) = mRot(2,3); box_avAxis[2](3) = mRot(3,3);
+private:
+  using MyVec = Vector<Type, 3>;
 
-  // get sizes from obbox sizes
-  box_atSize[0] = aabbox.Size()(1)*0.5f;
-  box_atSize[1] = aabbox.Size()(2)*0.5f;
-  box_atSize[2] = aabbox.Size()(3)*0.5f;
-}
-/* Constructor from axis aligned box without placement. */
-template<class Type>
-inline OBBox<Type>::OBBox(const AABBox<Type, 3> &aabbox)
-{
-  box_vO = aabbox.Center();
-  box_avAxis[0] = Vector<Type, 3>(1,0,0);
-  box_avAxis[1] = Vector<Type, 3>(0,1,0);
-  box_avAxis[2] = Vector<Type, 3>(0,0,1);
-  box_atSize[0] = aabbox.Size()(1)*0.5f;
-  box_atSize[1] = aabbox.Size()(2)*0.5f;
-  box_atSize[2] = aabbox.Size()(3)*0.5f;
-}
+protected:
+  MyVec box_vO;        // Center of the box
+  MyVec box_avAxis[3]; // Axis direction vectors (i.e. rows of a 3D rotation matrix)
+  MyVec box_vSize;     // Size of each axis in both directions
 
-/* Constructor from components. */
-template<class Type>
-inline OBBox<Type>::OBBox(const Vector<Type, 3> &vO,
-  const Vector<Type, 3> &vAxis0, const Vector<Type, 3> &vAxis1, const Vector<Type, 3> &vAxis2,
-  Type tSize0, Type tSize1, Type tSize2) {
-  box_vO = vO;
-  box_avAxis[0] = vAxis0; box_avAxis[1] = vAxis1; box_avAxis[2] = vAxis2;
-  box_atSize[0] = tSize0; box_atSize[1] = tSize1; box_atSize[2] = tSize2;
-};
+public:
+  // Default constructor for an empty/invalid box
+  constexpr OBBox(void) {
+    SetToNormalizedEmpty();
+  };
 
-/*
- * Check if empty.
- */
-template<class Type>
-inline BOOL OBBox<Type>::IsEmpty(void) const {
-  // if any dimension is empty, it is empty
-  for ( int i=0; i<3; i++ ) {
-    if (box_atSize[i] < Type(0)) {
-      return TRUE;
+  // Constructor from components
+  constexpr OBBox(const MyVec &vO, const MyVec &vAxis0, const MyVec &vAxis1, const MyVec &vAxis2, const MyVec &vSize);
+
+  // Constructor from an axis-aligned bounding box and a placement
+  constexpr OBBox(const AABBox<Type, 3> &box, const MyVec &vPos, const Matrix3D<Type> &mRot);
+
+  // Constructor from an axis-aligned bounding without placement
+  constexpr OBBox(const AABBox<Type, 3> &box);
+
+  // Clear to normalized empty bounding box
+  constexpr void SetToNormalizedEmpty(void) {
+    for (int i = 1; i <= 3; i++) {
+      box_vSize(i) = LowerLimit(Type{});
     }
-  }
-  // otherwise, it is not empty
-  return FALSE;
-}
+  };
 
-// classify a box with respect to a plane
+  // [Cecil] Get center of the box
+  constexpr const MyVec &GetCenter(void) const { return box_vO; };
+
+  // [Cecil] Get specific row of axis directions (corresponds to each index in box_vSize, i.e. 1-3 and not 0-2)
+  constexpr const MyVec &GetAxisRow(size_t i) const { return box_avAxis[i - 1]; };
+
+  // [Cecil] Get axis sizes
+  constexpr const MyVec &GetSize(void) const { return box_vSize; };
+
+  // Check if the box is empty
+  constexpr bool IsEmpty(void) const;
+
+  // Classify a box with respect to a plane
+  constexpr int TestAgainstPlane(const Plane<Type, 3> &pl) const;
+
+  // Check if two boxes intersect/touch using the Separating Axis Theorem
+  constexpr bool HasContactWith(const OBBox<Type> &boxB) const;
+};
+
+// [Cecil] Sanity checks
+static_assert(sizeof(FLOATobbox3D) == 60);
+static_assert(sizeof(DOUBLEobbox3D) == 120);
+
+// Constructor from components
 template<class Type>
-inline Type OBBox<Type>::TestAgainstPlane(const Plane<Type, 3> &pl) const
-{
-  // project each axis to the plane normal
-  Type tNX = ((const Vector<Type,3> &)pl)%box_avAxis[0];
-  Type tNY = ((const Vector<Type,3> &)pl)%box_avAxis[1];
-  Type tNZ = ((const Vector<Type,3> &)pl)%box_avAxis[2];
-  // calculate overall size of the box along the plane normal
-  Type tSize = Abs(tNX*box_atSize[0]) + Abs(tNY*box_atSize[1]) + Abs(tNZ*box_atSize[2]);
-  // get distance of the center from the plane
-  Type tCenterD = pl.PointDistance(box_vO);
+constexpr OBBox<Type>::OBBox(const MyVec &vO, const MyVec &vAxis0, const MyVec &vAxis1, const MyVec &vAxis2, const MyVec &vSize) {
+  box_vO = vO;
+  box_avAxis[0] = vAxis0;
+  box_avAxis[1] = vAxis1;
+  box_avAxis[2] = vAxis2;
+  box_vSize = vSize;
+};
 
-  // if the center is further front than box's size
-  if (tCenterD>tSize) {
-    // completely in front                     `
-    return Type(1);
-  // if the center is further back than box's size
-  } else if (tCenterD<-tSize) {
-    // completely back
-    return Type(-1);
-  // otherwise, it touches the plane
+// Constructor from an axis-aligned bounding box and a placement
+template<class Type>
+constexpr OBBox<Type>::OBBox(const AABBox<Type, 3> &box, const MyVec &vPos, const Matrix3D<Type> &mRot) {
+  // Translate and rotate the center
+  box_vO = box.Center() * mRot + vPos;
+
+  // Copy orientation from the rotation matrix
+  box_avAxis[0](1) = mRot(1, 1); box_avAxis[0](2) = mRot(2, 1); box_avAxis[0](3) = mRot(3, 1);
+  box_avAxis[1](1) = mRot(1, 2); box_avAxis[1](2) = mRot(2, 2); box_avAxis[1](3) = mRot(3, 2);
+  box_avAxis[2](1) = mRot(1, 3); box_avAxis[2](2) = mRot(2, 3); box_avAxis[2](3) = mRot(3, 3);
+
+  // Get sizes from the center point
+  box_vSize = box.Size() * 0.5f;
+};
+
+// Constructor from an axis-aligned bounding without placement
+template<class Type>
+constexpr OBBox<Type>::OBBox(const AABBox<Type, 3> &box) {
+  box_vO = box.Center();
+  box_avAxis[0] = { 1, 0, 0 };
+  box_avAxis[1] = { 0, 1, 0 };
+  box_avAxis[2] = { 0, 0, 1 };
+  box_vSize = box.Size() * 0.5f;
+};
+
+// Check if the box is empty
+template<class Type>
+constexpr bool OBBox<Type>::IsEmpty(void) const {
+  // Any negative size means that it's empty
+  for (int i = 1; i <= 3; i++) {
+    if (box_vSize(i) < Type{0}) return true;
+  }
+
+  return false;
+};
+
+// Classify a box with respect to a plane
+template<class Type>
+constexpr int OBBox<Type>::TestAgainstPlane(const Plane<Type, 3> &pl) const {
+  // Project each axis to the plane normal
+  const Type tNX = static_cast<const MyVec &>(pl) % box_avAxis[0];
+  const Type tNY = static_cast<const MyVec &>(pl) % box_avAxis[1];
+  const Type tNZ = static_cast<const MyVec &>(pl) % box_avAxis[2];
+
+  // Calculate overall size of the box along the plane normal
+  const Type tSize = Abs(tNX * box_vSize(1)) + Abs(tNY * box_vSize(2)) + Abs(tNZ * box_vSize(3));
+
+  // Get distance of the center point from the plane
+  const Type tCenterD = pl.PointDistance(box_vO);
+
+  // If the center point is further front than the box's size
+  if (tCenterD > tSize) {
+    return +1; // Completely in front
+
+  // If the center point is further back than the box's size
+  } else if (tCenterD < -tSize) {
+    return -1; // Completely behind
+
   } else {
-    return Type(0);
+    return 0; // Otherwise, touches the plane
   }
-}
+};
 
-// check if two boxes intersect/touch
-// using the separating axes theorem
+// Check if two boxes intersect/touch using the Separating Axis Theorem
 template<class Type>
-inline BOOL OBBox<Type>::HasContactWith(const OBBox<Type> &boxB) const
-{
+constexpr bool OBBox<Type>::HasContactWith(const OBBox<Type> &boxB) const {
   const OBBox<Type> &boxA = *this;
 
-  // find offset in abs space
-  Vector<Type, 3> vOffAbs = boxB.box_vO - boxA.box_vO;
-  // rotate offset to A space
-  Type vOffA[3] = {
-    vOffAbs%boxA.box_avAxis[0], 
-    vOffAbs%boxA.box_avAxis[1],
-    vOffAbs%boxA.box_avAxis[2]};
+  // Find offset in absolute space
+  const MyVec vOffAbs = boxB.box_vO - boxA.box_vO;
 
-  // calculate rotation matrix from B to A
+  // Rotate offset to A space
+  const Type vOffA[3] = {
+    vOffAbs % boxA.box_avAxis[0],
+    vOffAbs % boxA.box_avAxis[1],
+    vOffAbs % boxA.box_avAxis[2],
+  };
+
+  // Calculate rotation matrix from B to A
   Type mR[3][3];
-  {for(INDEX i=0; i<3; i++) {
-    {for(INDEX j=0; j<3; j++) {
-      mR[i][j] = boxA.box_avAxis[i]%boxB.box_avAxis[j]; 
-    }}
-  }}
+  Type mRAbs[3][3]; // [Cecil] Precalculated matrix with absolute values
+
+  for (int iRow = 0; iRow < 3; iRow++) {
+    for (int iCol = 0; iCol < 3; iCol++) {
+      mR[iRow][iCol] = boxA.box_avAxis[iRow] % boxB.box_avAxis[iCol];
+      mRAbs[iRow][iCol] = Abs(mR[iRow][iCol]);
+    }
+  }
 
   Type tRa, tRb, tT;
+  int i;
 
-  // check each axis of A
-  {for(INDEX i=0; i<3; i++ ) {
-    tRa = boxA.box_atSize[i];
-    tRb = boxB.box_atSize[0]*Abs(mR[i][0]) + boxB.box_atSize[1]*Abs(mR[i][1]) + boxB.box_atSize[2]*Abs(mR[i][2]);
-    tT = Abs( vOffA[i] );
-    if (tT>tRa+tRb) return FALSE;
-  }}
+  // Check each axis of A
+  for (i = 0; i < 3; i++) {
+    tRa = boxA.box_vSize(i + 1);
+    tRb = boxB.box_vSize(1) * mRAbs[i][0] + boxB.box_vSize(2) * mRAbs[i][1] + boxB.box_vSize(3) * mRAbs[i][2];
+    tT = Abs(vOffA[i]);
+    if (tT > tRa + tRb) return false;
+  }
 
-  // check each axis of B
-  {for(INDEX i=0; i<3; i++ ) {
-    tRa = boxA.box_atSize[0]*Abs(mR[0][i]) + boxA.box_atSize[1]*Abs(mR[1][i]) + boxA.box_atSize[2]*Abs(mR[2][i]);
-    tRb = boxB.box_atSize[i];
-    tT = Abs( vOffA[0]*mR[0][i] + vOffA[1]*mR[1][i] + vOffA[2]*mR[2][i] );
-    if (tT>tRa+tRb) return FALSE;
-  }}
+  // Check each axis of B
+  for (i = 0; i < 3; i++) {
+    tRa = boxA.box_vSize(1) * mRAbs[0][i] + boxA.box_vSize(2) * mRAbs[1][i] + boxA.box_vSize(3) * mRAbs[2][i];
+    tRb = boxB.box_vSize(i + 1);
+    tT = Abs(vOffA[0] * mR[0][i] + vOffA[1] * mR[1][i] + vOffA[2] * mR[2][i]);
+    if (tT > tRa + tRb) return false;
+  }
 
-  // check A0 x B0
-  tRa = boxA.box_atSize[1]*Abs(mR[2][0]) + boxA.box_atSize[2]*Abs(mR[1][0]);
-  tRb = boxB.box_atSize[1]*Abs(mR[0][2]) + boxB.box_atSize[2]*Abs(mR[0][1]);
+  // Check A0 x B0
+  tRa = boxA.box_vSize(2) * mRAbs[2][0] + boxA.box_vSize(3) * mRAbs[1][0];
+  tRb = boxB.box_vSize(2) * mRAbs[0][2] + boxB.box_vSize(3) * mRAbs[0][1];
   tT =  Abs( vOffA[2]*mR[1][0] - vOffA[1]*mR[2][0] );
-  if(tT>tRa+tRb) return FALSE;
+  if (tT > tRa + tRb) return false;
   
-  // check A0 x B1
-  tRa = boxA.box_atSize[1]*Abs(mR[2][1]) + boxA.box_atSize[2]*Abs(mR[1][1]);
-  tRb = boxB.box_atSize[0]*Abs(mR[0][2]) + boxB.box_atSize[2]*Abs(mR[0][0]);
-  tT = Abs( vOffA[2]*mR[1][1] - vOffA[1]*mR[2][1] );
-  if(tT>tRa+tRb) return FALSE;
+  // Check A0 x B1
+  tRa = boxA.box_vSize(2) * mRAbs[2][1] + boxA.box_vSize(3) * mRAbs[1][1];
+  tRb = boxB.box_vSize(1) * mRAbs[0][2] + boxB.box_vSize(3) * mRAbs[0][0];
+  tT = Abs(vOffA[2] * mR[1][1] - vOffA[1] * mR[2][1]);
+  if (tT > tRa + tRb) return false;
   
-  // check A0 x B2
-  tRa = boxA.box_atSize[1]*Abs(mR[2][2]) + boxA.box_atSize[2]*Abs(mR[1][2]);
-  tRb = boxB.box_atSize[0]*Abs(mR[0][1]) + boxB.box_atSize[1]*Abs(mR[0][0]);
-  tT = Abs( vOffA[2]*mR[1][2] - vOffA[1]*mR[2][2] );
-  if(tT>tRa+tRb) return FALSE;
+  // Check A0 x B2
+  tRa = boxA.box_vSize(2) * mRAbs[2][2] + boxA.box_vSize(3) * mRAbs[1][2];
+  tRb = boxB.box_vSize(1) * mRAbs[0][1] + boxB.box_vSize(2) * mRAbs[0][0];
+  tT = Abs(vOffA[2] * mR[1][2] - vOffA[1] * mR[2][2]);
+  if (tT > tRa + tRb) return false;
   
-  // check A1 x B0
-  tRa = boxA.box_atSize[0]*Abs(mR[2][0]) + boxA.box_atSize[2]*Abs(mR[0][0]);
-  tRb = boxB.box_atSize[1]*Abs(mR[1][2]) + boxB.box_atSize[2]*Abs(mR[1][1]);
-  tT = Abs( vOffA[0]*mR[2][0] - vOffA[2]*mR[0][0] );
-  if(tT>tRa+tRb) return FALSE;
+  // Check A1 x B0
+  tRa = boxA.box_vSize(1) * mRAbs[2][0] + boxA.box_vSize(3) * mRAbs[0][0];
+  tRb = boxB.box_vSize(2) * mRAbs[1][2] + boxB.box_vSize(3) * mRAbs[1][1];
+  tT = Abs(vOffA[0] * mR[2][0] - vOffA[2] * mR[0][0]);
+  if (tT > tRa + tRb) return false;
   
-  // check A1 x B1
-  tRa = boxA.box_atSize[0]*Abs(mR[2][1]) + boxA.box_atSize[2]*Abs(mR[0][1]);
-  tRb = boxB.box_atSize[0]*Abs(mR[1][2]) + boxB.box_atSize[2]*Abs(mR[1][0]);
-  tT = Abs( vOffA[0]*mR[2][1] - vOffA[2]*mR[0][1] );
-  if(tT>tRa+tRb) return FALSE;
+  // Check A1 x B1
+  tRa = boxA.box_vSize(1) * mRAbs[2][1] + boxA.box_vSize(3) * mRAbs[0][1];
+  tRb = boxB.box_vSize(1) * mRAbs[1][2] + boxB.box_vSize(3) * mRAbs[1][0];
+  tT = Abs(vOffA[0] * mR[2][1] - vOffA[2] * mR[0][1]);
+  if (tT > tRa + tRb) return false;
   
-  // check A1 x B2
-  tRa = boxA.box_atSize[0]*Abs(mR[2][2]) + boxA.box_atSize[2]*Abs(mR[0][2]);
-  tRb = boxB.box_atSize[0]*Abs(mR[1][1]) + boxB.box_atSize[1]*Abs(mR[1][0]);
-  tT = Abs( vOffA[0]*mR[2][2] - vOffA[2]*mR[0][2] );
-  if(tT>tRa+tRb) return FALSE;
+  // Check A1 x B2
+  tRa = boxA.box_vSize(1) * mRAbs[2][2] + boxA.box_vSize(3) * mRAbs[0][2];
+  tRb = boxB.box_vSize(1) * mRAbs[1][1] + boxB.box_vSize(2) * mRAbs[1][0];
+  tT = Abs(vOffA[0] * mR[2][2] - vOffA[2] * mR[0][2]);
+  if (tT > tRa + tRb) return false;
   
-  // check A2 x B0
-  tRa = boxA.box_atSize[0]*Abs(mR[1][0]) + boxA.box_atSize[1]*Abs(mR[0][0]);
-  tRb = boxB.box_atSize[1]*Abs(mR[2][2]) + boxB.box_atSize[2]*Abs(mR[2][1]);
-  tT = Abs( vOffA[1]*mR[0][0] - vOffA[0]*mR[1][0] );
-  if(tT>tRa+tRb) return FALSE;
+  // Check A2 x B0
+  tRa = boxA.box_vSize(1) * mRAbs[1][0] + boxA.box_vSize(2) * mRAbs[0][0];
+  tRb = boxB.box_vSize(2) * mRAbs[2][2] + boxB.box_vSize(3) * mRAbs[2][1];
+  tT = Abs(vOffA[1] * mR[0][0] - vOffA[0] * mR[1][0]);
+  if (tT > tRa + tRb) return false;
   
-  // check A2 x B1
-  tRa = boxA.box_atSize[0]*Abs(mR[1][1]) + boxA.box_atSize[1]*Abs(mR[0][1]);
-  tRb = boxB.box_atSize[0] *Abs(mR[2][2]) + boxB.box_atSize[2]*Abs(mR[2][0]);
-  tT = Abs( vOffA[1]*mR[0][1] - vOffA[0]*mR[1][1] );
-  if(tT>tRa+tRb) return FALSE;
+  // Check A2 x B1
+  tRa = boxA.box_vSize(1) * mRAbs[1][1] + boxA.box_vSize(2) * mRAbs[0][1];
+  tRb = boxB.box_vSize(1) * mRAbs[2][2] + boxB.box_vSize(3) * mRAbs[2][0];
+  tT = Abs(vOffA[1] * mR[0][1] - vOffA[0] * mR[1][1]);
+  if (tT > tRa + tRb) return false;
   
-  // check A2 x B2
-  tRa = boxA.box_atSize[0]*Abs(mR[1][2]) + boxA.box_atSize[1]*Abs(mR[0][2]);
-  tRb = boxB.box_atSize[0]*Abs(mR[2][1]) + boxB.box_atSize[1]*Abs(mR[2][0]);
-  tT = Abs( vOffA[1]*mR[0][2] - vOffA[0]*mR[1][2] );
-  if(tT>tRa+tRb) return FALSE;
+  // Check A2 x B2
+  tRa = boxA.box_vSize(1) * mRAbs[1][2] + boxA.box_vSize(2) * mRAbs[0][2];
+  tRb = boxB.box_vSize(1) * mRAbs[2][1] + boxB.box_vSize(2) * mRAbs[2][0];
+  tT = Abs(vOffA[1] * mR[0][2] - vOffA[0] * mR[1][2]);
+  if (tT > tRa + tRb) return false;
 
-  return TRUE;
-}
+  return true;
+};
 
-// helper functions for converting between FLOAT and DOUBLE obboxes
-inline DOUBLEobbox3D FLOATtoDOUBLE(const FLOATobbox3D &boxf) {
+// Helper functions for converting between FLOAT and DOUBLE bounding box
+constexpr DOUBLEobbox3D FLOATtoDOUBLE(const FLOATobbox3D &boxf) {
   return DOUBLEobbox3D( 
-    FLOATtoDOUBLE(boxf.box_vO),
-    FLOATtoDOUBLE(boxf.box_avAxis[0]),
-    FLOATtoDOUBLE(boxf.box_avAxis[1]),
-    FLOATtoDOUBLE(boxf.box_avAxis[2]),
-    FLOATtoDOUBLE(boxf.box_atSize[0]),
-    FLOATtoDOUBLE(boxf.box_atSize[1]),
-    FLOATtoDOUBLE(boxf.box_atSize[2]));
-}
-inline FLOATobbox3D DOUBLEtoFLOAT(const DOUBLEobbox3D &boxd) {
-  return FLOATobbox3D(
-    DOUBLEtoFLOAT(boxd.box_vO),
-    DOUBLEtoFLOAT(boxd.box_avAxis[0]),
-    DOUBLEtoFLOAT(boxd.box_avAxis[1]),
-    DOUBLEtoFLOAT(boxd.box_avAxis[2]),
-    DOUBLEtoFLOAT(boxd.box_atSize[0]),
-    DOUBLEtoFLOAT(boxd.box_atSize[1]),
-    DOUBLEtoFLOAT(boxd.box_atSize[2]));
-}
+    FLOATtoDOUBLE(boxf.GetCenter()),
+    FLOATtoDOUBLE(boxf.GetAxisRow(1)),
+    FLOATtoDOUBLE(boxf.GetAxisRow(2)),
+    FLOATtoDOUBLE(boxf.GetAxisRow(3)),
+    FLOATtoDOUBLE(boxf.GetSize())
+  );
+};
 
+constexpr FLOATobbox3D DOUBLEtoFLOAT(const DOUBLEobbox3D &boxd) {
+  return FLOATobbox3D(
+    DOUBLEtoFLOAT(boxd.GetCenter()),
+    DOUBLEtoFLOAT(boxd.GetAxisRow(1)),
+    DOUBLEtoFLOAT(boxd.GetAxisRow(2)),
+    DOUBLEtoFLOAT(boxd.GetAxisRow(3)),
+    DOUBLEtoFLOAT(boxd.GetSize())
+  );
+};
 
 #endif  /* include-once check. */
-
