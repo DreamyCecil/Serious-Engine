@@ -733,9 +733,9 @@ static void CalcPointLight(CPlacement3D &plLight, CLightSource *plsLight, Rect &
       FLOAT3D vNormal = CalculateNormalFromPoint(fPosX,fPosZ,&vPosStr);
       
       // Calculate normal from light position
-      FLOAT3D vDistance = vPosStr - plLight.pl_PositionVector;
+      const FLOAT3D vDistance = vPosStr - plLight.pl_PositionVector;
       FLOAT   fDistance = vDistance.Length();
-      FLOAT3D vLightNormal = -vDistance.Normalize();
+      FLOAT3D vLightNormal = -vDistance.Normalized();
       GFXColor colLight   = plsLight->GetLightColor();
 
       // Calculate light intensity
@@ -810,7 +810,7 @@ static void CalcDirectionalLight(CPlacement3D &plLight, CLightSource *plsLight, 
   // Calculate light normal
   AnglesToDirectionVector(plLight.pl_OrientationAngle,vLightNormal);
   vLightNormal *= !_ptrTerrain->tr_penEntity->en_mRotation;
-  vLightNormal = -vLightNormal.Normalize();
+  vLightNormal = -vLightNormal.Normalized();
 
   // for each row in shadow map
   for(PIX pixY=pixTop;pixY<pixBottom;pixY++) {

@@ -578,7 +578,7 @@ void EdgeDir(const DOUBLE3D &vPoint0, const DOUBLE3D &vPoint1,
   */
 
   // normalize the direction
-  vDirection = (vPoint1-vPoint0).Normalize();
+  vDirection = (vPoint1 - vPoint0).Normalized();
   /* calculate the reference point on the line from any point on line (p) and direction (d):
     r = p - ((p.d)/(d.d))*d
   */

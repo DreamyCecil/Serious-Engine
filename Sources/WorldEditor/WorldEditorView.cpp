@@ -12890,11 +12890,11 @@ BOOL CWorldEditorView::SetAutoTextureBoxParams(FLOATaabbox3D boxBrush, CTFileNam
     // create mapping vectors
     bpp.bpp_mvDefault.FromPlane(bpp.bpp_plPlane);
     bpp.bpp_mvVectors.mv_vO=(vVtx0+vVtx2)/2.0f;
-    FLOAT3D vDeltaU=vVtx3-vVtx0;
-    FLOAT3D vDeltaV=vVtx1-vVtx0;
+    const FLOAT3D vDeltaU = vVtx3 - vVtx0;
+    const FLOAT3D vDeltaV = vVtx1 - vVtx0;
     FLOAT fStretch = Max(vDeltaU.Length(), vDeltaV.Length())/(pTD->GetWidth()/1024.0f*cpi.cpi_rSizeI);
-    bpp.bpp_mvVectors.mv_vU=vDeltaU.Normalize()*fStretch;
-    bpp.bpp_mvVectors.mv_vV=vDeltaV.Normalize()*fStretch;
+    bpp.bpp_mvVectors.mv_vU = vDeltaU.Normalized() * fStretch;
+    bpp.bpp_mvVectors.mv_vV = vDeltaV.Normalized() * fStretch;
     bpp.bpp_mdMappingDefinition.FromMappingVectors(bpp.bpp_mvDefault, bpp.bpp_mvVectors);
     MEX mexOffsetU = pTD->GetWidth() *(cpi.cpi_rMinI+cpi.cpi_rSizeI/2);
     MEX mexOffsetV = pTD->GetHeight()*(cpi.cpi_rMinJ+cpi.cpi_rSizeJ/2);

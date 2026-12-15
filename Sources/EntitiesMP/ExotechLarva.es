@@ -725,9 +725,8 @@ functions:
       // rotate to enemy
       if (m_penEnemy!=NULL) {
         
-        FLOAT3D vToEnemy;
-        vToEnemy = (m_penEnemy->GetPlacement().pl_PositionVector - 
-          GetPlacement().pl_PositionVector).Normalize();
+        FLOAT3D vToEnemy = (m_penEnemy->GetPlacement().pl_PositionVector -
+          GetPlacement().pl_PositionVector).Normalized();
         ANGLE3D aAngle;
         DirectionVectorToAngles(vToEnemy, aAngle);
         aAngle(1) = aAngle(1) - GetPlacement().pl_OrientationAngle(1);
@@ -835,7 +834,7 @@ functions:
 
       // apply damage
       InflictDirectDamage( crRay1.cr_penHit, this, DMT_BURNING, 25.0f,
-          FLOAT3D(0, 0, 0), (m_vFirePosLeftLaserAbs-m_vLeftLaserTarget).Normalize());
+        FLOAT3D(0, 0, 0), (m_vFirePosLeftLaserAbs - m_vLeftLaserTarget).Normalized());
       
       if (crRay1.cr_penHit->GetRenderType()!=RT_BRUSH) {
         crRay1.cr_ttHitModels = CCastRay::TT_NONE;
@@ -863,7 +862,7 @@ functions:
 
       // apply damage
       InflictDirectDamage( crRay2.cr_penHit, this, DMT_BURNING, 25.0f,
-          FLOAT3D(0, 0, 0), (m_vFirePosRightLaserAbs-m_vRightLaserTarget).Normalize());
+        FLOAT3D(0, 0, 0), (m_vFirePosRightLaserAbs - m_vRightLaserTarget).Normalized());
 
       if (crRay2.cr_penHit->GetRenderType()!=RT_BRUSH) {
         crRay2.cr_ttHitModels = CCastRay::TT_NONE;

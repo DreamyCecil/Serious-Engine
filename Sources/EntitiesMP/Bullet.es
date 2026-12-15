@@ -89,7 +89,7 @@ functions:
     GetEntityInfoPosition(pen, peiTarget->vTargetCenter, vTarget);
 
     // calculate
-    m_vTarget = (vTarget - GetPlacement().pl_PositionVector).Normalize();
+    m_vTarget = (vTarget - GetPlacement().pl_PositionVector).Normalized();
     m_vTarget *= fRange;
     m_vTarget += GetPlacement().pl_PositionVector;
     m_vTargetCopy = m_vTarget;
@@ -217,7 +217,7 @@ functions:
           if( ((EntityInfo*)crRay.cr_penHit->GetEntityInfo())->Eeibt == EIBT_FLESH)
           {
             CEntity *penOfFlesh = crRay.cr_penHit;
-            FLOAT3D vHitNormal = (GetPlacement().pl_PositionVector-m_vTarget).Normalize();
+            FLOAT3D vHitNormal = (GetPlacement().pl_PositionVector - m_vTarget).Normalized();
             FLOAT3D vOldHitPos = crRay.cr_vHit;
             FLOAT3D vDistance;
 
@@ -308,7 +308,7 @@ functions:
 
     // spawn effect
     FLOAT3D vBulletIncommingDirection;
-    vBulletIncommingDirection = (m_vTarget-GetPlacement().pl_PositionVector).Normalize();
+    vBulletIncommingDirection = (m_vTarget - GetPlacement().pl_PositionVector).Normalized();
     CPlacement3D plHit = CPlacement3D(vPos-vBulletIncommingDirection*0.1f, GetPlacement().pl_OrientationAngle);
     CEntityPointer penHit = CreateEntity(plHit , CLASS_BASIC_EFFECT);
     penHit->Initialize(ese);

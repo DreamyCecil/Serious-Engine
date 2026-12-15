@@ -207,7 +207,7 @@ static FLOAT HitCheckQuad(const PIX ix, const PIX iz)
 static BOOL HitAABBox(const FLOAT3D &vOrigin, const FLOAT3D &vTarget, FLOAT3D &vHitBegin,
                       FLOAT3D &vHitEnd, const FLOATaabbox3D &bbox) 
 {
-  const FLOAT3D vDir = (vTarget - vOrigin).Normalize();
+  const FLOAT3D vDir = (vTarget - vOrigin).Normalized();
   const FLOAT3D &vMin = bbox.Min();
   const FLOAT3D &vMax = bbox.Max();
   FLOAT3D vBeginCandidatePlane;

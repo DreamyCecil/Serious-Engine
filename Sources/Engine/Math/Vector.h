@@ -64,21 +64,22 @@ public:
   constexpr       Type &operator()(size_t i)       { return vector[i - 1]; };
   constexpr const Type &operator()(size_t i) const { return vector[i - 1]; };
 
-  // [Cecil] TODO: Remove return values to avoid ambiguity of whether it modifies the source vector when returning normalized result
   // Normalize vector, i.e. make it a unit vector
-  __forceinline Vector<Type, iDimensions> &Normalize(void);
+  __forceinline void Normalize(void);
+
+  // [Cecil] Return normalized vector
+  __forceinline Vector<Type, iDimensions> Normalized(void) const;
 
   // Normalize vector, i.e. make it a unit vector (returns forward-facing vector if it's too short)
-  __forceinline Vector<Type, iDimensions> &SafeNormalize(void);
+  __forceinline void SafeNormalize(void);
+
+  // [Cecil] Return safely normalized vector
+  __forceinline Vector<Type, iDimensions> SafeNormalized(void) const;
 
 public:
   // Negation
   constexpr Vector<Type, iDimensions> operator-(void) const;
-  // [Cecil] TODO: Remove return values to avoid ambiguity of whether it modifies the source vector when returning normalized result
-  constexpr Vector<Type, iDimensions> &Flip(void) {
-    *this = -(*this);
-    return *this;
-  };
+  constexpr void Flip(void) { *this = -(*this); };
 
   // Sum of two vectors
   constexpr Vector<Type, iDimensions> operator+(const Vector<Type, iDimensions> &vector2) const;
@@ -206,14 +207,19 @@ constexpr Type Vector<Type, iDimensions>::MaxNorm(void) const {
 
 // Normalize vector, i.e. make it a unit vector
 template<class Type, int iDimensions>
-__forceinline Vector<Type, iDimensions> &Vector<Type, iDimensions>::Normalize(void) {
+__forceinline void Vector<Type, iDimensions>::Normalize(void) {
   *this /= Length();
-  return *this;
+};
+
+// [Cecil] Return normalized vector
+template<class Type, int iDimensions>
+__forceinline Vector<Type, iDimensions> Vector<Type, iDimensions>::Normalized(void) const {
+  return *this / Length();
 };
 
 // Normalize vector, i.e. make it a unit vector (returns forward-facing vector if it's too short)
 template<class Type, int iDimensions>
-__forceinline Vector<Type, iDimensions> &Vector<Type, iDimensions>::SafeNormalize(void) {
+__forceinline void Vector<Type, iDimensions>::SafeNormalize(void) {
   static_assert(iDimensions == 2 || iDimensions == 3); // [Cecil] Others are unsupported right now
   const Type tLen = Length();
 
@@ -226,8 +232,14 @@ __forceinline Vector<Type, iDimensions> &Vector<Type, iDimensions>::SafeNormaliz
   } else {
     *this /= tLen;
   }
+};
 
-  return *this;
+// [Cecil] Return safely normalized vector
+template<class Type, int iDimensions>
+__forceinline Vector<Type, iDimensions> Vector<Type, iDimensions>::SafeNormalized(void) const {
+  Vector<Type, iDimensions> v(*this);
+  v.SafeNormalize();
+  return v;
 };
 
 // Negation

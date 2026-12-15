@@ -863,7 +863,7 @@ procedures:
           {
             InflictDirectDamage( crRay.cr_penHit, this, DMT_BULLET, 
               10000.0f/GetGameDamageMultiplier()*_pTimer->TickQuantum/0.5f/16.0f,
-              FLOAT3D(0, 0, 0), (vSource-vDestination).Normalize());
+              FLOAT3D(0, 0, 0), (vSource - vDestination).Normalized());
             crRay.cr_penHit->SendEvent( EHitBySpaceShipBeam());
           }
         }

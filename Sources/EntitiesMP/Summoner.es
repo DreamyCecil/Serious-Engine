@@ -791,7 +791,7 @@ functions:
           vPos=GetPlacement().pl_PositionVector+vPos*GetRotationMatrix();
 
           FLOAT3D vSpeed=FLOAT3D( 0.1f+RAND_05, 0.1f+RAND_05, -1.0f-RAND_05);
-          vSpeed=vSpeed.Normalize()*8.0f;
+          vSpeed = vSpeed.Normalized() * 8.0f;
           m_emEmiter.AddParticle(vPos, vSpeed*mRot*mEn, RAND_05*360.0f, fRotSpeed, tmBirth, fLife, fStretch, col);
         }
       }

@@ -298,7 +298,7 @@ procedures:
       StartModelAnim(FREAK_ANIM_ATTACKSLASH, 0);
       // jump
       FLOAT3D vDir = (m_penEnemy->GetPlacement().pl_PositionVector -
-                       GetPlacement().pl_PositionVector).Normalize();
+                      GetPlacement().pl_PositionVector).Normalized();
       vDir *= !GetRotationMatrix();
       vDir *= m_fCloseRunSpeed*1.5f;
       vDir(2) = 1.0f;

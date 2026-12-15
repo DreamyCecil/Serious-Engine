@@ -1699,7 +1699,7 @@ procedures:
     
     m_fFireTime = _pTimer->CurrentTick()+m_fAdjustWeaponTime;
     FLOAT3D vEnemy = m_penEnemy->GetPlacement().pl_PositionVector;
-    FLOAT3D vDir = (vEnemy-vAbsWeapon).Normalize();
+    FLOAT3D vDir = (vEnemy - vAbsWeapon).Normalized();
     ANGLE3D aAngles;
     DirectionVectorToAngles(vDir, aAngles);
     CPlacement3D plRelPl = CPlacement3D(FLOAT3D(0,0,0),aAngles);
@@ -1936,12 +1936,12 @@ procedures:
             FLOAT3D vNewTarget;
             EntityInfo *peiTarget = (EntityInfo*) (m_penEnemy->GetEntityInfo());
             GetEntityInfoPosition(m_penEnemy, peiTarget->vTargetCenter, vNewTarget);
-            FLOAT3D vDiff = vNewTarget-m_vElectricityTarget;
+            const FLOAT3D vDiff = vNewTarget - m_vElectricityTarget;
             // if we have valid length
             if( vDiff.Length() > 1.0f)
             {
               // calculate adjustment
-              m_vElectricityTarget = m_vElectricityTarget+vDiff.Normalize()*10.0f*_pTimer->TickQuantum;
+              m_vElectricityTarget = m_vElectricityTarget + vDiff.Normalized() * 10.0f * _pTimer->TickQuantum;
             }
 
             // cast ray
@@ -1955,7 +1955,7 @@ procedures:
             {
               // apply damage
               InflictDirectDamage( crRay.cr_penHit, this, DMT_BULLET, 50.0f*_pTimer->TickQuantum/0.5f,
-                FLOAT3D(0, 0, 0), (m_vElectricitySource-m_vElectricityTarget).Normalize());
+                FLOAT3D(0, 0, 0), (m_vElectricitySource - m_vElectricityTarget).Normalized());
             }
 
             if( _pTimer->CurrentTick()>m_tmNextFXTime)

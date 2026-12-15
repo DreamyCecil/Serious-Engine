@@ -3153,7 +3153,7 @@ void CEntity::InflictRangeDamage(CEntity *penInflictor, enum DamageType dmtType,
       // if significant
       if (fAmmount>0) {
         // inflict damage to it
-        en.ReceiveDamage(penInflictor, dmtType, fAmmount, vHitPos, (vHitPos-vCenter).Normalize());
+        en.ReceiveDamage(penInflictor, dmtType, fAmmount, vHitPos, (vHitPos - vCenter).Normalized());
       }
     }
   }
@@ -3195,7 +3195,7 @@ void CEntity::InflictBoxDamage(CEntity *penInflictor, enum DamageType dmtType,
       // inflict damage to it
       en.ReceiveDamage(penInflictor, dmtType,
         fDamageAmmount, box.Center(), 
-        (box.Center()-en.GetPlacement().pl_PositionVector).Normalize());
+        (box.Center() - en.GetPlacement().pl_PositionVector).Normalized());
     }
   }
 }

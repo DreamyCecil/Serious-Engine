@@ -157,7 +157,7 @@ functions:
         // if hit polygon
         if (crRay.cr_pbpoBrushPolygon!=NULL) {
           // back off
-          FLOAT3D vDir = (vDest[i]-vBase).Normalize();
+          FLOAT3D vDir = (vDest[i] - vBase).Normalized();
           FLOAT fD = Abs(FLOAT3D(crRay.cr_pbpoBrushPolygon->bpo_pbplPlane->bpl_plAbsolute)%vDir)*0.25f;
           fBack = Max(fBack, fD);
         }

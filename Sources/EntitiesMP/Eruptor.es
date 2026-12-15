@@ -94,7 +94,7 @@ functions:
     fLaunchSpeed = 0.707108f*fd/
       (Cos(AngleDeg(aPitch))*Sqrt((fa*fd-fyd0)/penTarget->en_fGravityA));
     // calculate heading correction
-    FLOAT3D vDir = (vNewTarget-vShooting).Normalize();
+    FLOAT3D vDir = (vNewTarget - vShooting).Normalized();
     ANGLE3D aAngles;
     DirectionVectorToAngles(vDir, aAngles);
     aHeading = aAngles(1);
@@ -134,7 +134,7 @@ functions:
     } else {
       // calculate direction
       FLOAT3D vTargetDir = (penTarget->GetPlacement().pl_PositionVector-
-        GetPlacement().pl_PositionVector).Normalize();
+        GetPlacement().pl_PositionVector).Normalized();
       FLOAT3D vShootDir;
       AnglesToDirectionVector(GetPlacement().pl_OrientationAngle, vShootDir);
 

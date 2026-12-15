@@ -886,7 +886,7 @@ functions:
             AnglesToDirectionVector( plInFrontOfPipe.pl_OrientationAngle, vDirPipeFront);
             FLOAT3D vViewDir;
             AnglesToDirectionVector( plPipe.pl_OrientationAngle, vViewDir);
-            FLOAT3D vDirFollower = vViewDir.Normalize();
+            FLOAT3D vDirFollower = vViewDir.Normalized();
             
             /*
             Particles_FlameThrower(GetLerpedPlacement(), plPipe,
@@ -3203,7 +3203,7 @@ procedures:
         EntityInfo *pei= (EntityInfo*) (m_penTarget->GetEntityInfo());
         FLOAT3D vDesiredPosition;
         GetEntityInfoPosition( m_penTarget, pei->vSourceCenter, vDesiredPosition);
-        FLOAT3D vDesiredDirection = (vDesiredPosition-GetPlacement().pl_PositionVector).Normalize();
+        FLOAT3D vDesiredDirection = (vDesiredPosition - GetPlacement().pl_PositionVector).Normalized();
         // for heading
         ANGLE aWantedHeading = GetRelativeHeading( vDesiredDirection);
         /*if (m_prtType==PRT_BEAST_BIG_PROJECTILE && m_fStartTime+m_fFlyTime-_pTimer->CurrentTick()<1.5f)
@@ -3309,7 +3309,7 @@ procedures:
         EntityInfo *pei= (EntityInfo*) (m_penTarget->GetEntityInfo());
         FLOAT3D vDesiredPosition;
         GetEntityInfoPosition( m_penTarget, pei->vSourceCenter, vDesiredPosition);
-        FLOAT3D vDesiredDirection = (vDesiredPosition-GetPlacement().pl_PositionVector).Normalize();
+        FLOAT3D vDesiredDirection = (vDesiredPosition - GetPlacement().pl_PositionVector).Normalized();
         // for heading
         ANGLE aWantedHeading = GetRelativeHeading( vDesiredDirection);
         ANGLE aHeading = GetRotationSpeed( aWantedHeading, 5.0f/*m_aRotateSpeed*/, fWaitFrequency);
@@ -3371,7 +3371,7 @@ procedures:
             ((CProjectile*)&*etouch.penOther)->m_prtType==m_prtType));     
           bHit &= !IsOfClass(etouch.penOther, "Demon");
           FLOAT3D vTrans = en_vCurrentTranslationAbsolute;
-          bHit &= Abs(vTrans.Normalize() % FLOAT3D(etouch.plCollision)) > 0.35;
+          bHit &= Abs(vTrans.Normalized() % FLOAT3D(etouch.plCollision)) > 0.35;
 
           if (bHit) {
             ProjectileTouch(etouch.penOther);
@@ -3435,7 +3435,7 @@ procedures:
         EntityInfo *pei= (EntityInfo*) (m_penTarget->GetEntityInfo());
         FLOAT3D vDesiredPosition;
         GetEntityInfoPosition( m_penTarget, pei->vSourceCenter, vDesiredPosition);
-        FLOAT3D vDesiredDirection = (vDesiredPosition-GetPlacement().pl_PositionVector).Normalize();
+        FLOAT3D vDesiredDirection = (vDesiredPosition - GetPlacement().pl_PositionVector).Normalized();
         // for heading
         ANGLE aWantedHeading = GetRelativeHeading( vDesiredDirection);
         ANGLE aHeading = GetRotationSpeed( aWantedHeading, m_aRotateSpeed, fWaitFrequency);

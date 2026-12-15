@@ -344,7 +344,7 @@ procedures:
 
     // jump
     FLOAT3D vDir = PlayerDestinationPos();
-    vDir = (vDir - GetPlacement().pl_PositionVector).Normalize();
+    vDir = (vDir - GetPlacement().pl_PositionVector).Normalized();
     vDir *= !GetRotationMatrix();
     vDir *= m_fFlyCloseRunSpeed*1.9f;
     SetDesiredTranslation(vDir);
@@ -381,7 +381,7 @@ procedures:
 
     // jump
     FLOAT3D vDir = (m_penEnemy->GetPlacement().pl_PositionVector -
-                    GetPlacement().pl_PositionVector).Normalize();
+                    GetPlacement().pl_PositionVector).Normalized();
     vDir *= !GetRotationMatrix();
     vDir *= m_fCloseRunSpeed*1.75f;
     vDir(2) = 2.5f;

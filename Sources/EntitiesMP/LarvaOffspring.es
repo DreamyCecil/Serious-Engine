@@ -266,7 +266,7 @@ procedures:
         EntityInfo *pei= (EntityInfo*) (m_penTarget->GetEntityInfo());
         FLOAT3D vDesiredPosition;
         GetEntityInfoPosition( m_penTarget, pei->vSourceCenter, vDesiredPosition);
-        FLOAT3D vDesiredDirection = (vDesiredPosition-GetPlacement().pl_PositionVector).Normalize();
+        FLOAT3D vDesiredDirection = (vDesiredPosition - GetPlacement().pl_PositionVector).Normalized();
         // for heading
         ANGLE aWantedHeading = GetRelativeHeading( vDesiredDirection);
         ANGLE aHeading = GetRotationSpeed( aWantedHeading, m_aRotateSpeed, fWaitFrequency);

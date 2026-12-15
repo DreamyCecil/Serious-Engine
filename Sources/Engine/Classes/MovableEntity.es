@@ -770,7 +770,7 @@ functions:
   export void GetReferenceHeadingDirection(const FLOAT3D &vReference, ANGLE aH, FLOAT3D &vDirection) {
     ASSERT(Abs(vReference.Length()-1)<0.001f); // must be normalized!
     FLOAT3D vY(en_mRotation(1,2), en_mRotation(2,2), en_mRotation(3,2));
-    FLOAT3D vX = (vY*vReference).Normalize();
+    FLOAT3D vX = (vY * vReference).Normalized();
     FLOAT3D vMZ = vY*vX;
     vDirection = -vX*Sin(aH)+vMZ*Cos(aH);
   }
@@ -2562,7 +2562,7 @@ out:;
       // inflict impact damage 
       FLOAT fDamage = ((fSpeedDelta-en_fCollisionSpeedLimit)/en_fCollisionSpeedLimit)*en_fCollisionDamageFactor;
       InflictDirectDamage(this, MiscDamageInflictor(), DMT_IMPACT, fDamage, 
-        en_plPlacement.pl_PositionVector, -vSpeedDelta.Normalize());
+        en_plPlacement.pl_PositionVector, -vSpeedDelta.Normalized());
     }
     en_ulPhysicsFlags&=~EPF_NOIMPACTTHISTICK;
 

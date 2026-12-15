@@ -136,7 +136,7 @@ functions:
                        m_penTarget->en_mRotation(3, 2)) * 2.0f;
 
     // find relative orientation towards the desired position
-    m_vDesiredAngle = (vTarget - GetPlacement().pl_PositionVector).Normalize();
+    m_vDesiredAngle = (vTarget - GetPlacement().pl_PositionVector).Normalized();
   };
 
   // rotate entity to desired angle

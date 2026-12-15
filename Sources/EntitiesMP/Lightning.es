@@ -232,7 +232,7 @@ procedures:
     }
 
     // stretch model
-    FLOAT3D vDirection =   
+    const FLOAT3D vDirection =
       (m_penTarget->GetPlacement().pl_PositionVector-
       GetPlacement().pl_PositionVector);
     
@@ -243,7 +243,7 @@ procedures:
 
     // set entity orientation
     CPlacement3D pl = GetPlacement();
-    DirectionVectorToAngles(vDirection.Normalize(), pl.pl_OrientationAngle);
+    DirectionVectorToAngles(vDirection.Normalized(), pl.pl_OrientationAngle);
     SetPlacement(pl);
     
     GetModelObject()->StretchModel(vStretch);

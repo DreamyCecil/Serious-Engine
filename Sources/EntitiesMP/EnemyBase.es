@@ -513,8 +513,8 @@ functions:
     fLaunchSpeed = fXt/(fTime*Cos(aPitch));
 
     // calculate heading correction
-    FLOAT fHdgTargetNow = GetRelativeHeading( (vTarget-vShooting).SafeNormalize());
-    FLOAT fHdgTargetMoved = GetRelativeHeading( (vNewTarget-vShooting).SafeNormalize());
+    FLOAT fHdgTargetNow = GetRelativeHeading((vTarget - vShooting).SafeNormalized());
+    FLOAT fHdgTargetMoved = GetRelativeHeading((vNewTarget - vShooting).SafeNormalized());
     fRelativeHdg = fHdgTargetMoved-fHdgTargetNow;
   }
 
@@ -1484,7 +1484,7 @@ functions:
         FLOAT3D vLinePlayerToThis = GetPlacement().pl_PositionVector - m_penEnemy->GetPlacement().pl_PositionVector;       
                 
         FLOAT fThisOnLine = (vLinePlayerToThis%vLinePlayerToSpawn)/vLinePlayerToSpawn.Length();
-        FLOAT3D vThisOnLine = m_penEnemy->GetPlacement().pl_PositionVector + vLinePlayerToSpawn.SafeNormalize()*fThisOnLine;
+        FLOAT3D vThisOnLine = m_penEnemy->GetPlacement().pl_PositionVector + vLinePlayerToSpawn.SafeNormalized() * fThisOnLine;
         
         FLOAT fLineDist = (GetPlacement().pl_PositionVector - vThisOnLine).Length();
         
@@ -1588,14 +1588,14 @@ functions:
   void PreparePropelledProjectile(CPlacement3D &plProjectile, FLOAT3D vShootTarget,
     const FLOAT3D &vOffset, const ANGLE3D &aOffset)
   {
-    FLOAT3D vDiff = (vShootTarget - (GetPlacement().pl_PositionVector + vOffset*GetRotationMatrix())).SafeNormalize();
+    const FLOAT3D vDiff = (vShootTarget - (GetPlacement().pl_PositionVector + vOffset * GetRotationMatrix())).SafeNormalized();
     
     // find orientation towards target
     FLOAT3D mToTargetX, mToTargetY, mToTargetZ;
     mToTargetZ = -vDiff;
     mToTargetY = -en_vGravityDir;
-    mToTargetX = (mToTargetY*mToTargetZ).SafeNormalize();
-    mToTargetY = (mToTargetZ*mToTargetX).SafeNormalize();
+    mToTargetX = (mToTargetY * mToTargetZ).SafeNormalized();
+    mToTargetY = (mToTargetZ * mToTargetX).SafeNormalized();
     FLOATmatrix3D mToTarget;
     mToTarget(1,1) = mToTargetX(1); mToTarget(1,2) = mToTargetY(1); mToTarget(1,3) = mToTargetZ(1);
     mToTarget(2,1) = mToTargetX(2); mToTarget(2,2) = mToTargetY(2); mToTarget(2,3) = mToTargetZ(2);
@@ -1612,14 +1612,14 @@ functions:
   void PrepareFreeFlyingProjectile(CPlacement3D &plProjectile, FLOAT3D vShootTarget,
     const FLOAT3D &vOffset, const ANGLE3D &aOffset)
   {
-    FLOAT3D vDiff = (vShootTarget - (GetPlacement().pl_PositionVector + vOffset*GetRotationMatrix())).SafeNormalize();
+    const FLOAT3D vDiff = (vShootTarget - (GetPlacement().pl_PositionVector + vOffset * GetRotationMatrix())).SafeNormalized();
     
     // find orientation towards target
     FLOAT3D mToTargetX, mToTargetY, mToTargetZ;
     mToTargetZ = -vDiff;
     mToTargetY = -en_vGravityDir;
-    mToTargetX = (mToTargetY*mToTargetZ).SafeNormalize();
-    mToTargetZ = (mToTargetX*mToTargetY).SafeNormalize();
+    mToTargetX = (mToTargetY * mToTargetZ).SafeNormalized();
+    mToTargetZ = (mToTargetX * mToTargetY).SafeNormalized();
     FLOATmatrix3D mToTarget;
     mToTarget(1,1) = mToTargetX(1); mToTarget(1,2) = mToTargetY(1); mToTarget(1,3) = mToTargetZ(1);
     mToTarget(2,1) = mToTargetX(2); mToTarget(2,2) = mToTargetY(2); mToTarget(2,3) = mToTargetZ(2);

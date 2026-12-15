@@ -3312,7 +3312,7 @@ void RenderOneLightningBranch( FLOAT3D vSrc, FLOAT3D vDst, FLOAT fPath,
       if( (fRnd < 2.0f) && (fPower>0.25f) )
       {
         ctBranches++;
-        FLOAT3D vNewDirection = (vRenderDest-vSrc).Normalize();
+        FLOAT3D vNewDirection = (vRenderDest - vSrc).Normalized();
         FLOAT3D vNewDst = vSrc + vNewDirection*fLen;
         // recurse into new branch
         RenderOneLightningBranch( vSrc, vNewDst, fPath, fTimeStart, fTimeNow, fPower/3.0f, iRnd);
@@ -4383,7 +4383,7 @@ void Particles_BloodSpray(enum SprayParticlesType sptType, FLOAT3D vSource, FLOA
       (afStarsPositions[ iRnd][1]+1.0f)*1.0f,
       afStarsPositions[ iRnd][2]*1.75f);
     FLOAT fSpilPower=vSpilDirection.Length();
-    vRandomAngle=vRandomAngle.Normalize()*fSpilPower;
+    vRandomAngle = vRandomAngle.Normalized() * fSpilPower;
     fSpeedModifier+=afStarsPositions[ iSpray+ctSprays][0]*0.5f;
 
     FLOAT fSpeed = BLOOD_SPRAY_SPEED_MIN+(BLOOD_SPRAY_TOTAL_TIME-fT)/BLOOD_SPRAY_TOTAL_TIME;
@@ -5139,7 +5139,7 @@ void Particles_ExotechLarvaLaser(CEntity *pen, FLOAT3D vSource, FLOAT3D vTarget)
   COLOR colColor;
   FLOAT3D vMid;
   
-  vMid = (vSource - vTarget).Normalize();
+  vMid = (vSource - vTarget).Normalized();
   vMid = vTarget + vMid * 2.5f;
 
   colColor = C_RED|0xff;
@@ -5661,7 +5661,7 @@ void Particles_Leaves(CEntity *penTree, FLOATaabbox3D boxSize, FLOAT3D vSource, 
       afStarsPositions[iRnd1][0]*2.0f,
       (afStarsPositions[iRnd1][1]+1.0f)*3.0f,
       afStarsPositions[ iRnd1][2]*2.0f);
-    vLaunchSpeed=vLaunchSpeed.Normalize()*(1+afStarsPositions[iRnd3][0]*0.25f)*fLaunchPower;
+    vLaunchSpeed = vLaunchSpeed.Normalized() * (1 + afStarsPositions[iRnd3][0] * 0.25f) * fLaunchPower;
     FLOAT3D vPosRatio=FLOAT3D(
       afStarsPositions[iRnd2][0]*0.6f,
       0.6f+afStarsPositions[iRnd2][1]*0.4f,

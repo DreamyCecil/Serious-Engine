@@ -128,7 +128,7 @@ procedures:
       FLOAT fLife=4.0f+RAND_05*2.0f;
       FLOAT fStretch=(1.0f+RAND_05*0.25f)*2.5f;
       FLOAT3D vSpeed=FLOAT3D( RAND_05, RAND_05, RAND_05);
-      vSpeed=vSpeed.Normalize()*LAUNCH_SPEED;
+      vSpeed = vSpeed.Normalized() * LAUNCH_SPEED;
       FLOAT fRotSpeed=RAND_05*360.0f;
       
       /*

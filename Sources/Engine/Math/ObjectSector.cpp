@@ -278,7 +278,7 @@ inline void CEdgeEx::Initialize(const DOUBLE3D *pvPoint0, const DOUBLE3D *pvPoin
   const DOUBLE3D &vPoint1=*pvPoint1;
 
   // normalize the direction
-  edx_vDirection = (vPoint1-vPoint0).Normalize();
+  edx_vDirection = (vPoint1 - vPoint0).Normalized();
   DOUBLE fDirectionLen = edx_vDirection.Length();
   ASSERT(0.999<fDirectionLen && fDirectionLen<1.001);
   /* calculate the reference point on the line from any point on line (p) and direction (d):
