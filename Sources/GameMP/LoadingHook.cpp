@@ -15,7 +15,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 
 #include "StdAfx.h"
-#include "LCDDrawing.h"
+
+#include "Map.h"
 #include <locale.h>
 
 #define USECUSTOMTEXT 0
@@ -99,55 +100,32 @@ static void LoadingHook_t(CProgressHookInfo *pphi)
   // get session properties currently loading
   CSessionProperties *psp = (CSessionProperties *)_pNetwork->GetSessionProperties();
   ULONG ulLevelMask = psp->sp_ulLevelsMask;
+
   if (psp->sp_bCooperative) {
-    INDEX iLevel = -1;
-    INDEX iLevelNext = -1;
-    CTString strLevelName = _pNetwork->ga_fnmWorld.FileName();
-    CTString strNextLevelName = _pNetwork->ga_fnmNextLevel.FileName();
-    
-    // second encounter
-    INDEX u, v;
-    u = v = -1;
-    strLevelName.ScanF("%01d_%01d_", &u, &v);
-    iLevel = u*10+v;
-    RemapLevelNames(iLevel);
-    u = v = -1;
-    strNextLevelName.ScanF("%01d_%01d_", &u, &v);
-    iLevelNext = u*10+v;
-    RemapLevelNames(iLevelNext);
+    // [Cecil] Scan level names and determine map type
+    INDEX iCurr, iNext;
 
-    // first encounter
-    if(iLevel == -1) {
-      strLevelName.ScanF("%02d_", &iLevel);
-      strNextLevelName.ScanF("%02d_", &iLevelNext);
+    _bMapTFE = ScanLevelName(iCurr, _pNetwork->ga_fnmWorld.FileName());
+    ScanLevelName(iNext, _pNetwork->ga_fnmNextLevel.FileName());
 
-      if(iLevel != -1) {
-        map_bIsFirstEncounter = TRUE;
-      }
-    } else {
-      map_bIsFirstEncounter = FALSE;
-    }
-   
-    if (iLevel>0) {
-      ulLevelMask|=1<<(iLevel-1);
-    }
-    if (iLevelNext>0) {
-      ulLevelMask|=1<<(iLevelNext-1);
-    }
+    if (iCurr > 0) ulLevelMask |= 1 << (iCurr - 1);
+    if (iNext > 0) ulLevelMask |= 1 << (iNext - 1);
   }
 
-  if (ulLevelMask!=0 && !_pNetwork->IsPlayingDemo()) {
+  if (ulLevelMask != 0 && !_pNetwork->IsPlayingDemo()) {
     // map hook
-    extern void RenderMap( CDrawPort *pdp, ULONG ulLevelMask, CProgressHookInfo *pphi);
-    RenderMap(&dpHook, ulLevelMask, pphi);
+    extern bool RenderMap(CDrawPort *pdp, ULONG ulLevelMask, CProgressHookInfo *pphi);
 
-    // finish rendering
-    dpHook.Unlock();
-    dpHook.dp_Raster->ra_pvpViewPort->SwapBuffers();
+    // [Cecil] If the map cannot be rendered, this block is skipped and the regular loading bar is rendered instead
+    if (RenderMap(&dpHook, ulLevelMask, pphi)) {
+      // finish rendering
+      dpHook.Unlock();
+      dpHook.dp_Raster->ra_pvpViewPort->SwapBuffers();
 
-    // keep current time
-    tvLast = _pTimer->GetHighPrecisionTimer();
-    return;
+      // keep current time
+      tvLast = _pTimer->GetHighPrecisionTimer();
+      return;
+    }
   }
 
   // get sizes

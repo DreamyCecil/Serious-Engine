@@ -14,8 +14,10 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA. */
 
 #include "StdAfx.h"
+
 #include "LCDDrawing.h"
 #include "CompMessage.h"
+#include "Map.h"
 
 static const FLOAT tmComputerFade   = 1.0f;  // how many seconds it takes computer to fade in/out
 static FLOAT fComputerFadeValue     = 0.0f;  // faded value of computer (0..1)
@@ -750,9 +752,13 @@ void RenderMessageStats(CDrawPort *pdp)
 {
   CSessionProperties *psp = (CSessionProperties *)_pNetwork->GetSessionProperties();
   ULONG ulLevelMask = psp->sp_ulLevelsMask;
-  INDEX iLevel = -1;
+
+  // [Cecil] Scan level name and determine map type
+  _bMapTFE = ScanLevelName(_pNetwork->ga_fnmWorld.FileName());
+
   if (psp->sp_bCooperative) {
-    extern void RenderMap( CDrawPort *pdp, ULONG ulLevelMask, CProgressHookInfo *pphi);
+    extern bool RenderMap(CDrawPort *pdp, ULONG ulLevelMask, CProgressHookInfo *pphi);
+
     if (pdp->Lock()) {
       // get sizes
       PIX pixSizeI = pdp->GetWidth();
