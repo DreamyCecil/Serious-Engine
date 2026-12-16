@@ -551,6 +551,7 @@
     <ClInclude Include="Computer.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="LCDDrawing.h" />
+    <ClInclude Include="Map.h" />
     <ClInclude Include="PlayerSettings.h" />
     <ClInclude Include="SEColors.h" />
     <ClInclude Include="SessionProperties.h" />
