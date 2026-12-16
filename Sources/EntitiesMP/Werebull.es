@@ -208,9 +208,13 @@ functions:
   void LiveEntityTouched(ETouch etouch) {
     if (m_penLastTouched!=etouch.penOther || _pTimer->CurrentTick()>=m_fLastTouchedTime+0.25f) {
       // hit angle
-      FLOAT3D vDirection = en_vCurrentTranslationAbsolute;
-      vDirection.Normalize();
-      ANGLE aHitAngle = FLOAT3D(etouch.plCollision)%vDirection;
+      ANGLE aHitAngle = 0;
+
+      // [Cecil] Only if there's any speed to normalize
+      if (en_vCurrentTranslationAbsolute.Length() > 0.001f) {
+        aHitAngle = FLOAT3D(etouch.plCollision) % en_vCurrentTranslationAbsolute.Normalized();
+      }
+
       // only hit target in front of you
       if (aHitAngle < 0.0f) {
         // increase mass - only if not another bull

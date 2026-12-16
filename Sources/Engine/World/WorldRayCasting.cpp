@@ -89,7 +89,7 @@ void CCastRay::Init(CEntity *penOrigin, const FLOAT3D &vOrigin, const FLOAT3D &v
 	cr_iBoneHit	 = -1;
 
   cl_plRay.pl_PositionVector = vOrigin;
-  DirectionVectorToAngles((vTarget - vOrigin).Normalized(), cl_plRay.pl_OrientationAngle);
+  DirectionVectorToAngles((vTarget - vOrigin).SafeNormalized(), cl_plRay.pl_OrientationAngle);
 }
 
 /*
@@ -798,7 +798,7 @@ void CCastRay::Cast(CWorld *pwoWorld)
   }
 
 	// calculate the hit point from the hit distance
-  cr_vHit = cr_vOrigin + (cr_vTarget - cr_vOrigin).Normalized() * cr_fHitDistance;
+  cr_vHit = cr_vOrigin + (cr_vTarget - cr_vOrigin).SafeNormalized() * cr_fHitDistance;
 
   // done with timing
   _sfStats.StopTimer(CStatForm::STI_RAYCAST);

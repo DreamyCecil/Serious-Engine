@@ -1449,7 +1449,9 @@ functions:
     // if enough time passed
     } else {
       // calculate average
-      m_tmLatency = m_tmLatencyAvgSum/m_ctLatencyAvg;
+      if (m_ctLatencyAvg > 0) {
+        m_tmLatency = m_tmLatencyAvgSum / m_ctLatencyAvg;
+      }
       // reset counters
       m_tmLatencyAvgSum = 0.0f;
       m_ctLatencyAvg = 0;
@@ -3060,7 +3062,7 @@ functions:
       FLOAT3D vHitPointRelative = vHitPoint - GetPlacement().pl_PositionVector;
       FLOAT3D vReflectingNormal;
       GetNormalComponent( vHitPointRelative, en_vGravityDir, vReflectingNormal);
-      vReflectingNormal.Normalize();
+      vReflectingNormal.SafeNormalize();
       
       vReflectingNormal(1)/=5.0f;
     

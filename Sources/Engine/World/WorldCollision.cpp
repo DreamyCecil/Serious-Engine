@@ -199,10 +199,14 @@ inline void CClipMove::ClipMovingPointToSphere(
 {
   const FLOAT3D vSphereCenterToStart = vStart - vSphereCenter;
   const FLOAT3D vStartToEnd          = vEnd - vStart;
+
+  // [Cecil] Avoid division by zero if vStartToEnd is perfectly (0,0,0)
+  const FLOAT fSqLen = vStartToEnd % vStartToEnd;
+  if (fSqLen < 0.001f) return;
+
   // calculate discriminant for intersection parameters
-  const FLOAT fP = ((vStartToEnd%vSphereCenterToStart)/(vStartToEnd%vStartToEnd));
-  const FLOAT fQ = (((vSphereCenterToStart%vSphereCenterToStart)
-    - (fSphereRadius*fSphereRadius))/(vStartToEnd%vStartToEnd));
+  const FLOAT fP = (vStartToEnd % vSphereCenterToStart) / fSqLen;
+  const FLOAT fQ = ((vSphereCenterToStart % vSphereCenterToStart) - (fSphereRadius * fSphereRadius)) / fSqLen;
   const FLOAT fD = fP*fP-fQ;
   // if it is less than zero
   if (fD<0) {
@@ -224,7 +228,7 @@ inline void CClipMove::ClipMovingPointToSphere(
       // mark this as the new closest found collision point
       cm_fMovementFraction = fMinLambda;
       cm_vClippedLine = (vStartToEnd*(1.0f-fMinLambda))*cm_mBToAbsolute;
-      ASSERT(cm_vClippedLine.Length()<100.0f);
+      ASSERT(cm_vClippedLine.Length() < 100.0f); // [Cecil] FIXME: Fires sometimes; why hardcoded to check fo 100?
       FLOAT3D vCollisionPoint = vStartToEnd*fMinLambda + vStart;
       FLOAT3D vCollisionNormal = vCollisionPoint - vSphereCenter;
       FLOATplane3D plClippedPlane(vCollisionNormal, vCollisionPoint);
@@ -252,14 +256,22 @@ inline void CClipMove::ClipMovingPointToCylinder(
 
   const FLOAT3D vCylinderBottomToTop       = vCylinderTopCenter - vCylinderBottomCenter;
   const FLOAT   fCylinderBottomToTopLength = vCylinderBottomToTop.Length();
-  const FLOAT3D vCylinderDirection         = vCylinderBottomToTop/fCylinderBottomToTopLength;
+
+  // [Cecil] Avoid division by zero
+  if (fCylinderBottomToTopLength < 0.001f) return;
+
+  const FLOAT3D vCylinderDirection = vCylinderBottomToTop / fCylinderBottomToTopLength;
 
   const FLOAT3D vB = vStartToEnd - vCylinderDirection*(vCylinderDirection%vStartToEnd);
   const FLOAT3D vC = vCylinderBottomToStart - vCylinderDirection*
     (vCylinderDirection%vCylinderBottomToStart);
 
-  const FLOAT fP = (vB%vC)/(vB%vB);
-  const FLOAT fQ = (vC%vC-fCylinderRadius*fCylinderRadius)/(vB%vB);
+  // [Cecil] Avoid division by zero if vB is perfectly (0,0,0)
+  const FLOAT fSqLenB = vB % vB;
+  if (fSqLenB < 0.001f) return;
+
+  const FLOAT fP = (vB % vC) / fSqLenB;
+  const FLOAT fQ = (vC % vC - fCylinderRadius * fCylinderRadius) / fSqLenB;
 
   const FLOAT fD = fP*fP-fQ;
   // if it is less than zero

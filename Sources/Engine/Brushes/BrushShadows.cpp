@@ -517,8 +517,13 @@ void CBrushShadowMap::FindLightRectangle(CLightSource &ls, class CLightRectangle
       lr.lr_fpixHotV = FLOAT(vmexHotPoint(2)+sm_mexOffsetY)/(1L<<iMipLevel);
     }
     // calculate maximum radius of light on the polygon
-    MEX mexFallOff = MEX( sqrt(ls.ls_rFallOff*ls.ls_rFallOff -
-                               lr.lr_fLightPlaneDistance*lr.lr_fLightPlaneDistance)*1024.0f);
+    MEX mexFallOff = 0;
+
+    // [Cecil] Prevent taking square root of negative numbers
+    if (Abs(lr.lr_fLightPlaneDistance) <= ls.ls_rFallOff) {
+      mexFallOff = MEX(sqrt(ls.ls_rFallOff * ls.ls_rFallOff - lr.lr_fLightPlaneDistance * lr.lr_fLightPlaneDistance) * 1024.0f);
+    }
+
     // find rectangle coordinates from that
     pixMinU = ((vmexHotPoint(1)+sm_mexOffsetX-mexFallOff)>>iMipLevel);
     pixMinV = ((vmexHotPoint(2)+sm_mexOffsetY-mexFallOff)>>iMipLevel);

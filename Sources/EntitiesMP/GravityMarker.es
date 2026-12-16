@@ -113,7 +113,7 @@ functions:
       vAxis(3) = m(3,2);
       FLOAT3D vR;
       GetNormalComponent(vDelta, vAxis, vR);
-      vR.Normalize();
+      vR.SafeNormalize();
       fsGravity.fs_vDirection = (vDelta-vR*m_rTorusR)*m_fSign;
       FLOAT fDistance = fsGravity.fs_vDirection.Length();
       if (fDistance>0.01f) {
@@ -165,9 +165,12 @@ procedures:
     }
     
     // precalc fast gravity parameters
-    m_fAcc = Abs(30*m_fStrength),
-    m_fSign = SgnNZ(m_fStrength),
-    m_fStep = m_fAcc/(m_rFallOff-m_rHotSpot);
+    m_fAcc = Abs(30.0f * m_fStrength);
+    m_fSign = SgnNZ(m_fStrength);
+
+    // [Cecil] Avoid division by zero
+    m_rHotSpot = ClampUp(m_rHotSpot, m_rFallOff - 0.001f);
+    m_fStep = m_fAcc / (m_rFallOff - m_rHotSpot);
 
     AnglesToDirectionVector(m_aForceDir, m_vForceDir);
 

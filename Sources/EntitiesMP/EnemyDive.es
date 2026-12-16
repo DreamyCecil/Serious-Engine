@@ -145,9 +145,13 @@ functions:
       if (vTranslation(3)>0) { 
         vTranslation(3) = 0.0f;
       }
-      vTranslation.Normalize();
-      vTranslation *= m_fMoveSpeed;
-      SetDesiredTranslation(vTranslation);
+
+      // [Cecil] Sometimes vTranslation is zero, so there's no point to normalize and move
+      if (vTranslation.Length() > 0.001f) {
+        vTranslation.Normalize();
+        vTranslation *= m_fMoveSpeed;
+        SetDesiredTranslation(vTranslation);
+      }
     }
 
     return ulFlags;

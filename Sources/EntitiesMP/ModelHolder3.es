@@ -278,7 +278,7 @@ functions:
       FLOAT3D vHitPointRelative = vHitPoint - GetPlacement().pl_PositionVector;
       FLOAT3D vReflectingNormal;
       GetNormalComponent( vHitPointRelative, vDn, vReflectingNormal);
-      vReflectingNormal.Normalize();
+      vReflectingNormal.SafeNormalize();
     
       FLOAT3D vProjectedComponent = vReflectingNormal*(vDirection%vReflectingNormal);
       FLOAT3D vSpilDirection = vDirection-vProjectedComponent*2.0f-vDn*0.5f;

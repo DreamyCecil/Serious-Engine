@@ -458,7 +458,7 @@ functions:
     FLOAT3D vHitPointRelative = vHitPoint - GetPlacement().pl_PositionVector;
     FLOAT3D vReflectingNormal;
     GetNormalComponent( vHitPointRelative, en_vGravityDir, vReflectingNormal);
-    vReflectingNormal.Normalize();
+    vReflectingNormal.SafeNormalize();
     
     vReflectingNormal(1)/=5.0f;
     
