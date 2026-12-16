@@ -145,4 +145,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 // Toggle internal engine profiling (used to be a 'TIMER_PROFILING' switch in 'Engine/Base/ProfilingEnabled.h')
 #define SE1_EXF_TIMER_PROFILING 0
 
+// Toggle hardware exceptions on invalid float operations during gameplay logic
+#define SE1_EXF_FLOAT_NAN_RESULT_EXCEPTIONS     0
+#define SE1_EXF_FLOAT_DIVIDE_BY_ZERO_EXCEPTIONS 0
+
 #endif // include-once check

@@ -2647,6 +2647,14 @@ CTFileName CGame::GetQuickSaveName(BOOL bSave)
 
 void CGame::GameMainLoop(void)
 {
+  // [Cecil] Trigger hardware exceptions on invalid float operations
+#if SE1_EXF_FLOAT_NAN_RESULT_EXCEPTIONS
+  _controlfp_s(NULL, 0, _EM_INVALID);
+#endif
+#if SE1_EXF_FLOAT_DIVIDE_BY_ZERO_EXCEPTIONS
+  _controlfp_s(NULL, 0, _EM_ZERODIVIDE);
+#endif
+
   if (gam_bQuickSave && GetSP()->sp_gmGameMode!=CSessionProperties::GM_FLYOVER) {
     if (gam_bQuickSave==2) {
       _tvMenuQuickSave = _pTimer->GetHighPrecisionTimer();
@@ -2754,6 +2762,14 @@ void CGame::GameMainLoop(void)
     // do main loop procesing
     _pNetwork->MainLoop();
   }
+
+  // [Cecil] Restore float operations flags
+#if SE1_EXF_FLOAT_NAN_RESULT_EXCEPTIONS
+  _controlfp_s(NULL, _EM_INVALID, _EM_INVALID);
+#endif
+#if SE1_EXF_FLOAT_DIVIDE_BY_ZERO_EXCEPTIONS
+  _controlfp_s(NULL, _EM_ZERODIVIDE, _EM_ZERODIVIDE);
+#endif
 }
 
 /*************************************************************
