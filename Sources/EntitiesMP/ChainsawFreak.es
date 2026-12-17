@@ -230,7 +230,7 @@ functions:
     if (m_penLastTouched!=etouch.penOther || _pTimer->CurrentTick()>=m_fLastTouchedTime+0.25f) {
       // hit angle
       FLOAT3D vDirection = en_vCurrentTranslationAbsolute;
-      vDirection.Normalize();
+      vDirection.SafeNormalize(-en_vGravityDir);
       ANGLE aHitAngle = FLOAT3D(etouch.plCollision)%vDirection;
       // only hit target in front of you
       if (aHitAngle < 0.0f) {
@@ -244,7 +244,7 @@ functions:
         m_fLastTouchedTime = _pTimer->CurrentTick();
         // damage
         FLOAT3D vDirection = m_penEnemy->GetPlacement().pl_PositionVector-GetPlacement().pl_PositionVector;
-        vDirection.Normalize();
+        vDirection.SafeNormalize(-en_vGravityDir);
         InflictDirectDamage(etouch.penOther, this, DMT_CHAINSAW, -aHitAngle*40.0f,
           FLOAT3D(0, 0, 0), vDirection);
         // kick touched entity
@@ -298,7 +298,7 @@ procedures:
       StartModelAnim(FREAK_ANIM_ATTACKSLASH, 0);
       // jump
       FLOAT3D vDir = (m_penEnemy->GetPlacement().pl_PositionVector -
-                      GetPlacement().pl_PositionVector).Normalized();
+                      GetPlacement().pl_PositionVector).SafeNormalized(-en_vGravityDir);
       vDir *= !GetRotationMatrix();
       vDir *= m_fCloseRunSpeed*1.5f;
       vDir(2) = 1.0f;
@@ -316,7 +316,7 @@ procedures:
       if (CalcDist(m_penEnemy) < HIT_DISTANCE) { m_bSawHit = TRUE; }
       if (m_bSawHit) {
         FLOAT3D vDirection = m_penEnemy->GetPlacement().pl_PositionVector-GetPlacement().pl_PositionVector;
-        vDirection.Normalize();
+        vDirection.SafeNormalize(-en_vGravityDir);
         InflictDirectDamage(m_penEnemy, this, DMT_CHAINSAW, 20.0f, FLOAT3D(0, 0, 0), vDirection);
         
         vDirection = vDirection * 10.0f;

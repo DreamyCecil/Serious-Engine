@@ -1699,7 +1699,7 @@ procedures:
     
     m_fFireTime = _pTimer->CurrentTick()+m_fAdjustWeaponTime;
     FLOAT3D vEnemy = m_penEnemy->GetPlacement().pl_PositionVector;
-    FLOAT3D vDir = (vEnemy - vAbsWeapon).Normalized();
+    FLOAT3D vDir = (vEnemy - vAbsWeapon).SafeNormalized(en_vGravityDir);
     ANGLE3D aAngles;
     DirectionVectorToAngles(vDir, aAngles);
     CPlacement3D plRelPl = CPlacement3D(FLOAT3D(0,0,0),aAngles);
@@ -1955,7 +1955,7 @@ procedures:
             {
               // apply damage
               InflictDirectDamage( crRay.cr_penHit, this, DMT_BULLET, 50.0f*_pTimer->TickQuantum/0.5f,
-                FLOAT3D(0, 0, 0), (m_vElectricitySource - m_vElectricityTarget).Normalized());
+                FLOAT3D(0, 0, 0), (m_vElectricitySource - m_vElectricityTarget).SafeNormalized(-en_vGravityDir));
             }
 
             if( _pTimer->CurrentTick()>m_tmNextFXTime)

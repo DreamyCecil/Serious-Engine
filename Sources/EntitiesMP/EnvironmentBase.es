@@ -173,7 +173,7 @@ functions:
     FLOAT3D vDesiredAngle;
 
     // desired angle vector
-    vDesiredAngle = (m_vDesiredPosition - GetPlacement().pl_PositionVector).Normalized();
+    vDesiredAngle = (m_vDesiredPosition - GetPlacement().pl_PositionVector).SafeNormalized(en_vGravityDir);
     // find relative heading towards the desired angle
     ANGLE3D aRotation(0,0,0);
     CalcRotation(GetRelativeHeading(vDesiredAngle), aRotation);

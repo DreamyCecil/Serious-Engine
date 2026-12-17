@@ -132,7 +132,7 @@ functions:
       FLOAT3D vSpeed;
       vSpeed = pen->GetPlacement().pl_PositionVector - GetPlacement().pl_PositionVector;
       if (vSpeed(2)<vSpeed.Length()*0.5f) { vSpeed(2)=vSpeed.Length()*0.5f; }
-      vSpeed.Normalize();
+      vSpeed.SafeNormalize(-en_vGravityDir);
       vSpeed = vSpeed*50.0f;
       ((CMovableEntity &)*pen).GiveImpulseTranslationAbsolute(vSpeed);
     }

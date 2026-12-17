@@ -92,9 +92,10 @@ functions:
           fSpeed=fSpeedRatio*LAUNCH_SPEED;
           */
         }
-        FLOAT3D vNormalized=ep.ep_vSpeed;
-        vNormalized.Normalize();
-        ep.ep_vSpeed=vNormalized*(4.0f+fSpeed);
+
+        if (ep.ep_vSpeed.Length() >= 0.001f) {
+          ep.ep_vSpeed = ep.ep_vSpeed.Normalized() * (4.0f + fSpeed);
+        }
       }
     }
     m_emEmiter.RenderParticles();

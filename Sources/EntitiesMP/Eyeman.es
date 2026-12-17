@@ -397,7 +397,7 @@ procedures:
     // damage enemy
     if (CalcDist(m_penEnemy) < BITE_AIR) {
       FLOAT3D vDirection = m_penEnemy->GetPlacement().pl_PositionVector-GetPlacement().pl_PositionVector;
-      vDirection.SafeNormalize();
+      vDirection.SafeNormalize(-en_vGravityDir);
       InflictDirectDamage(m_penEnemy, this, DMT_CLOSERANGE, 3.5f, FLOAT3D(0, 0, 0), vDirection);
       // spawn blood cloud
       ESpawnEffect eSpawnEffect;
@@ -429,7 +429,7 @@ procedures:
     // damage enemy
     if (CalcDist(m_penEnemy) < HIT_GROUND) {
       FLOAT3D vDirection = m_penEnemy->GetPlacement().pl_PositionVector-GetPlacement().pl_PositionVector;
-      vDirection.SafeNormalize();
+      vDirection.SafeNormalize(-en_vGravityDir);
       InflictDirectDamage(m_penEnemy, this, DMT_CLOSERANGE, 3.5f, FLOAT3D(0, 0, 0), vDirection);
       PlaySound(m_soSound, SOUND_PUNCH, SOF_3D);
     }
@@ -437,7 +437,7 @@ procedures:
     // damage enemy
     if (CalcDist(m_penEnemy) < HIT_GROUND) {
       FLOAT3D vDirection = m_penEnemy->GetPlacement().pl_PositionVector-GetPlacement().pl_PositionVector;
-      vDirection.SafeNormalize();
+      vDirection.SafeNormalize(-en_vGravityDir);
       InflictDirectDamage(m_penEnemy, this, DMT_CLOSERANGE, 3.5f, FLOAT3D(0, 0, 0), vDirection);
       PlaySound(m_soSound, SOUND_PUNCH, SOF_3D);
     }

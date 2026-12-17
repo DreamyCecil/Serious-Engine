@@ -397,7 +397,7 @@ BOOL BallTouchExplode(CEntityPointer penHit)
   }
   // inflict direct damage to kill hitted entity
   FLOAT3D vDirection = en_vCurrentTranslationAbsolute;
-  vDirection.Normalize();
+  vDirection.SafeNormalize(-en_vGravityDir);
 //  CPrintF( "Applied damage %g\n", fApplyDamage);
   const FLOAT fDamageMul = GetSeriousDamageMultiplier(m_penLauncher);
   InflictDirectDamage(penHit, m_penLauncher, DMT_CANNONBALL, fApplyDamage*fDamageMul,
@@ -491,7 +491,7 @@ procedures:
           if( br.m_fHealth>0)
           {
             FLOAT3D vDirection = en_vCurrentTranslationAbsolute;
-            vDirection.Normalize();
+            vDirection.SafeNormalize(-en_vGravityDir);
             InflictDirectDamage(etouch.penOther, m_penLauncher, DMT_CANNONBALL, CalculateDamageToInflict(),
                        GetPlacement().pl_PositionVector, vDirection);
             m_bSelfExploded = FALSE;
@@ -504,7 +504,7 @@ procedures:
           if( br.m_fHealth>0)
           {
             FLOAT3D vDirection = en_vCurrentTranslationAbsolute;
-            vDirection.Normalize();
+            vDirection.SafeNormalize(-en_vGravityDir);
             InflictDirectDamage(etouch.penOther, m_penLauncher, DMT_CANNONBALL, CalculateDamageToInflict(),
                        GetPlacement().pl_PositionVector, vDirection);
             m_bSelfExploded = FALSE;

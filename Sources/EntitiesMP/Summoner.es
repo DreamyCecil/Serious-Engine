@@ -1141,7 +1141,7 @@ procedures:
     } else {
       vToPlayer = m_vPlayerSpotted - pl.pl_PositionVector;
     }
-    vToPlayer.Normalize();
+    vToPlayer.SafeNormalize();
     DirectionVectorToAngles(vToPlayer, pl.pl_OrientationAngle);
     Teleport(pl);
 
@@ -1212,7 +1212,7 @@ procedures:
     } else {
       vToPlayer = m_vPlayerSpotted - vTarget;
     }
-    vToPlayer.Normalize();
+    vToPlayer.SafeNormalize();
     DirectionVectorToAngles(vToPlayer, pl.pl_OrientationAngle);
     Teleport(pl);
 

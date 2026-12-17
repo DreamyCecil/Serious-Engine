@@ -296,7 +296,7 @@ procedures:
 
     // jump
     FLOAT3D vDir = (m_penEnemy->GetPlacement().pl_PositionVector -
-                    GetPlacement().pl_PositionVector).Normalized();
+                    GetPlacement().pl_PositionVector).SafeNormalized(-en_vGravityDir);
     vDir *= !GetRotationMatrix();
     vDir *= m_fCloseRunSpeed*1.5f;
     vDir(2) = 2.5f;
@@ -329,7 +329,7 @@ procedures:
     if (CalcDist(m_penEnemy)<BONES_HIT) { m_bFistHit = TRUE; }
     if (m_bFistHit) {
       FLOAT3D vDirection = m_penEnemy->GetPlacement().pl_PositionVector-GetPlacement().pl_PositionVector;
-      vDirection.Normalize();
+      vDirection.SafeNormalize(-en_vGravityDir);
       // damage enemy
       InflictDirectDamage(m_penEnemy, this, DMT_CLOSERANGE, 10.0f, FLOAT3D(0, 0, 0), vDirection);
       // push target left
@@ -349,7 +349,7 @@ procedures:
     if (m_bFistHit) {
       // damage enemy
       FLOAT3D vDirection = m_penEnemy->GetPlacement().pl_PositionVector-GetPlacement().pl_PositionVector;
-      vDirection.Normalize();
+      vDirection.SafeNormalize(-en_vGravityDir);
       InflictDirectDamage(m_penEnemy, this, DMT_CLOSERANGE, 10.0f, FLOAT3D(0, 0, 0), vDirection);
       // push target left
       FLOAT3D vSpeed;

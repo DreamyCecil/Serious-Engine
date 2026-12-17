@@ -735,7 +735,7 @@ static void CalcPointLight(CPlacement3D &plLight, CLightSource *plsLight, Rect &
       // Calculate normal from light position
       const FLOAT3D vDistance = vPosStr - plLight.pl_PositionVector;
       FLOAT   fDistance = vDistance.Length();
-      FLOAT3D vLightNormal = -vDistance.Normalized();
+      FLOAT3D vLightNormal = -vDistance / fDistance;
       GFXColor colLight   = plsLight->GetLightColor();
 
       // Calculate light intensity

@@ -76,6 +76,12 @@ public:
   // [Cecil] Return safely normalized vector
   __forceinline Vector<Type, iDimensions> SafeNormalized(void) const;
 
+  // [Cecil] Normalize vector, i.e. make it a unit vector (returns custom default direction if it's too short)
+  __forceinline void SafeNormalize(const Vector<Type, iDimensions> &vDefaultDir);
+
+  // [Cecil] Return safely normalized vector with custom default direction
+  __forceinline Vector<Type, iDimensions> SafeNormalized(const Vector<Type, iDimensions> &vDefaultDir) const;
+
 public:
   // Negation
   constexpr Vector<Type, iDimensions> operator-(void) const;
@@ -208,13 +214,17 @@ constexpr Type Vector<Type, iDimensions>::MaxNorm(void) const {
 // Normalize vector, i.e. make it a unit vector
 template<class Type, int iDimensions>
 __forceinline void Vector<Type, iDimensions>::Normalize(void) {
-  *this /= Length();
+  const Type fLength = Length();
+  ASSERT(fLength >= 0.001f);
+  *this /= fLength;
 };
 
 // [Cecil] Return normalized vector
 template<class Type, int iDimensions>
 __forceinline Vector<Type, iDimensions> Vector<Type, iDimensions>::Normalized(void) const {
-  return *this / Length();
+  const Type fLength = Length();
+  ASSERT(fLength >= 0.001f);
+  return *this / fLength;
 };
 
 // Normalize vector, i.e. make it a unit vector (returns forward-facing vector if it's too short)
@@ -239,6 +249,26 @@ template<class Type, int iDimensions>
 __forceinline Vector<Type, iDimensions> Vector<Type, iDimensions>::SafeNormalized(void) const {
   Vector<Type, iDimensions> v(*this);
   v.SafeNormalize();
+  return v;
+};
+
+// [Cecil] Normalize vector, i.e. make it a unit vector (returns custom default direction if it's too short)
+template<class Type, int iDimensions>
+__forceinline void Vector<Type, iDimensions>::SafeNormalize(const Vector<Type, iDimensions> &vDefaultDir) {
+  const Type tLen = Length();
+
+  if (tLen < 1E-6) {
+    *this = vDefaultDir;
+  } else {
+    *this /= tLen;
+  }
+};
+
+// [Cecil] Return safely normalized vector with custom default direction
+template<class Type, int iDimensions>
+__forceinline Vector<Type, iDimensions> Vector<Type, iDimensions>::SafeNormalized(const Vector<Type, iDimensions> &vDefaultDir) const {
+  Vector<Type, iDimensions> v(*this);
+  v.SafeNormalize(vDefaultDir);
   return v;
 };
 

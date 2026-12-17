@@ -243,7 +243,7 @@ procedures:
 
     // set entity orientation
     CPlacement3D pl = GetPlacement();
-    DirectionVectorToAngles(vDirection.Normalized(), pl.pl_OrientationAngle);
+    DirectionVectorToAngles(vDirection.SafeNormalized(), pl.pl_OrientationAngle);
     SetPlacement(pl);
     
     GetModelObject()->StretchModel(vStretch);

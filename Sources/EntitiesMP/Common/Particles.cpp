@@ -2480,12 +2480,17 @@ void Particles_PowerUpIndicator( CEntity *pen, enum ParticleTexture ptTexture, F
 void Particles_Ghostbuster(const FLOAT3D &vSrc, const FLOAT3D &vDst, INDEX ctRays, FLOAT fSize, FLOAT fPower,
                            FLOAT fKneeDivider/*=33.3333333f*/)
 {
-  Particle_PrepareTexture(&_toGhostbusterBeam, PBT_ADD);
-  Particle_SetTexturePart( 512, 512, 0, 0);
   // get direction vector
   FLOAT3D vZ = vDst-vSrc;
   FLOAT fLen = vZ.Length();
-  vZ.Normalize();
+
+  // [Cecil] No ray to render
+  if (fLen < 0.001f) return;
+
+  vZ /= fLen;
+
+  Particle_PrepareTexture(&_toGhostbusterBeam, PBT_ADD);
+  Particle_SetTexturePart( 512, 512, 0, 0);
 
   // get two normal vectors
   FLOAT3D vX;
@@ -3261,6 +3266,10 @@ void RenderOneLightningBranch( FLOAT3D vSrc, FLOAT3D vDst, FLOAT fPath,
   FLOAT fRandomDivider = 1.0f;
   FLOAT3D vZ = vDst-vSrc;
   FLOAT fLen = vZ.Length();
+
+  // [Cecil] No lightning to render
+  if (fLen < 0.001f) return;
+
   FLOAT fKneeLen = fLen/10.0f;
   FLOAT3D vRenderDest;
   BOOL bRenderInProgress = TRUE;
@@ -5133,16 +5142,19 @@ void Particles_Twister( CEntity *pen, FLOAT fStretch, FLOAT fStartTime, FLOAT fF
 
 void Particles_ExotechLarvaLaser(CEntity *pen, FLOAT3D vSource, FLOAT3D vTarget)
 {
+  FLOAT3D vMid = (vSource - vTarget);
+
+  // [Cecil] No laser to render
+  const FLOAT fLength = vMid.Length();
+  if (fLength < 0.001f) return;
+
+  vMid /= fLength;
+  vMid = vTarget + vMid * 2.5f;
+
   Particle_PrepareTexture(&_toLarvaLaser, PBT_ADD);
   Particle_SetTexturePart( 512, 512, 0, 0);
   
-  COLOR colColor;
-  FLOAT3D vMid;
-  
-  vMid = (vSource - vTarget).Normalized();
-  vMid = vTarget + vMid * 2.5f;
-
-  colColor = C_RED|0xff;
+  const COLOR colColor = C_RED | 0xFF;
   Particle_RenderLine( vSource, vMid, 0.5f, colColor);
   Particle_RenderLine( vMid, vTarget, 0.5f, colColor);
   

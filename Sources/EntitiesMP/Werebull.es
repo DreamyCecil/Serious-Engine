@@ -211,7 +211,7 @@ functions:
       ANGLE aHitAngle = 0;
 
       // [Cecil] Only if there's any speed to normalize
-      if (en_vCurrentTranslationAbsolute.Length() > 0.001f) {
+      if (en_vCurrentTranslationAbsolute.Length() >= 0.001f) {
         aHitAngle = FLOAT3D(etouch.plCollision) % en_vCurrentTranslationAbsolute.Normalized();
       }
 
@@ -227,7 +227,7 @@ functions:
         m_fLastTouchedTime = _pTimer->CurrentTick();
         // damage
         FLOAT3D vDirection = m_penEnemy->GetPlacement().pl_PositionVector-GetPlacement().pl_PositionVector;
-        vDirection.Normalize();
+        vDirection.SafeNormalize(-en_vGravityDir);
         InflictDirectDamage(etouch.penOther, this, DMT_CLOSERANGE, -aHitAngle*40.0f,
           FLOAT3D(0, 0, 0), vDirection);
         // kick touched entity
@@ -282,7 +282,7 @@ procedures:
       if (CalcDist(m_penEnemy) < HIT_DISTANCE) { m_bHornHit = TRUE; }
       if (m_bHornHit) {
         FLOAT3D vDirection = m_penEnemy->GetPlacement().pl_PositionVector-GetPlacement().pl_PositionVector;
-        vDirection.Normalize();
+        vDirection.SafeNormalize(-en_vGravityDir);
         InflictDirectDamage(m_penEnemy, this, DMT_CLOSERANGE, 20.0f, FLOAT3D(0, 0, 0), vDirection);
         FLOAT3D vSpeed;
         GetPitchDirection(AngleDeg(90.0f), vSpeed);

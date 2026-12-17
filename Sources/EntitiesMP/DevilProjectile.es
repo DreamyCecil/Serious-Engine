@@ -136,7 +136,7 @@ functions:
                        m_penTarget->en_mRotation(3, 2)) * 2.0f;
 
     // find relative orientation towards the desired position
-    m_vDesiredAngle = (vTarget - GetPlacement().pl_PositionVector).Normalized();
+    m_vDesiredAngle = (vTarget - GetPlacement().pl_PositionVector).SafeNormalized(en_vGravityDir);
   };
 
   // rotate entity to desired angle
@@ -165,7 +165,7 @@ functions:
     // determine translation speed
     FLOAT3D vTranslation = (vTarget - GetPlacement().pl_PositionVector) * !en_mRotation;
     vTranslation(1) = 0.0f;
-    vTranslation.Normalize();
+    vTranslation.SafeNormalize();
     vTranslation *= MOVING_SPEED;
 
     // start moving

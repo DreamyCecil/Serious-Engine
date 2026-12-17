@@ -148,8 +148,7 @@ functions:
     */
 
     // light direction always from upper left corner relative to the object
-    vLightDirection = FLOAT3D(-1,-1,-1);
-    vLightDirection.Normalize();
+    vLightDirection = FLOAT3D(-1, -1, -1).Normalized();
     vLightDirection*=GetRotationMatrix();
 
     // no shadow

@@ -841,7 +841,7 @@ functions:
         // not NULL or deleted
         if (m_penParticles!=NULL && !(m_penParticles->GetFlags()&ENF_DELETED)) {
           FLOAT3D vDirLeader=en_vCurrentTranslationAbsolute;
-          vDirLeader.Normalize();
+          vDirLeader.SafeNormalize(-en_vGravityDir);
           // if last is not flame thrower pipe
           if(IsOfClass(m_penParticles, "Projectile"))
           {
@@ -868,8 +868,9 @@ functions:
             else
             {
               fFollowerLiving = _pTimer->GetLerpedCurrentTick() - ((CProjectile&)*m_penParticles).m_fStartTime;
-              FLOAT3D vDirFollower = ((CMovableModelEntity*)(CEntity*)m_penParticles)->en_vCurrentTranslationAbsolute;
-              vDirFollower.Normalize();
+              CMovableModelEntity *penMovableModel = (CMovableModelEntity *)(CEntity *)m_penParticles;
+              FLOAT3D vDirFollower = penMovableModel->en_vCurrentTranslationAbsolute;
+              vDirFollower.SafeNormalize(-penMovableModel->en_vGravityDir);
               Particles_FlameThrower(GetLerpedPlacement(), m_penParticles->GetLerpedPlacement(),
                                      vDirLeader, vDirFollower, fLeaderLiving, fFollowerLiving, en_ulID, FALSE);
             }
@@ -3203,7 +3204,7 @@ procedures:
         EntityInfo *pei= (EntityInfo*) (m_penTarget->GetEntityInfo());
         FLOAT3D vDesiredPosition;
         GetEntityInfoPosition( m_penTarget, pei->vSourceCenter, vDesiredPosition);
-        FLOAT3D vDesiredDirection = (vDesiredPosition - GetPlacement().pl_PositionVector).Normalized();
+        FLOAT3D vDesiredDirection = (vDesiredPosition - GetPlacement().pl_PositionVector).SafeNormalized();
         // for heading
         ANGLE aWantedHeading = GetRelativeHeading( vDesiredDirection);
         /*if (m_prtType==PRT_BEAST_BIG_PROJECTILE && m_fStartTime+m_fFlyTime-_pTimer->CurrentTick()<1.5f)
@@ -3309,7 +3310,7 @@ procedures:
         EntityInfo *pei= (EntityInfo*) (m_penTarget->GetEntityInfo());
         FLOAT3D vDesiredPosition;
         GetEntityInfoPosition( m_penTarget, pei->vSourceCenter, vDesiredPosition);
-        FLOAT3D vDesiredDirection = (vDesiredPosition - GetPlacement().pl_PositionVector).Normalized();
+        FLOAT3D vDesiredDirection = (vDesiredPosition - GetPlacement().pl_PositionVector).SafeNormalized();
         // for heading
         ANGLE aWantedHeading = GetRelativeHeading( vDesiredDirection);
         ANGLE aHeading = GetRotationSpeed( aWantedHeading, 5.0f/*m_aRotateSpeed*/, fWaitFrequency);
@@ -3371,7 +3372,7 @@ procedures:
             ((CProjectile*)&*etouch.penOther)->m_prtType==m_prtType));     
           bHit &= !IsOfClass(etouch.penOther, "Demon");
           FLOAT3D vTrans = en_vCurrentTranslationAbsolute;
-          bHit &= Abs(vTrans.Normalized() % FLOAT3D(etouch.plCollision)) > 0.35;
+          bHit &= Abs(vTrans.SafeNormalized() % FLOAT3D(etouch.plCollision)) > 0.35;
 
           if (bHit) {
             ProjectileTouch(etouch.penOther);
@@ -3435,7 +3436,7 @@ procedures:
         EntityInfo *pei= (EntityInfo*) (m_penTarget->GetEntityInfo());
         FLOAT3D vDesiredPosition;
         GetEntityInfoPosition( m_penTarget, pei->vSourceCenter, vDesiredPosition);
-        FLOAT3D vDesiredDirection = (vDesiredPosition - GetPlacement().pl_PositionVector).Normalized();
+        FLOAT3D vDesiredDirection = (vDesiredPosition - GetPlacement().pl_PositionVector).SafeNormalized();
         // for heading
         ANGLE aWantedHeading = GetRelativeHeading( vDesiredDirection);
         ANGLE aHeading = GetRotationSpeed( aWantedHeading, m_aRotateSpeed, fWaitFrequency);

@@ -701,11 +701,7 @@ BOOL CBrushShadowMap::IsShadowFlat( COLOR &colFlat)
 
   // fake directional light if needed and allowed
   if( shd_iForceFlats>0 && !bDirLightApplied) {
-    FLOAT3D vLightDir;
-    vLightDir(1) = -3.0f;
-    vLightDir(2) = -2.0f;
-    vLightDir(3) = -1.0f;
-    vLightDir.Normalize();
+    const FLOAT3D vLightDir = FLOAT3D(-3, -2, -1).Normalized();
     const FLOAT fIntensity = -((pbpo->bpo_pbplPlane->bpl_plAbsolute)%vLightDir);
     if( fIntensity>0.01f) {
       const UBYTE ubGray = NormFloatToByte(fIntensity*0.49f);

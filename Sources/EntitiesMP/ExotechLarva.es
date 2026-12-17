@@ -710,8 +710,10 @@ functions:
     if(penMarker==NULL) { return; }
     FLOAT3D vDesiredDir = penMarker->GetPlacement().pl_PositionVector -
                    GetPlacement().pl_PositionVector;
-    if (vDesiredDir.Length()>0.0f) {
-      vDesiredDir.Normalize();
+
+    const FLOAT fLength = vDesiredDir.Length();
+    if (fLength >= 0.001f) {
+      vDesiredDir /= fLength;
       FLOAT3D vSpeed = vDesiredDir*m_fAttackRunSpeed;
       SetDesiredTranslation(vSpeed);
     }
@@ -726,7 +728,7 @@ functions:
       if (m_penEnemy!=NULL) {
         
         FLOAT3D vToEnemy = (m_penEnemy->GetPlacement().pl_PositionVector -
-          GetPlacement().pl_PositionVector).Normalized();
+          GetPlacement().pl_PositionVector).SafeNormalized();
         ANGLE3D aAngle;
         DirectionVectorToAngles(vToEnemy, aAngle);
         aAngle(1) = aAngle(1) - GetPlacement().pl_OrientationAngle(1);
@@ -834,7 +836,7 @@ functions:
 
       // apply damage
       InflictDirectDamage( crRay1.cr_penHit, this, DMT_BURNING, 25.0f,
-        FLOAT3D(0, 0, 0), (m_vFirePosLeftLaserAbs - m_vLeftLaserTarget).Normalized());
+        FLOAT3D(0, 0, 0), (m_vFirePosLeftLaserAbs - m_vLeftLaserTarget).SafeNormalized(-en_vGravityDir));
       
       if (crRay1.cr_penHit->GetRenderType()!=RT_BRUSH) {
         crRay1.cr_ttHitModels = CCastRay::TT_NONE;
@@ -862,7 +864,7 @@ functions:
 
       // apply damage
       InflictDirectDamage( crRay2.cr_penHit, this, DMT_BURNING, 25.0f,
-        FLOAT3D(0, 0, 0), (m_vFirePosRightLaserAbs - m_vRightLaserTarget).Normalized());
+        FLOAT3D(0, 0, 0), (m_vFirePosRightLaserAbs - m_vRightLaserTarget).SafeNormalized(-en_vGravityDir));
 
       if (crRay2.cr_penHit->GetRenderType()!=RT_BRUSH) {
         crRay2.cr_ttHitModels = CCastRay::TT_NONE;
@@ -1487,9 +1489,12 @@ procedures:
       wait(0.05f) {
         on (EBegin) : { resume; }
         on (ETimer) : { 
-          FLOAT3D vToMarker = m_penMarkerNew->GetPlacement().pl_PositionVector - GetPlacement().pl_PositionVector;
-          vToMarker.Normalize();
-          SetDesiredTranslation(vToMarker*m_fAttackRunSpeed);
+          const FLOAT3D vToMarker = m_penMarkerNew->GetPlacement().pl_PositionVector - GetPlacement().pl_PositionVector;
+          const FLOAT fLength = vToMarker.Length();
+
+          if (fLength >= 0.001f) {
+            SetDesiredTranslation(vToMarker / fLength * m_fAttackRunSpeed);
+          }
           stop;
         }
       }

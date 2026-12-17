@@ -474,7 +474,7 @@ procedures:
     PlaySound(m_soSound, SOUND_KICK, SOF_3D);
     if (CalcDist(m_penEnemy) < m_fCloseDistance) {
       FLOAT3D vDirection = m_penEnemy->GetPlacement().pl_PositionVector-GetPlacement().pl_PositionVector;
-      vDirection.Normalize();
+      vDirection.SafeNormalize(-en_vGravityDir);
       if (m_bcType == BT_BIG) {
         InflictDirectDamage(m_penEnemy, this, DMT_CLOSERANGE, 80.0f, FLOAT3D(0, 0, 0), vDirection);
       } else if (m_bcType == BT_HUGE) {

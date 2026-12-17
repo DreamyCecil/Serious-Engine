@@ -195,7 +195,7 @@ functions:
     penViewTarget->GetEntityPointRatio(vPosRatio, vAbsPos, bLerping);
     FLOAT3D vDir;
     vDir=vAbsPos-vMyPos;
-    vDir.Normalize();
+    vDir.SafeNormalize();
     ANGLE3D aDir;
     DirectionVectorToAnglesNoSnap(vDir, aDir);
     MakeRotationMatrixFast(mRotTarget, aDir);

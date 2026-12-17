@@ -175,9 +175,14 @@ functions:
       if (vTranslation(3)>0) { 
         vTranslation(3) = 0.0f;
       }
-      vTranslation.Normalize();
-      vTranslation *= m_fMoveSpeed;
-      SetDesiredTranslation(vTranslation);
+
+      // [Cecil] Sometimes vTranslation is zero, so there's no point to normalize and move
+      const FLOAT fLength = vTranslation.Length();
+      if (fLength >= 0.001f) {
+        vTranslation /= fLength;
+        vTranslation *= m_fMoveSpeed;
+        SetDesiredTranslation(vTranslation);
+      }
     }
 
     return ulFlags;
@@ -290,7 +295,7 @@ procedures:
 
     GetWatcher()->StartPlayers();     // start watching
     m_vDesiredPosition = m_vStartPosition-en_vGravityDir*2.0f;
-    m_vStartDirection = (GetPlacement().pl_PositionVector-m_vStartPosition).Normalize();
+    m_vStartDirection = (GetPlacement().pl_PositionVector - m_vStartPosition).SafeNormalized();
     m_fMoveSpeed = m_fAttackRunSpeed;
     m_aRotateSpeed = m_aAttackRotateSpeed;
     RunningAnim();

@@ -1273,7 +1273,7 @@ functions:
       m_tmTargetingStarted = 0; 
       // remember position ahead
       FLOAT3D vDir = crRay.cr_vTarget-crRay.cr_vOrigin;
-      vDir.Normalize();
+      vDir.SafeNormalize(GetPlayer()->en_vGravityDir);
       m_vRayHit = crRay.cr_vOrigin+vDir*50.0f;
     }
 
@@ -1952,7 +1952,9 @@ functions:
       if (!(GetSP()->sp_bCooperative) && IsOfClass(penClosest, "Player")) {
         FLOAT3D vToTarget = penClosest->GetPlacement().pl_PositionVector - m_penPlayer->GetPlacement().pl_PositionVector;
         FLOAT3D vTargetHeading = FLOAT3D(0.0, 0.0, -1.0f)*penClosest->GetRotationMatrix();
-        vToTarget.Normalize(); vTargetHeading.Normalize();
+        vToTarget.SafeNormalize(GetPlayer()->en_vGravityDir);
+        vTargetHeading.Normalize();
+
         if (vToTarget%vTargetHeading>0.64279) //CosFast(50.0f)
         {
           PrintCenterMessage(this, m_penPlayer, TRANS("Backstab!"), 4.0f, MSS_NONE);
@@ -2006,7 +2008,7 @@ functions:
         penClosest = crRay.cr_penHit;
         fDistance = crRay.cr_fHitDistance;
         vDir = vDest[i]-vBase;
-        vDir.Normalize();
+        vDir.SafeNormalize(-GetPlayer()->en_vGravityDir);
         vHit = crRay.cr_vHit;
 
         if(i==0)

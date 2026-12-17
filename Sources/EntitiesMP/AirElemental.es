@@ -553,7 +553,7 @@ procedures:
     if (((CMovableEntity &)*m_penEnemy).en_vCurrentTranslationAbsolute.Length()==0.0f) {
       // almost directly at the enemy
       FLOAT3D vPlayerToThis = GetPlacement().pl_PositionVector - m_penEnemy->GetPlacement().pl_PositionVector;
-      vPlayerToThis.Normalize();
+      vPlayerToThis.SafeNormalize();
       vOffset = FLOAT3D(vPlayerToThis*(FRnd()*10.0f+5.0f));
       LaunchTwister(vOffset);
       // to the left
@@ -571,7 +571,7 @@ procedures:
       }
       vOffset = vPlayerSpeed*(2.0f+FRnd());
       FLOAT3D vToPlayer = ((CMovableEntity &)*m_penEnemy).GetPlacement().pl_PositionVector - GetPlacement().pl_PositionVector;
-      vToPlayer.Normalize();
+      vToPlayer.SafeNormalize();
       vToPlayer*=15.0f + FRnd()*5.0f;
       vOffset -= vToPlayer;
       LaunchTwister(vOffset);
@@ -630,7 +630,7 @@ procedures:
         FLOAT3D vToTarget;
         ANGLE3D aToTarget;
         vToTarget = m_penEnemy->GetPlacement().pl_PositionVector - GetPlacement().pl_PositionVector;
-        vToTarget.Normalize();
+        vToTarget.SafeNormalize();
         DirectionVectorToAngles(vToTarget, aToTarget);
         aToTarget(1) = aToTarget(1) - GetPlacement().pl_OrientationAngle(1);
         aToTarget(1) = NormalizeAngle(aToTarget(1));

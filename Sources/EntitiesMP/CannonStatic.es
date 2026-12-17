@@ -175,7 +175,7 @@ virtual CTString GetPlayerKillDescription(const CTString &strPlayerName, const E
     FLOAT3D vSide = FLOAT3D(1.0f, 0.0f, 0.0f)*GetRotationMatrix();
     FLOAT3D vFront = FLOAT3D(0.0f, 0.0f, -1.0f)*GetRotationMatrix();
     vToPlayer = penEntity->GetPlacement().pl_PositionVector - GetPlacement().pl_PositionVector;
-    vToPlayer.Normalize();
+    vToPlayer.SafeNormalize();
     
     fCosAngle = vToPlayer%vSide;
     
@@ -385,7 +385,7 @@ procedures:
 
     FLOAT3D vToTarget = m_penEnemy->GetPlacement().pl_PositionVector -
                         GetPlacement().pl_PositionVector + m_vFiringPos;
-    vToTarget.Normalize();
+    vToTarget.SafeNormalize();
     
     // get vector pointing in heading direction of the muzzle
     FLOAT3D vCannonFront = FLOAT3D(0.0f, 0.0f, -1.0f)*GetRotationMatrix();

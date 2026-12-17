@@ -285,7 +285,7 @@ procedures:
         && IsInPlaneFrustum(m_penEnemy, CosFast(60.0f)))
       {
         FLOAT3D vDirection = m_penEnemy->GetPlacement().pl_PositionVector-GetPlacement().pl_PositionVector;
-        vDirection.Normalize();
+        vDirection.SafeNormalize(-en_vGravityDir);
         InflictDirectDamage(m_penEnemy, this, DMT_CLOSERANGE, 50.0f, FLOAT3D(0, 0, 0), vDirection);
       }
       autowait(1.5f);
