@@ -2507,10 +2507,10 @@ void Particles_Ghostbuster(const FLOAT3D &vSrc, const FLOAT3D &vDst, INDEX ctRay
     FLOAT3D v0 = vSrc;
     FLOAT fT = FLOAT(iRay)/ctRays + _pTimer->GetLerpedCurrentTick()/1.5f;
     FLOAT fDT = fT-INDEX(fT);
-    FLOAT fFade = 1-fDT*4.0f;
+    FLOAT fFade = (1.0f - fDT * 4.0f) * fPower;
 
     if( fFade>1 || fFade<=0) continue;
-    UBYTE ubFade = NormFloatToByte(fFade*fPower);
+    UBYTE ubFade = NormFloatToByte(fFade);
     COLOR colFade = RGBToColor( ubFade, ubFade, ubFade);
     for(FLOAT fPos=fStep; fPos<fLen+fStep/2; fPos+=fStep)
     {
@@ -3753,7 +3753,7 @@ void Particles_EmptyShells( CEntity *pen, ShellLaunchData *asldData)
       }
       case ESL_BUBBLE:
       {
-        INDEX iRnd = (INDEX(tmLaunch*1234))%CT_MAX_PARTICLES_TABLE;
+        INDEX iRnd = (INDEX(tmLaunch*1234)) % (CT_MAX_PARTICLES_TABLE - 3); // [Cecil] -3 for iRnd+3
         FLOAT fLife = 4.0f;
         if( tmNow > (tmLaunch+fLife) ) continue;
         Particle_SetTexturePart( 512, 512, 2, 0);
@@ -3791,7 +3791,7 @@ void Particles_EmptyShells( CEntity *pen, ShellLaunchData *asldData)
         if( fT<fLife)
         {
           // render smoke
-          INDEX iRnd = (INDEX(tmLaunch*1234))%CT_MAX_PARTICLES_TABLE;
+          INDEX iRnd = (INDEX(tmLaunch*1234)) % (CT_MAX_PARTICLES_TABLE - 1); // [Cecil] -1 for iRnd+1
           FLOAT fTRatio = fT/fLife;
           INDEX iColumn = 4+INDEX( iShell)%4;
           Particle_SetTexturePart( 256, 256, iColumn, 2);
@@ -3812,7 +3812,7 @@ void Particles_EmptyShells( CEntity *pen, ShellLaunchData *asldData)
         if( fT<fLife && fT>0.0f)
         {
           // render smoke
-          INDEX iRnd = (INDEX(tmLaunch*1234))%CT_MAX_PARTICLES_TABLE;
+          INDEX iRnd = (INDEX(tmLaunch*1234)) % (CT_MAX_PARTICLES_TABLE - 1); // [Cecil] -1 for iRnd+1
           FLOAT fTRatio = fT/fLife;
           INDEX iColumn = 4+INDEX( iShell)%4;
           Particle_SetTexturePart( 256, 256, iColumn, 2);
@@ -3839,7 +3839,7 @@ void Particles_EmptyShells( CEntity *pen, ShellLaunchData *asldData)
           MakeRotationMatrixFast(m, plPipe.pl_OrientationAngle);
           FLOAT3D vUp( m(1,2), m(2,2), m(3,2));
 
-          INDEX iRnd = (INDEX(tmLaunch*1234))%CT_MAX_PARTICLES_TABLE;
+          INDEX iRnd = (INDEX(tmLaunch*1234)) % (CT_MAX_PARTICLES_TABLE - 1); // [Cecil] -1 for iRnd+1
           FLOAT fTRatio = fT/fLife;
           INDEX iColumn = 4+INDEX( iShell)%4;
           Particle_SetTexturePart( 256, 256, iColumn, 2);
@@ -5179,7 +5179,7 @@ void Particles_Smoke(CEntity *pen, FLOAT3D vOffset, INDEX ctCount, FLOAT fLife, 
   const FLOATmatrix3D &m = pen->GetRotationMatrix();
   FLOAT3D vY( m(1,2), m(2,2), m(3,2));
   FLOAT3D vCenter = pen->GetLerpedPlacement().pl_PositionVector+vY*0.0f+vOffset*m;
-  INDEX iPosRnd=INDEX(vCenter(1)*2343.1123f+vCenter(2)*3251.16732+vCenter(3)*2761.6323f);
+  INDEX iPosRnd = (INDEX)Abs(vCenter(1) * 2343.1123f + vCenter(2) * 3251.16732 + vCenter(3) * 2761.6323f);
   INDEX iCtRnd =pen->en_ulID+iPosRnd;
   INDEX ctSmokes=22+INDEX((afStarsPositions[iCtRnd%CT_MAX_PARTICLES_TABLE][0]+0.5f)*8);
   for(INDEX i=0; i<ctSmokes; i++)
