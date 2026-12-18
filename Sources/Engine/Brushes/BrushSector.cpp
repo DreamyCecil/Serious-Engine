@@ -151,6 +151,10 @@ void CBrushSector::CalculateBoundingBoxes(CSimpleProjection3D_DOUBLE &prRelative
       }}
       arbpoPolygons.Unlock();
 
+      // [Cecil] FIXME: This lags like hell from recursive calls of BSPTree::CreateSubTree() inside; it's mostly noticable sometimes
+      // after death in "The City of the Gods" when it somehow causes huge lag from attempting to set placement of TouchField entities
+      // that are parented to cannon werebulls, even if they're still unspawned (waiting to be teleported from the "template room")
+
       // create the bsp tree from the bsp polygons
       bsc_bspBSPTree.Create(arbpoPolygons);
     }

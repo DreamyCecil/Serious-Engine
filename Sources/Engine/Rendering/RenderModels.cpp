@@ -185,7 +185,6 @@ BOOL CRenderer::FindModelLights( CEntity &en, const CPlacement3D &plModel,
         if (plsLight->ls_ulFlags&LSF_DIRECTIONAL) {
           fFallOffFactor = 1.0f;
           AnglesToDirectionVector(plLight.pl_OrientationAngle, vDirection);
-          plModel.pl_PositionVector-vLight;
           if (!(en.en_psiShadingInfo->si_pbpoPolygon->bpo_ulFlags&BPOF_HASDIRECTIONALLIGHT)) {
             ubR = ubG = ubB = 0;
           }

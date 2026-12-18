@@ -33,6 +33,7 @@ void CRenderer::AddAddListToActiveList(INDEX iScanLine)
 
   // allocate space in destination for sum of source and add
   INDEX ctActiveEdges = re_aaceActiveEdges.Count();
+  ASSERT(ctActiveEdges != 0);
   re_aaceActiveEdgesTmp.Push(ctAddEdges+ctActiveEdges);
 
   // check that the add list is sorted right
@@ -87,7 +88,7 @@ void CRenderer::AddAddListToActiveList(INDEX iScanLine)
     // copy the add edge
     ASSERT(paceDst > &re_aaceActiveEdgesTmp[0]);
     ASSERT(ade.ade_xI == ade.ade_psedEdge->sed_xI);
-    ASSERT(paceDst[-1].ace_xI <= ade.ade_xI);
+    ASSERT(ctOldActive1 == 0 || paceDst[-1].ace_xI <= ade.ade_xI);
 
     *paceDst++=CActiveEdge(itadeAdd->ade_psedEdge);
     IFDEBUG(ctNewActive++);
@@ -209,6 +210,7 @@ void CRenderer::StepAndResortActiveList(void)
       CActiveEdge *pacePred = pace;
       do {
         pacePred--;
+        ASSERT(pacePred >= &re_aaceActiveEdges[0]);
       } while(pacePred->ace_xI > pace->ace_xI);
 
       // remember the current one

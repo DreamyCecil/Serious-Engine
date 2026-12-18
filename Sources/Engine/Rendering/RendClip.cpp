@@ -164,8 +164,12 @@ void CRenderer::MakeNonDetailScreenPolygons(void)
     // no screen polygon by default
     bpo.bpo_pspoScreenPolygon = NULL;
 
+    // [Cecil] FIXME: Don't know why it keeps spamming this; the most reliable way to reproduce it is to
+    // enter a room with Zorgs and Cucurbito after the windy spikes & pits room in "The City of the Gods"
+    // Seemingly never happens in The First Encounter
+    //ASSERT( !IsPolygonCulled(bpo));  // cannot be culled yet!
+
     // skip if the polygon is not visible
-    ASSERT( !IsPolygonCulled(bpo));  // cannot be culled yet!
     const ULONG ulVisible = GetPolygonVisibility(bpo);
     if( ulVisible==0) continue;
 

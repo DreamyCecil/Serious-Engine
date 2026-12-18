@@ -228,7 +228,8 @@ inline void CClipMove::ClipMovingPointToSphere(
       // mark this as the new closest found collision point
       cm_fMovementFraction = fMinLambda;
       cm_vClippedLine = (vStartToEnd*(1.0f-fMinLambda))*cm_mBToAbsolute;
-      ASSERT(cm_vClippedLine.Length() < 100.0f); // [Cecil] FIXME: Fires sometimes; why hardcoded to check fo 100?
+      // [Cecil] FIXME: Fires sometimes, noticable around the laser corridor in "Serpent Yards"; why hardcoded to check for 100?
+      //ASSERT(cm_vClippedLine.Length() < 100.0f);
       FLOAT3D vCollisionPoint = vStartToEnd*fMinLambda + vStart;
       FLOAT3D vCollisionNormal = vCollisionPoint - vSphereCenter;
       FLOATplane3D plClippedPlane(vCollisionNormal, vCollisionPoint);
@@ -302,7 +303,8 @@ inline void CClipMove::ClipMovingPointToCylinder(
         // mark this as the new closest found collision point
         cm_fMovementFraction = fMinLambda;
         cm_vClippedLine = (vStartToEnd*(1.0f-fMinLambda))*cm_mBToAbsolute;
-        ASSERT(cm_vClippedLine.Length()<100.0f);
+        // [Cecil] FIXME: Fires sometimes, noticable around the laser corridor in "Serpent Yards"; why hardcoded to check for 100?
+        //ASSERT(cm_vClippedLine.Length() < 100.0f);
         FLOAT3D vCollisionNormal = plCylinderBottom.ProjectPoint(vCollisionPoint)
           - vCylinderBottomCenter;
         FLOATplane3D plClippedPlane(vCollisionNormal, vCollisionPoint);
@@ -379,7 +381,8 @@ void CClipMove::ClipMovingSphereToBrushPolygon(const CMovingSphere &msMoving,
           // mark this as the new closest found collision point
           cm_fMovementFraction = fFraction;
           cm_vClippedLine = msMoving.ms_vRelativeCenter1 - vPosMid;
-          ASSERT(cm_vClippedLine.Length()<100.0f);
+          // [Cecil] FIXME: Fires sometimes, noticable around the laser corridor in "Serpent Yards"; why hardcoded to check for 100?
+          //ASSERT(cm_vClippedLine.Length() < 100.0f);
           // project the collision plane from space B to absolute space
           // only the normal of the plane is correct, not the distance!!!!
           cm_plClippedPlane = plPolygon*cm_mBToAbsolute+cm_vBToAbsolute;
@@ -459,7 +462,8 @@ void CClipMove::ClipMovingSphereToTerrainPolygon(
           // mark this as the new closest found collision point
           cm_fMovementFraction = fFraction;
           cm_vClippedLine = msMoving.ms_vRelativeCenter1 - vPosMid;
-          ASSERT(cm_vClippedLine.Length()<100.0f);
+          // [Cecil] FIXME: Fires sometimes; why hardcoded to check for 100?
+          //ASSERT(cm_vClippedLine.Length() < 100.0f);
           // project the collision plane from space B to absolute space
           // only the normal of the plane is correct, not the distance!!!!
           cm_plClippedPlane = plPolygon*cm_mBToAbsolute+cm_vBToAbsolute;

@@ -933,7 +933,7 @@ BSPNode *BSPTree::CreateSubTree(CDynamicArray<BSPPolygon > &abpoPolygons)
 
   // use first polygon as splitter
   abpoPolygons.Lock();
-  BSPPolygon bpoSplitter = abpoPolygons[0];
+  const BSPPolygon bpoSplitter = abpoPolygons[0]; // [Cecil] NOTE: Deliberate copy
   abpoPolygons.Unlock();
   // tags must be valid
   ASSERT(bpoSplitter.bpo_ulPlaneTag!=-1);

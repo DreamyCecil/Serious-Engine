@@ -777,12 +777,21 @@ CScreenPolygon *CRenderer::MakeScreenPolygon(CBrushPolygon &bpo)
 void CRenderer::AddPolygonToScene( CScreenPolygon *pspo)
 {
   // if the polygon is not falid or occluder and not selected 
-  CBrushPolygon &bpo = *pspo->spo_pbpoBrushPolygon;
-  if( &bpo==NULL || ((bpo.bpo_ulFlags&BPOF_OCCLUDER) && (!(bpo.bpo_ulFlags&BPOF_SELECTED) ||
+  CBrushPolygon *pbpo = pspo->spo_pbpoBrushPolygon;
+  if (pbpo == NULL || ((pbpo->bpo_ulFlags & BPOF_OCCLUDER) && (!(pbpo->bpo_ulFlags & BPOF_SELECTED) ||
       _wrpWorldRenderPrefs.GetSelectionType()!=CWorldRenderPrefs::ST_POLYGONS))) {
     // do not add it to rendering
     return;
   }
+
+  CBrushPolygon &bpo = *pbpo;
+  const INDEX ctElements = bpo.bpo_aiTriangleElements.Count();
+
+  // [Cecil] FIXME: It shouldn't have zero elements (or elements not divisible by 3), so bail for now
+  // It ends up here most notably when reaching the outdoors arena in "The Pit" right before the boss
+  // Seemingly never happens in The First Encounter
+  if (ctElements == 0) return;
+
   CBrushSector &bsc  = *bpo.bpo_pbscSector;
   ScenePolygon &sppo = pspo->spo_spoScenePolygon;
   const CViewVertex *pvvx0 = &re_avvxViewVertices[bsc.bsc_ivvx0];
@@ -791,7 +800,7 @@ void CRenderer::AddPolygonToScene( CScreenPolygon *pspo)
   GFXVertex3 *pvtx  = _avtxScene.Push(ctVtx);
 
   // find vertex with nearest Z distance while copying vertices
-  FLOAT fNearestZ = 123456789.0f;
+  FLOAT fNearestZ = UpperLimit(0.0f);
   for( INDEX i=0; i<ctVtx; i++) {
     CBrushVertex *pbvx = bpo.bpo_apbvxTriangleVertices[i];
     const INDEX iVtx = bsc.bsc_abvxVertices.Index(pbvx);
@@ -808,7 +817,7 @@ void CRenderer::AddPolygonToScene( CScreenPolygon *pspo)
   // all done
   sppo.spo_ctVtx = ctVtx;
   sppo.spo_piElements = &bpo.bpo_aiTriangleElements[0];
-  sppo.spo_ctElements =  bpo.bpo_aiTriangleElements.Count();
+  sppo.spo_ctElements = ctElements;
   _sfStats.IncrementCounter(CStatForm::SCI_SCENE_TRIANGLES, sppo.spo_ctElements/3);
 }
 

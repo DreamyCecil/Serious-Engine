@@ -494,6 +494,7 @@ void CTriangularizer::FindExistingTriangleEdges(void)
 
     // if it is not bottom edge of triangle
     } else {
+      // [Cecil] FIXME: Fires when loading "The Pit" and seemingly nowhere else (never happens in The First Encounter)
       ASSERT(itbed->bed_pbvxVertex0 != tr_pbedBottom->bed_pbvxVertex0
            ||itbed->bed_pbvxVertex1 != tr_pbedBottom->bed_pbvxVertex1);
 
@@ -531,6 +532,7 @@ BOOL CTriangularizer::CheckTriangleAgainstEdges(void)
 
     // if it is not bottom edge of triangle
     } else {
+      // [Cecil] FIXME: Fires when loading "The Pit" and seemingly nowhere else (never happens in The First Encounter)
       ASSERT(itbed->bed_pbvxVertex0 != tr_pbedBottom->bed_pbvxVertex0
            ||itbed->bed_pbvxVertex1 != tr_pbedBottom->bed_pbvxVertex1);
 
