@@ -81,7 +81,7 @@ features  "IsImportant";
 
 properties:
   1 enum KeyItemType m_kitType    "Type" 'Y' = KIT_BOOKOFWISDOM, // key type
-  3 INDEX m_iSoundComponent = 0,
+  //3 INDEX m_iSoundComponent = 0, // [Cecil] All keys have the same sound
   5 FLOAT m_fSize "Size" = 1.0f,
 
 components:
@@ -202,7 +202,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_CROSSWOODEN:
         // set appearance
@@ -210,7 +209,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_CROSSMETAL:
         // set appearance
@@ -218,7 +216,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_CROSSGOLD:
         // set appearance
@@ -226,7 +223,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_JAGUARGOLDDUMMY:
         // set appearance
@@ -234,7 +230,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.5f,0), FLOAT3D(2,2,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_HAWKWINGS01DUMMY:
         // set appearance
@@ -242,7 +237,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_HAWKWINGS02DUMMY:
         // set appearance
@@ -250,7 +244,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_HOLYGRAIL:
         // set appearance
@@ -258,7 +251,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_TABLESDUMMY:
         // set appearance
@@ -266,7 +258,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_WINGEDLION:
         // set appearance
@@ -274,7 +265,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_ELEPHANTGOLD:
         // set appearance
@@ -282,7 +272,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.5f,0), FLOAT3D(2,2,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;      
       case KIT_STATUEHEAD01:
         // set appearance
@@ -290,7 +279,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_STATUEHEAD02:
         // set appearance
@@ -298,7 +286,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;      
       case KIT_STATUEHEAD03:
         // set appearance
@@ -306,7 +293,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_KINGSTATUE:
         // set appearance
@@ -314,7 +300,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
       case KIT_CRYSTALSKULL:
         // set appearance
@@ -322,7 +307,6 @@ functions:
         // add flare
         AddFlare(MODEL_FLARE, TEXTURE_FLARE, FLOAT3D(0,0.2f,0), FLOAT3D(1,1,0.3f) );
         StretchItem(FLOAT3D(1.0f, 1.0f, 1.0f));
-        m_iSoundComponent = SOUND_KEY;
         break;
     }
     GetModelObject()->StretchModel(FLOAT3D(m_fSize, m_fSize, m_fSize));
@@ -340,8 +324,8 @@ procedures:
       if(_pNetwork->IsPlayerLocal(epass.penOther)) {IFeel_PlayEffect("PU_Key");}
       // play the pickup sound
       m_soPick.Set3DParameters(50.0f, 1.0f, 1.0f, 1.0f);
-      PlaySound(m_soPick, m_iSoundComponent, SOF_3D);
-      m_fPickSoundLen = GetSoundLength(m_iSoundComponent);
+      PlaySound(m_soPick, SOUND_KEY, SOF_3D);
+      m_fPickSoundLen = GetSoundLength(SOUND_KEY);
       jump CItem::ItemReceived();
     }
     return;
