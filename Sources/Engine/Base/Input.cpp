@@ -236,7 +236,7 @@ static void MakeConversionTables(void) {
       INDEX iScan = kc.kc_iScanCode;
     #endif
 
-      _aiScanToKid[iScan] = eKID;
+      if (iScan >= 0) _aiScanToKid[iScan] = eKID;
     }
   }
 

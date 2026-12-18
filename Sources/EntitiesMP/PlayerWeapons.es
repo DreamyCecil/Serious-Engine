@@ -3638,7 +3638,7 @@ functions:
     bZoomChanged = FALSE;
     // zoom in one zoom level
     if (iDirection>0) {
-      for (INDEX i=0; i<iSniperDiscreteZoomLevels ; i++) {
+      for (INDEX i = 0; i < iSniperDiscreteZoomLevels; i++) {
         if (afSniperZoom[2*i]<m_fSniperFOV) {
           m_fSniperFOV=afSniperZoom[2*i];
           m_fSniperFOVlast=m_fSniperFOV;
@@ -3648,7 +3648,8 @@ functions:
       }
     // zoom out one zoom level
     } else {
-      for (INDEX i=iSniperDiscreteZoomLevels ; i>0; i--) {
+      // [Cecil] Start at the last one instead of the limit itself, otherwise there's an overflow
+      for (INDEX i = iSniperDiscreteZoomLevels - 1; i > 0; i--) {
         if (afSniperZoom[2*i]>m_fSniperFOV) {
           m_fSniperFOV=afSniperZoom[2*i];
           m_fSniperFOVlast=m_fSniperFOV; 
