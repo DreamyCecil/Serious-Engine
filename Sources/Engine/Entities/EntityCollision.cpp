@@ -106,7 +106,11 @@ BOOL CClipTest::PointTouchesCylinder(
 {
   const FLOAT3D vCylinderBottomToTop       = vCylinderTopCenter - vCylinderBottomCenter;
   const FLOAT   fCylinderBottomToTopLength = vCylinderBottomToTop.Length();
-  const FLOAT3D vCylinderDirection         = vCylinderBottomToTop/fCylinderBottomToTopLength;
+
+  // [Cecil] Avoid division by zero
+  if (fCylinderBottomToTopLength < 0.001f) return FALSE;
+
+  const FLOAT3D vCylinderDirection = vCylinderBottomToTop/fCylinderBottomToTopLength;
   
   FLOAT3D vBottomToPoint = vPoint-vCylinderBottomCenter;
   FLOAT fPointL = vBottomToPoint%vCylinderDirection;

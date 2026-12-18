@@ -2987,10 +2987,8 @@ functions:
     FLOAT3D vDamageOld = m_vDamage;
     m_vDamage+=(vDirectionFixed/*-en_vGravityDir/2*/)*fKickDamage;
     
-    FLOAT fOldLen = vDamageOld.Length();
-    FLOAT fNewLen = m_vDamage.Length();
-    FLOAT fOldRootLen = Sqrt(fOldLen);
-    FLOAT fNewRootLen = Sqrt(fNewLen);
+    const FLOAT fOldLen = vDamageOld.Length();
+    const FLOAT fNewLen = m_vDamage.Length();
 
     FLOAT fMassFactor = 200.0f/((EntityInfo*)GetEntityInfo())->fMass;
     
@@ -3011,19 +3009,16 @@ functions:
       break;
     default:
     {
-      if(fOldLen != 0.0f)
-      {
+      if (fOldLen >= 0.001f) {
         // cancel last push
-        GiveImpulseTranslationAbsolute( -vDamageOld/fOldRootLen*fMassFactor);
+        GiveImpulseTranslationAbsolute(-vDamageOld / Sqrt(fOldLen) * fMassFactor);
       }
-      
-      /*
-      FLOAT3D vImpuls = m_vDamage/fNewRootLen*fMassFactor;
-      CPrintF( "Applied absolute translation impuls: (%g%g%g)\n",
-        vImpuls(1),vImpuls(2),vImpuls(3));*/
 
-      // push it back
-      GiveImpulseTranslationAbsolute( m_vDamage/fNewRootLen*fMassFactor);
+      // [Cecil] Only if not zero
+      if (fNewLen >= 0.001f) {
+        // push it back
+        GiveImpulseTranslationAbsolute(m_vDamage / Sqrt(fNewLen) * fMassFactor);
+      }
     }
     }
 

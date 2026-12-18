@@ -15,16 +15,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #define OFFSET_DN (0.0625f)
 
-#define CStaticArray_sa_Count 0
-#define CStaticArray_sa_Array 4
-
-#define CDynamicArray_da_Pointers    12
-#define CDynamicArray_da_Count       16
-#define CDynamicStackArray_da_ctUsed 24
-
-#define sizeof_CWorkingVertex 32
-#define sizeof_CWorkingEdge   32
-
 static FLOATaabbox2D *pfbbClipBox;
 static PIX pixCurrentScanJ;
 static PIX pixBottomScanJ;
@@ -383,8 +373,9 @@ inline void CRenderer::MakeScreenEdge(
 
   FLOAT fDJ=fJ1-fJ0;
   FLOAT fDI=fI1-fI0;
-  
-  FLOAT fDIoDJ = fDI/fDJ;
+
+  // [Cecil] See the note below where this variable gets properly defined
+  //FLOAT fDIoDJ = fDI/fDJ;
 
   // mark edge as descending
   ldtDirection = LDT_DESCENDING;
@@ -426,8 +417,12 @@ inline void CRenderer::MakeScreenEdge(
 
   // otherwise
   } else {
+    // [Cecil] Doing this here because any subsequent modifications of fDI and fDJ are ignored and this also prevents
+    // occasional division by zero and by other weird values that trigger the assertion at the very end for no reason
+    const FLOAT fDIoDJ = (fDJ > 0.001f) ? fDI / fDJ : 0.0f;
+
     // calculate edge slope and convert it to fixed integer
-    sed.sed_xIStep = (FIX16_16)fDIoDJ;
+    sed.sed_xIStep = fDIoDJ;
     // convert J coordinates to integers
     sed.sed_pixTopJ    = PIXCoord(fJ0);
     sed.sed_pixBottomJ = PIXCoord(fJ1);
@@ -445,7 +440,11 @@ inline void CRenderer::MakeScreenEdge(
     }
 
     // make fixed integer representation of top I coordinate with correction
-    sed.sed_xI = (FIX16_16) (fI0 + ((FLOAT)sed.sed_pixTopJ-fJ0) * fDIoDJ );
+    FLOAT fITop = fI0;
+    if (fDIoDJ != 0.0f) fITop += ((FLOAT)sed.sed_pixTopJ - fJ0) * fDIoDJ;
+
+    // [Cecil] If the value has to be within range (according to the assertion), just keep it in the range
+    sed.sed_xI = Clamp(fITop, re_fbbClipBox.Min()(1), re_fbbClipBox.Max()(1));
   }
 
   ASSERT( sed.sed_xI > FIX16_16(-1.0f)

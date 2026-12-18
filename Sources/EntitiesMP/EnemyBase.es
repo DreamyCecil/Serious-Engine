@@ -509,8 +509,16 @@ functions:
     }
     while( (Abs(fTime-fLastTime) > _pTimer->TickQuantum) && (iIterations<10) );
 
+    // [Cecil] FIXME: Avoid divisions by zero; this workaround is bad because the initial
+    // logic is bad that results in a division by zero instead of calculating an adequate
+    // angle for throwing when the player is right above the enemy (e.g. a big elemental)
+    FLOAT fDiv = fTime * Cos(aPitch);
+    if (fDiv < 0.001f) {
+      fDiv = _pTimer->TickQuantum;
+    }
+
     // calculate launch speed
-    fLaunchSpeed = fXt/(fTime*Cos(aPitch));
+    fLaunchSpeed = fXt / fDiv;
 
     // calculate heading correction
     FLOAT fHdgTargetNow = GetRelativeHeading((vTarget - vShooting).SafeNormalized());
