@@ -117,6 +117,9 @@ CSoundObject::~CSoundObject()
 // copy from another object of same class
 void CSoundObject::Copy(CSoundObject &soOther)
 {
+  // [Cecil] Synchronize access to sounds
+  CTSingleLock slSounds(&_pSound->sl_csSound, TRUE);
+
   Stop_internal();
   so_sp = so_spNew = soOther.so_sp;
   so_sp3 = soOther.so_sp3;
@@ -135,6 +138,9 @@ void CSoundObject::Set3DParameters( FLOAT fFalloff, FLOAT fHotSpot,
   ASSERT(  fMaxVolume >= 0);
   ASSERT(  fFalloff >= fHotSpot);
   ASSERT(  fPitch > 0);
+
+  // [Cecil] Synchronize access to sounds
+  CTSingleLock slSounds(&_pSound->sl_csSound, TRUE);
 
   CSoundObject *pso = this;
   // if the sound's entity is a predictor
@@ -163,6 +169,9 @@ void CSoundObject::Set3DParameters( FLOAT fFalloff, FLOAT fHotSpot,
 // get proper sound object for predicted events - return NULL the event is already predicted
 CSoundObject *CSoundObject::GetPredictionTail(ULONG ulTypeID, ULONG ulEventID)
 {
+  // [Cecil] Synchronize access to sounds
+  CTSingleLock slSounds(&_pSound->sl_csSound, TRUE);
+
   // if the sound has an entity
   if (so_penEntity!=NULL) {
     //CPrintF(" {%s}", GetPred(so_penEntity));
@@ -357,6 +366,9 @@ void CSoundObject::Stop(void)
 }
 void CSoundObject::Stop_internal(void)
 {
+  // [Cecil] Synchronize access to sounds
+  CTSingleLock slSounds(&_pSound->sl_csSound, TRUE);
+
   // sound is stopped
   so_slFlags &= ~(SOF_PLAY|SOF_PREPARE|SOF_PAUSED);
 
@@ -383,6 +395,9 @@ void CSoundObject::Stop_internal(void)
 // Update all 3d effects
 void CSoundObject::Update3DEffects(void)
 {
+  // [Cecil] Synchronize access to sounds
+  CTSingleLock slSounds(&_pSound->sl_csSound, TRUE);
+
   // if not 3d sound
   if( !(so_slFlags & SOF_3D)) {
     // do nothing;
