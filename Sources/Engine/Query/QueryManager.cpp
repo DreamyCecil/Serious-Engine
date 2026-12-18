@@ -93,8 +93,7 @@ void Address::AddServerRequest(const char **ppBuffer, INDEX &iLength, const UWOR
   // If valid port and at least one valid address byte
   if (uwPort != 0 && ulIP != 0xFFFFFFFF) {
     // Make an address string
-    CTString strIP;
-    strIP.PrintF("%u.%u.%u.%u", aIP[0], aIP[1], aIP[2], aIP[3]);
+    CTString strIP(0, "%u.%u.%u.%u", aIP[0], aIP[1], aIP[2], aIP[3]);
 
     // Socket address for the server
     sockaddr_in sinServer;

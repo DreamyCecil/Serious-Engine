@@ -47,16 +47,12 @@ void OnServerStart(void) {
   // Send opening packet to the master server
   switch (GetProtocol()) {
     case E_MS_LEGACY: {
-      CTString strPacket;
-      strPacket.PrintF("\\heartbeat\\%hu\\gamename\\%s", (net_iPort + 1), SAM_MS_NAME);
-
+      CTString strPacket(0, "\\heartbeat\\%hu\\gamename\\%s", (net_iPort + 1), SAM_MS_NAME);
       IQuery::SendPacket(strPacket);
     } break;
 
     case E_MS_DARKPLACES: {
-      CTString strPacket;
-      strPacket.PrintF("\xFF\xFF\xFF\xFFheartbeat DarkPlaces\x0A");
-
+      CTString strPacket(0, "\xFF\xFF\xFF\xFFheartbeat DarkPlaces\x0A");
       IQuery::SendPacket(strPacket);
     } break;
 
@@ -84,8 +80,7 @@ void OnServerEnd(void) {
 
   // Send server closing packet to anything but GameAgent
   } else if (iProtocol == E_MS_LEGACY) {
-    CTString strPacket;
-    strPacket.PrintF("\\heartbeat\\%hu\\gamename\\%s\\statechanged", (net_iPort + 1), SAM_MS_NAME);
+    CTString strPacket(0, "\\heartbeat\\%hu\\gamename\\%s\\statechanged", (net_iPort + 1), SAM_MS_NAME);
     IQuery::SendPacket(strPacket);
 
     if (ms_bDebugOutput) {
@@ -140,8 +135,7 @@ void OnServerStateChanged(void) {
   switch (GetProtocol()) {
     // Legacy
     case E_MS_LEGACY: {
-      CTString strPacket;
-      strPacket.PrintF("\\heartbeat\\%hu\\gamename\\%s\\statechanged", (net_iPort + 1), SAM_MS_NAME);
+      CTString strPacket(0, "\\heartbeat\\%hu\\gamename\\%s\\statechanged", (net_iPort + 1), SAM_MS_NAME);
 
       IQuery::SendPacket(strPacket);
 

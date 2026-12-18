@@ -101,23 +101,23 @@ CTString &CTString::operator+=(const CTString &strSecond)
  */
 BOOL CTString::RemovePrefix( const CTString &strPrefix)
 {
-  INDEX lenPrefix = strPrefix.Length();
-  INDEX lenDest = Length() - lenPrefix;
+  const size_t ctPrefix = strPrefix.Length();
 
-  if (strnicmp(str_String, strPrefix.str_String, lenPrefix) != 0)
+  if (strnicmp(str_String, strPrefix.str_String, ctPrefix) != 0) {
     return FALSE;
-  CTString strTemp = &str_String[lenPrefix];
-  ShrinkMemory( (void **)&str_String, lenDest+1);
-  strcpy( str_String, strTemp.str_String);
+  }
+
+  // [Cecil] Simply move the rest of the string to the beginning instead of shrinking memory and copying string contents
+  const size_t ctToMove = Length() - ctPrefix + 1; // +1 for null terminator
+  memmove(&str_String[0], &str_String[ctPrefix], ctToMove);
   return TRUE;
 }
+
 /* Check if has given prefix */
 BOOL CTString::HasPrefix( const CTString &strPrefix) const
 {
-  INDEX lenPrefix = strPrefix.Length();
-  if (strnicmp(str_String, strPrefix.str_String, lenPrefix) != 0)
-    return FALSE;
-  return TRUE;
+  const size_t ctPrefix = strPrefix.Length();
+  return (strnicmp(str_String, strPrefix.str_String, ctPrefix) == 0);
 }
 
 // [Cecil] Replace all occurrences of a specific string with another string, instead of just the first one
@@ -594,34 +594,36 @@ void CTString::Split( INDEX iPos, CTString &str1, CTString &str2) const
 
 
 // insert one character in string at specified pos
-void CTString::InsertChar( INDEX iPos, char cChr)
-{
-  // clamp position
-  INDEX ctChars = Length();
-  if( iPos>ctChars) iPos=ctChars;
-  else if( iPos<0)  iPos=0;
-  // grow memory used by string
-  GrowMemory( (void**)&str_String, ctChars+2);
-  // copy part of string to make room for char to insert
-  memmove( &str_String[iPos+1], &str_String[iPos], ctChars+1-iPos);
-  str_String[iPos] = cChr;
+void CTString::InsertChar(INDEX iPos, char ch) {
+  const size_t ctChars = Length();
+
+  // [Cecil] May only insert up to the character past the end (i.e. appending one at the end)
+  ASSERT(iPos >= 0 && iPos <= ctChars);
+  iPos = Clamp(iPos, 0, ctChars);
+
+  // Allocate one more byte for the new character + 1 for the null terminator
+  GrowMemory((void **)&str_String, ctChars + 2);
+
+  // Move the string chunk forward to make room for the new character
+  const size_t ctToMove = ctChars - iPos + 1; // +1 for null terminator
+  memmove(&str_String[iPos + 1], &str_String[iPos], ctToMove);
+  str_String[iPos] = ch;
 }
 
 
 // delete one character from string at specified pos
-void CTString::DeleteChar( INDEX iPos)
-{
-  // clamp position
-  INDEX ctChars = Length();
-  if (ctChars==0) {
-    return;
-  }
-  if( iPos>ctChars) iPos=ctChars;
-  else if( iPos<0)  iPos=0;
-  // copy part of string
-  memmove( &str_String[iPos], &str_String[iPos+1], ctChars-iPos+1);
-  // shrink memory used by string over deleted char
-  ShrinkMemory( (void**)&str_String, ctChars);
+void CTString::DeleteChar(INDEX iPos) {
+  // [Cecil] Limit to the first character
+  ASSERT(iPos >= 0);
+  if (iPos < 0) iPos = 0;
+
+  // [Cecil] Nothing to delete past the last character
+  const size_t ctChars = Length();
+  if (ctChars == 0 || iPos >= ctChars) return;
+
+  // [Cecil] Simply move the string chunk back without shrinking memory
+  const size_t ctToMove = ctChars - iPos; // -1 for deleted character and +1 for null terminator
+  memmove(&str_String[iPos], &str_String[iPos + 1], ctToMove);
 }
 
 
