@@ -279,8 +279,7 @@ inline void CEdgeEx::Initialize(const DOUBLE3D *pvPoint0, const DOUBLE3D *pvPoin
 
   // normalize the direction
   edx_vDirection = (vPoint1 - vPoint0).Normalized();
-  DOUBLE fDirectionLen = edx_vDirection.Length();
-  ASSERT(0.999<fDirectionLen && fDirectionLen<1.001);
+  ASSERT(edx_vDirection.IsNormalized());
   /* calculate the reference point on the line from any point on line (p) and direction (d):
     r = p - ((p.d)/(d.d))*d
   */
@@ -406,7 +405,7 @@ CObjectPolygon *CObjectSector::CreatePolygon(INDEX ctVertices, DOUBLE3D avVertic
   fXY = Abs(fXY); fXZ = Abs(fXZ); fYZ = Abs(fYZ);
   DOUBLE fMaxArea = Max(Max(fXY, fXZ), fYZ);
   // if maximum area is too small
-  if(fMaxArea<1E-8) {
+  if (fMaxArea < ZeroThreshold<DOUBLE>()) {
     // do not create polygon
     return NULL;
   }
@@ -1910,7 +1909,7 @@ void CObjectSector::RecalculatePlanes(void)
     }}
 
     // if the polygon area is too small
-    if (vNormal.Length()<1E-8) {
+    if (vNormal.IsEmpty()) {
       // mark it for removal
       copoEmpty.Add(&opo);
     // if the polygon area is ok

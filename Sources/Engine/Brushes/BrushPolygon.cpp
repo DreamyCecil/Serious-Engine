@@ -101,7 +101,7 @@ void CBrushPolygon::CreateBSPPolygonNonPrecise(BSPPolygon &bspo)
   CBrushPolygon &brpo = *this;
 
   // offset for epsilon testing
-  const DOUBLE fOffset = -0.01;
+  constexpr DOUBLE fOffset = -0.01;
 
   // set the plane of the bsp polygon
   ((DOUBLEplane3D &)bspo) = FLOATtoDOUBLE(brpo.bpo_pbplPlane->bpl_plAbsolute);
@@ -331,7 +331,7 @@ void CBrushPolygon::MovePolygonEdges(CBrushPolygon &bpoSource)
 }
 
 /* Test if this edge touches another one. */
-#define TOUCHEPSILON 0.001f
+constexpr FLOAT TOUCHEPSILON = ZeroThreshold<FLOAT>();
 extern INDEX wed_bIgnoreTJunctions;
 
 BOOL CBrushEdge::TouchesInSameSector(CBrushEdge &bedOther)

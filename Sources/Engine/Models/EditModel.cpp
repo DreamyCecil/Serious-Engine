@@ -34,8 +34,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 CProgressRoutines ProgresRoutines;
 
 // constants important to this module
-#define MAX_ALLOWED_DISTANCE 0.0001f
-
 #define	PC_ALLWAYS_ON (1UL << 30)
 #define	PC_ALLWAYS_OFF (1UL << 31)
 
@@ -1369,8 +1367,8 @@ void CEditModel::AddMipModel(	CObject3D *pO3D)
 		for( j=0; j<edm_md.md_VerticesCt; j++)
 		{
 			FLOAT3D vVertex = DOUBLEtoFLOAT(pO3D->ob_aoscSectors[0].osc_aovxVertices[ i]);
-      FLOAT fAbsoluteDistance = Abs( (vVertex - edm_md.md_MainMipVertices[ j]).Length() );
-			if( fAbsoluteDistance < MAX_ALLOWED_DISTANCE)
+
+			if ((vVertex - edm_md.md_MainMipVertices[j]).IsEmpty())
 			{
 				edm_md.md_VertexMipMask[ j] |= mip_vtx_mask;// we mark that this vertice exists in this mip model
 				pO3D->ob_aoscSectors[0].osc_aovxVertices[ i].ovx_Tag = j;// remapping verice index must be remembered
@@ -1583,8 +1581,7 @@ void CEditModel::CalculateUnwrappedMapping( CObject3D &o3dClosed, CObject3D &o3d
           vOpenedVertex = *povOpenedVertex;
 
           // if these two vertices have same coordinates
-          FLOAT fAbsoluteDistance = Abs( (vClosedVertex - vOpenedVertex).Length());
-			    if( fAbsoluteDistance < MAX_ALLOWED_DISTANCE)
+			    if ((vClosedVertex - vOpenedVertex).IsEmpty())
           {
             o3dClosed.ob_aoscSectors[0].osc_aovxVertices.Lock();
             o3dUnwrapped.ob_aoscSectors[0].osc_aovxVertices.Lock();
@@ -2769,9 +2766,9 @@ void CEditModel::CorrectCollisionBoxSize(void)
   // calculate vector of collision box diagonale
   FLOAT3D vCorrectedDiagonale = vMax-vMin;
   // apply minimal collision box conditions
-  if( vCorrectedDiagonale(1) < 0.1f) vCorrectedDiagonale(1) = 0.01f;
-  if( vCorrectedDiagonale(2) < 0.1f) vCorrectedDiagonale(2) = 0.01f;
-  if( vCorrectedDiagonale(3) < 0.1f) vCorrectedDiagonale(3) = 0.01f;
+  if (vCorrectedDiagonale(1) < 0.01f) vCorrectedDiagonale(1) = 0.01f;
+  if (vCorrectedDiagonale(2) < 0.01f) vCorrectedDiagonale(2) = 0.01f;
+  if (vCorrectedDiagonale(3) < 0.01f) vCorrectedDiagonale(3) = 0.01f;
   // according to equality type flag (which dimensions are same)
   switch( iEqualityType)
   {

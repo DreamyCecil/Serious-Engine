@@ -1057,8 +1057,7 @@ functions:
     ANGLE3D aCurrentRotation = pl.en_aCurrentRotationAbsolute;
 
     // if player is moving
-    if (vDesiredTranslation.ManhattanNorm()>0.01f
-      ||aDesiredRotation.ManhattanNorm()>0.01f) {
+    if (!vDesiredTranslation.IsEmpty() || !aDesiredRotation.IsEmpty()) {
       // prevent idle weapon animations
       m_fLastActionTime = _pTimer->CurrentTick();
     }

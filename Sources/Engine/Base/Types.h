@@ -22,6 +22,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include <Engine/Base/Base.h>
 
+#include <cstdint>
+#include <type_traits>
+
 // Unsigned integers
 typedef unsigned char  UBYTE;
 typedef unsigned short UWORD;
@@ -33,8 +36,6 @@ typedef signed short SWORD;
 typedef signed int   SINT;
 
 typedef int BOOL; // This is for TRUE/FALSE
-
-#include <cstdint>
 
 typedef uint64_t UQUAD;
 typedef  int64_t SQUAD;
@@ -162,14 +163,29 @@ constexpr FLOAT SL_VOLUME_MAX = 4.0f;
 constexpr DOUBLE FLOATtoDOUBLE(FLOAT f) { return static_cast<DOUBLE>(f); }
 constexpr FLOAT DOUBLEtoFLOAT(DOUBLE d) { return static_cast<FLOAT>(d); }
 
-constexpr FLOAT UpperLimit(FLOAT x) { return +3E38f; }
-constexpr FLOAT LowerLimit(FLOAT x) { return -3E38f; }
-constexpr DOUBLE UpperLimit(DOUBLE x) { return +1E308; }
-constexpr DOUBLE LowerLimit(DOUBLE x) { return -1E308; }
-constexpr SLONG UpperLimit(SLONG x) { return MAX_SLONG; }
-constexpr SLONG LowerLimit(SLONG x) { return MIN_SLONG; }
-constexpr SWORD UpperLimit(SWORD x) { return MAX_SWORD; }
-constexpr SWORD LowerLimit(SWORD x) { return MIN_SWORD; }
+consteval FLOAT UpperLimit(FLOAT x) { return +3E38f; }
+consteval FLOAT LowerLimit(FLOAT x) { return -3E38f; }
+consteval DOUBLE UpperLimit(DOUBLE x) { return +1E308; }
+consteval DOUBLE LowerLimit(DOUBLE x) { return -1E308; }
+consteval SLONG UpperLimit(SLONG x) { return MAX_SLONG; }
+consteval SLONG LowerLimit(SLONG x) { return MIN_SLONG; }
+consteval SWORD UpperLimit(SWORD x) { return MAX_SWORD; }
+consteval SWORD LowerLimit(SWORD x) { return MIN_SWORD; }
+
+// [Cecil] Absolute "normal" threshold value per scalar type, below which point it may as well be considered zero
+// Must be used like this:
+//   length < ZeroThreshold<Type>(); // Check for zero (only below it, i.e. always <)
+//   length >= ZeroThreshold<Type>(); // Check for non-zero (equal or above it, especially integers, i.e. always >=)
+template<class Type>
+consteval Type ZeroThreshold(void) {
+  if constexpr (std::is_same_v<Type, DOUBLE>) {
+    return 1e-8; // Double-precision floats smaller than 0.00000001 are considered zero
+  } else if constexpr (std::is_same_v<Type, FLOAT>) {
+    return 1e-4f; // Single-precision floats smaller than 0.0001 are considered zero
+  } else {
+    return Type{1}; // Integral values smaller than 1 are considered zero (duh)
+  }
+};
 
 // class predeclarations
 class CAnimData;

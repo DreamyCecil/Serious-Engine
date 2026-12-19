@@ -128,7 +128,7 @@ procedures:
     }
 
     // clamp values to valid ranges
-    m_fDensity = ClampDn(m_fDensity, 1E-6f);
+    m_fDensity = ClampDn(m_fDensity, ZeroThreshold<FLOAT>());
     m_fFar = ClampDn(m_fFar, 0.001f);
     m_fNear = Clamp(m_fNear, 0.0f, m_fFar-0.0005f);
     ASSERT(m_fNear>=0 && m_fNear<m_fFar);

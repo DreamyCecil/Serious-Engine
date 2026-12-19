@@ -52,8 +52,11 @@ functions:
     gpGradient.gp_vGradientDir(3) = m(3,2);
     FLOAT fPos = gpGradient.gp_vGradientDir%GetPlacement().pl_PositionVector;
     gpGradient.gp_bDark = m_bDarkLight;
-    if( m_fHeight>=0 && m_fHeight<+0.001f) { m_fHeight = +0.001f; }
-    if( m_fHeight<=0 && m_fHeight>-0.001f) { m_fHeight = -0.001f; }
+
+    if (Abs(m_fHeight) < ZeroThreshold<FLOAT>()) {
+      m_fHeight = ZeroThreshold<FLOAT>() * SgnNZ(m_fHeight);
+    }
+
     gpGradient.gp_fH0 = fPos;
     gpGradient.gp_fH1 = fPos+m_fHeight;
     gpGradient.gp_col0 = m_colColor0;

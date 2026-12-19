@@ -169,7 +169,7 @@ procedures:
     m_fSign = SgnNZ(m_fStrength);
 
     // [Cecil] Avoid division by zero
-    m_rHotSpot = ClampUp(m_rHotSpot, m_rFallOff - 0.001f);
+    m_rHotSpot = ClampUp(m_rHotSpot, m_rFallOff - ZeroThreshold<FLOAT>());
     m_fStep = m_fAcc / (m_rFallOff - m_rHotSpot);
 
     AnglesToDirectionVector(m_aForceDir, m_vForceDir);

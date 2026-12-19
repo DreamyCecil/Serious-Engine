@@ -573,7 +573,7 @@ functions:
   void SetNormalAndDirection(void)
   {
     // special case for stains without sliding
-    if( m_vDirection.Length() < 0.01f) {
+    if (m_vDirection.IsEmpty()) {
       SetNormalWithRandomBanking();
       return;
     }
@@ -605,7 +605,7 @@ functions:
   };
 
   void Stretch(void) {
-    ASSERT(m_vStretch(1)>0.01f && m_vStretch(3)>0.01f && m_vStretch(3)>0.01f);
+    ASSERT(m_vStretch(1) > 0.01f && m_vStretch(2) > 0.01f && m_vStretch(3) > 0.01f);
     GetModelObject()->mo_Stretch = m_vStretch;
   };
 

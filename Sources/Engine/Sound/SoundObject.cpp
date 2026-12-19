@@ -488,7 +488,7 @@ void CSoundObject::Update3DEffects(void)
 
     // find doppler effect pitch shift
     fPitchShift = 1.0f;
-    if (fAbsDelta>0.001f) {
+    if (fAbsDelta >= ZeroThreshold<FLOAT>()) {
       FLOAT3D vObjectDirection = vAbsDelta/fAbsDelta;
       FLOAT fObjectSpeed = vSpeed%vObjectDirection; // negative towards listener
       FLOAT fListenerSpeed = sli.sli_vSpeed%vObjectDirection; // positive towards object
@@ -511,7 +511,7 @@ void CSoundObject::Update3DEffects(void)
     FLOAT fFBFactor=0;  // positive front
     FLOAT fUDFactor=0;  // positive up
 
-    if (fAbsDelta>0.001f) {
+    if (fAbsDelta >= ZeroThreshold<FLOAT>()) {
       FLOAT3D vDir = vRelative/fAbsDelta;
       fLRFactor = +vDir(1);
       fFBFactor = -vDir(3);

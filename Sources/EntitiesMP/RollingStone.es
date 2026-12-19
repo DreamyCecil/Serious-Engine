@@ -179,7 +179,8 @@ functions:
     FLOAT fTraFromTra = vTraFromTra.Length();
     FLOAT3D vRotFromTra = FLOAT3D(1,0,0);
     FLOAT fRotFromTra = 0;
-    if (fTraFromTra>0.001f) {
+
+    if (fTraFromTra >= ZeroThreshold<FLOAT>()) {
       vTraFromTra/=fTraFromTra;
       vRotFromTra = vTraFromTra*vPlane;
       vRotFromTra.Normalize();

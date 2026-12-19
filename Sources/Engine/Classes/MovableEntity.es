@@ -736,7 +736,7 @@ functions:
 
   /* Get relative angles from direction angles. */
   export ANGLE GetRelativeHeading(const FLOAT3D &vDirection) {
-    ASSERT(Abs(vDirection.Length()-1)<0.001f); // must be normalized!
+    ASSERT(vDirection.IsNormalized()); // must be normalized!
     // get front component of vector
     FLOAT fFront = 
       -vDirection(1)*en_mRotation(1,3)
@@ -751,7 +751,7 @@ functions:
     return ATan2(fLeft, fFront);
   }
   export ANGLE GetRelativePitch(const FLOAT3D &vDirection) {
-    ASSERT(Abs(vDirection.Length()-1)<0.001f); // must be normalized!
+    ASSERT(vDirection.IsNormalized()); // must be normalized!
     // get front component of vector
     FLOAT fFront = 
       -vDirection(1)*en_mRotation(1,3)
@@ -768,7 +768,7 @@ functions:
 
   /* Get absolute direction for a heading relative to another direction. */
   export void GetReferenceHeadingDirection(const FLOAT3D &vReference, ANGLE aH, FLOAT3D &vDirection) {
-    ASSERT(Abs(vReference.Length()-1)<0.001f); // must be normalized!
+    ASSERT(vReference.IsNormalized()); // must be normalized!
     FLOAT3D vY(en_mRotation(1,2), en_mRotation(2,2), en_mRotation(3,2));
     FLOAT3D vX = (vY * vReference).Normalized();
     FLOAT3D vMZ = vY*vX;
@@ -981,19 +981,23 @@ functions:
       vForceA/=fRatioSum;
       vForceV/=fRatioSum;
     }
+
     en_fGravityA = vGravityA.Length();
-    if (en_fGravityA<0.01f) {
-     en_fGravityA = 0;
+
+    if (en_fGravityA < ZeroThreshold<FLOAT>()) {
+      en_fGravityA = 0;
     } else {
-     en_fGravityV = vGravityV.Length();
-     en_vGravityDir = vGravityA/en_fGravityA;
+      en_fGravityV = vGravityV.Length();
+      en_vGravityDir = vGravityA / en_fGravityA;
     }
+
     en_fForceA = vForceA.Length();
-    if (en_fForceA<0.01f) {
-     en_fForceA = 0;
+
+    if (en_fForceA < ZeroThreshold<FLOAT>()) {
+      en_fForceA = 0;
     } else {
-     en_fForceV = vForceV.Length();
-     en_vForceDir = vForceA/en_fForceA;
+      en_fForceV = vForceV.Length();
+      en_vForceDir = vForceA / en_fForceA;
     }
     _aefForces.PopAll();
   }
@@ -1461,7 +1465,7 @@ out:;
 
     //CPrintF("Trying: (%g) ", vTranslationHorizontal(3));
     // if the movement has no substantial value
-    if(vTranslationHorizontal.Length()<0.001f) {
+    if (vTranslationHorizontal.IsEmpty()) {
       //CPrintF("no value\n");
       // don't do it
       _pfPhysicsProfile.StopTimer(CPhysicsProfile::PTI_TRYTOGOUPSTAIRS);
@@ -1848,7 +1852,7 @@ out:;
             _vSlideOffDir+=cmMove.cm_plClippedPlane;
             // sliding direction is along both planes
             _vSlideDir = _vSlideOffDir*(FLOAT3D&)cmMove.cm_plClippedPlane;
-            if (_vSlideDir.Length()>0.001f) {
+            if (!_vSlideDir.IsEmpty()) {
               _vSlideDir.Normalize();
             }
             _ctSliding++;
@@ -1918,13 +1922,13 @@ out:;
             (ClampUp(en_vMoveTranslation.Length(), 0.5f)/100.0f);
 
           // if initial movement has some substantial value
-          if(en_vMoveTranslation.Length()>0.001f && cmMove.cm_fMovementFraction>0.002f) {
+          if (!en_vMoveTranslation.IsEmpty() && cmMove.cm_fMovementFraction > 0.002f) {
             // go to where it is clipped (little bit before)
             vSliding += en_vMoveTranslation*(cmMove.cm_fMovementFraction*0.985f);
           }
 
           // ignore extremely small sliding
-          if (vSliding.ManhattanNorm()<0.001f) {
+          if (vSliding.IsEmpty()) {
             _pfPhysicsProfile.StopTimer(CPhysicsProfile::PTI_TRYTOTRANSLATE);
             return FALSE;
           }
@@ -2191,15 +2195,16 @@ out:;
 
         // make rotation axis
         FLOAT3D vAxis = vDown*en_vGravityDir;
-        FLOAT fLen = vAxis.Length();
-        if (fLen<0.01f) {
+
+        if (vAxis.IsEmpty()) {
           vAxis(1) = en_mRotation(1,3);
           vAxis(2) = en_mRotation(2,3);
           vAxis(3) = en_mRotation(3,3);
+
         // NOTE: must have this patch for smooth rocking on moving brushes
         // (should infact do fRad/=fLen always)
         } else if (!bReferenceRotatingNonY) {
-          fRad/=fLen;
+          fRad /= vAxis.Length();
         }
         vAxis*=fRad;
 
@@ -2284,10 +2289,10 @@ out:;
         // NOTE: normal to plane=paralel to plane normal vector!
         FLOAT3D vGParallel, vGNormal;
         GetParallelAndNormalComponents(en_vGravityDir, vPolygonDir, vGNormal, vGParallel);
-        // add gravity part parallel to plane
-        FLOAT fFactor = vGParallel.Length();
 
-        if (fFactor>0.001f) {
+        // add gravity part parallel to plane
+        if (!vGParallel.IsEmpty()) {
+          const FLOAT fFactor = vGParallel.Length();
           FLOAT fGV=en_fGravityV*fTickQuantum*fSpeedModifier;
           FLOAT fGA=(en_fGravityA*fBouyancy)*fTickQuantum*fTickQuantum;
           AddGAcceleration(vTranslationAbsolute, vGParallel/fFactor, fGA*fFactor, fGV*fFactor);
@@ -2401,7 +2406,7 @@ out:;
     }
 
     // discard reference entity (will be recalculated)
-    if (en_pbpoStandOn==NULL && (vTranslationAbsolute.ManhattanNorm()>1E-5f || 
+    if (en_pbpoStandOn == NULL && (!vTranslationAbsolute.IsEmpty() ||
       en_vReferencePlane%en_vGravityDir<0.0f)) {
       en_penReference = NULL;
       en_vReferencePlane = FLOAT3D(0.0f, 0.0f, 0.0f);
@@ -2570,10 +2575,10 @@ out:;
     en_vIntendedTranslation = vOldTranslation;
 
     // if not moving anymore
-    if (en_vCurrentTranslationAbsolute.ManhattanNorm()<0.001f
-      &&(en_vDesiredTranslationRelative.ManhattanNorm()==0 || en_fAcceleration==0)
-      &&en_aDesiredRotationRelative.ManhattanNorm()==0) {
-
+    if (en_vCurrentTranslationAbsolute.IsEmpty()
+     && (en_vDesiredTranslationRelative.ManhattanNorm() == 0 || en_fAcceleration == 0)
+     && en_aDesiredRotationRelative.ManhattanNorm() == 0)
+    {
       // if there is a reference
       if (en_penReference!=NULL) {
         // it the reference is movable

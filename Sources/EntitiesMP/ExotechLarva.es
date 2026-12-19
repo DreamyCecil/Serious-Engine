@@ -712,7 +712,7 @@ functions:
                    GetPlacement().pl_PositionVector;
 
     const FLOAT fLength = vDesiredDir.Length();
-    if (fLength >= 0.001f) {
+    if (fLength >= ZeroThreshold<FLOAT>()) {
       vDesiredDir /= fLength;
       FLOAT3D vSpeed = vDesiredDir*m_fAttackRunSpeed;
       SetDesiredTranslation(vSpeed);
@@ -1490,10 +1490,9 @@ procedures:
         on (EBegin) : { resume; }
         on (ETimer) : { 
           const FLOAT3D vToMarker = m_penMarkerNew->GetPlacement().pl_PositionVector - GetPlacement().pl_PositionVector;
-          const FLOAT fLength = vToMarker.Length();
 
-          if (fLength >= 0.001f) {
-            SetDesiredTranslation(vToMarker / fLength * m_fAttackRunSpeed);
+          if (!vToMarker.IsEmpty()) {
+            SetDesiredTranslation(vToMarker.Normalized() * m_fAttackRunSpeed);
           }
           stop;
         }

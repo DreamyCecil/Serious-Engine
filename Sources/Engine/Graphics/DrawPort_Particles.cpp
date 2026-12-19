@@ -192,7 +192,7 @@ void Particle_SetTexturePart( MEX mexWidth, MEX mexHeight, INDEX iCol, INDEX iRo
 void Particle_RenderSquare( const FLOAT3D &vPos, FLOAT fSize, ANGLE aRotation, COLOR col, FLOAT fYRatio/*=1.0f*/)
 {
   // trivial rejection
-  if( fSize<0.0001f || ((col&CT_AMASK)>>CT_ASHIFT)<2) return;
+  if (fSize < ZeroThreshold<FLOAT>() || ((col & CT_AMASK) >> CT_ASHIFT) < 2) return;
 
   // project point to screen
   FLOAT3D vProjected;

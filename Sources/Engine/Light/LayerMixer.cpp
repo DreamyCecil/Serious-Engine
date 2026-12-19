@@ -1149,7 +1149,7 @@ void CLayerMixer::AddOneLayerPoint( CBrushShadowLayer *pbsl, UBYTE *pubMask, UBY
 void CLayerMixer::AddOneLayerGradient( CGradientParameters &gp)
 {
   // convert gradient parameters for plane
-  ASSERT( Abs(gp.gp_fH1-gp.gp_fH0)>0.0001f);
+  ASSERT(Abs(gp.gp_fH1 - gp.gp_fH0) >= ZeroThreshold<FLOAT>());
   FLOAT f1oDH = 1.0f / (gp.gp_fH1-gp.gp_fH0);
   FLOAT fGr00 = (lm_vO % gp.gp_vGradientDir - gp.gp_fH0) *f1oDH;
   FLOAT fDGroDI = (lm_vStepU % gp.gp_vGradientDir) *f1oDH;

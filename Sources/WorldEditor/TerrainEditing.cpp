@@ -563,7 +563,7 @@ FLOAT3D NormalFrom4Points(const FLOAT3D &v0, const FLOAT3D &v1, const FLOAT3D &v
   if (fHDeltaZ<0) {
     vNormal(3) = -vNormal(3);
   }
-  //ASSERT(Abs(vNormal.Length()-1)<0.01);
+  //ASSERT(vNormal.IsNormalized());
   return vNormal;
 }
 

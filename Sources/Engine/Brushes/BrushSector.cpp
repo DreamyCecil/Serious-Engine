@@ -410,7 +410,7 @@ void CBrushSector::MakePlanesFromVertices(void)
     }}
 
     // if the polygon area is too small
-    if (vNormal.Length()<1E-8) {
+    if (vNormal.IsEmpty()) {
       // make dummy normal
       vNormal = DOUBLE3D(0,1,0);
     }

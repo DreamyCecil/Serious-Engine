@@ -351,9 +351,7 @@ procedures:
 
     // near clip must not be too small relatively to falloff 
     // (crashes on shadow rendering otherwise!)
-    //if (m_fNearClip<m_rFallOffRange*1E-4f) {
-    //  m_fNearClip = m_rFallOffRange*1E-4f;
-    //}
+    //m_fNearClip = ClampDn(m_fNearClip, m_rFallOffRange * ZeroThreshold<FLOAT>());
 
     // near clip must not be too small
     if (m_fNearClip<=0.01f) {

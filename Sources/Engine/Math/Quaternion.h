@@ -144,7 +144,7 @@ public:
     const DOUBLE fSin = std::sin(fAngle);
     const DOUBLE fCos = std::cos(fAngle);
 
-    if (Abs(fSin) < 0.001) {
+    if (Abs(fSin) < ZeroThreshold<DOUBLE>()) {
       return { static_cast<Type>(fCos), q.q_x, q.q_y, q.q_z };
     }
 
@@ -164,7 +164,7 @@ public:
       const DOUBLE fAngle = std::acos(static_cast<DOUBLE>(q.q_w));
       const DOUBLE fSin   = std::sin(fAngle);
 
-      if (Abs(fSin) >= 0.001) {
+      if (Abs(fSin) >= ZeroThreshold<DOUBLE>()) {
         const DOUBLE fRatio = fAngle / fSin;
 
         return {
@@ -202,7 +202,7 @@ inline Quaternion<Type> Slerp(TypeFactor tT, const Quaternion<Type> &q1, const Q
 
   DOUBLE fF1, fF2;
 
-  if (1.0 - fCos > 0.001) {
+  if (1.0 - fCos >= ZeroThreshold<DOUBLE>()) {
     // Standard case (slerp)
     // [Cecil] NOTE: Not the same as ACos() & Sin(), which operate in degrees
     const DOUBLE fAngle = std::acos(fCos);
@@ -300,7 +300,7 @@ inline void Quaternion<Type>::ToMatrix(Matrix3D<Type> &m) const {
 
   // [Cecil] FIXME: Eps() introduces imprecision in the long run by constantly cutting off tiny fractions
   auto Eps = [](Type value) {
-    if (value <= 1e-4 && value >= -1e-4) return Type{0};
+    if (value < ZeroThreshold<Type>() && value > -ZeroThreshold<Type>()) return Type{0};
     return value;
   };
 
@@ -328,7 +328,7 @@ inline void Quaternion<Type>::ToAxisAngle(Vector<Type, 3> &n, Type &a) const {
   a = static_cast<Type>(2.0 * std::acos(fCos)); // [Cecil] NOTE: Not the same as ACos(), which operates in degrees
 
   // If angle is not zero
-  if (Abs(fSin) >= 0.001) {
+  if (Abs(fSin) >= ZeroThreshold<DOUBLE>()) {
     n = {
       static_cast<Type>(q_x / fSin),
       static_cast<Type>(q_y / fSin),

@@ -44,7 +44,7 @@ static CTFileStream _strmDebugOutput;
 //#define EPSILON 0.00390625f // 1/2^8 
 
 // minimum triangle quality that is trivially accepted
-#define QUALITY_ACCEPTTRIVIALLY DOUBLE(0.01)
+constexpr DOUBLE QUALITY_ACCEPTTRIVIALLY = 0.01;
 
 // this function is here to satisfy compiler's weird need when compiling 
 // the template for CDynamicArray<CBrushVertex *>

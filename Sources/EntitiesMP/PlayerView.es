@@ -170,13 +170,7 @@ functions:
 
     CPlayerWeapons *ppw = ((CPlayer&) *m_penOwner).GetPlayerWeapons();
     if (bFollowCrossHair) {
-      FLOAT3D vTarget = vBase-ppw->m_vRayHit;
-      FLOAT fLen = vTarget.Length();
-      if (fLen>0.01) {
-        vTarget/=fLen;
-      } else {
-        vTarget = FLOAT3D(0,1,0);
-      }
+      const FLOAT3D vTarget = (vBase - ppw->m_vRayHit).SafeNormalized(FLOAT3D(0, 1, 0));
 
       FLOAT3D vX;
       FLOAT3D vY = m.GetColumn(2);

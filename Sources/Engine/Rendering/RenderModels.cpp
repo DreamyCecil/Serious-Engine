@@ -206,7 +206,7 @@ BOOL CRenderer::FindModelLights( CEntity &en, const CPlacement3D &plModel,
         struct ModelLight &ml = _amlLights.Push();
         ml.ml_plsLight = plsLight;
         // normalize direction vector
-        if (fDistance>0.001f) {
+        if (fDistance >= ZeroThreshold<FLOAT>()) {
           ml.ml_vDirection = vDirection/fDistance;
         } else {
           ml.ml_vDirection = FLOAT3D(0.0f,0.0f,0.0f);
@@ -246,13 +246,9 @@ BOOL CRenderer::FindModelLights( CEntity &en, const CPlacement3D &plModel,
         FLOAT fWeight = Abs(ml.ml_fR+ml.ml_fG+ml.ml_fB) * (1.0f/(3.0f*255.0f));
         vDirection+=ml.ml_vDirection*fWeight;
       }}
+
       // normalize average direction vector
-      FLOAT fDirection = vDirection.Length();
-      if (fDirection>0.001f) {
-        vDirection /= fDirection;
-      } else {
-        vDirection = FLOAT3D(0.0f,0.0f,0.0f);
-      }
+      vDirection.SafeNormalize(FLOAT3D(0, 0, 0)); // [Cecil] NOTE: Was simply reset to zero if it was too short
 
       // for each active light
       FLOAT fDR=0.0f; FLOAT fDG=0.0f; FLOAT fDB=0.0f;

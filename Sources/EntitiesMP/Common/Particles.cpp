@@ -2485,7 +2485,7 @@ void Particles_Ghostbuster(const FLOAT3D &vSrc, const FLOAT3D &vDst, INDEX ctRay
   FLOAT fLen = vZ.Length();
 
   // [Cecil] No ray to render
-  if (fLen < 0.001f) return;
+  if (fLen < ZeroThreshold<FLOAT>()) return;
 
   vZ /= fLen;
 
@@ -3268,7 +3268,7 @@ void RenderOneLightningBranch( FLOAT3D vSrc, FLOAT3D vDst, FLOAT fPath,
   FLOAT fLen = vZ.Length();
 
   // [Cecil] No lightning to render
-  if (fLen < 0.001f) return;
+  if (fLen < ZeroThreshold<FLOAT>()) return;
 
   FLOAT fKneeLen = fLen/10.0f;
   FLOAT3D vRenderDest;
@@ -5146,7 +5146,7 @@ void Particles_ExotechLarvaLaser(CEntity *pen, FLOAT3D vSource, FLOAT3D vTarget)
 
   // [Cecil] No laser to render
   const FLOAT fLength = vMid.Length();
-  if (fLength < 0.001f) return;
+  if (fLength < ZeroThreshold<FLOAT>()) return;
 
   vMid /= fLength;
   vMid = vTarget + vMid * 2.5f;

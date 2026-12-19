@@ -211,7 +211,7 @@ functions:
       ANGLE aHitAngle = 0;
 
       // [Cecil] Only if there's any speed to normalize
-      if (en_vCurrentTranslationAbsolute.Length() >= 0.001f) {
+      if (!en_vCurrentTranslationAbsolute.IsEmpty()) {
         aHitAngle = FLOAT3D(etouch.plCollision) % en_vCurrentTranslationAbsolute.Normalized();
       }
 

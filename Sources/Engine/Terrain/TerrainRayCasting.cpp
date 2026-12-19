@@ -340,9 +340,8 @@ static FLOAT GetExactHitLocation(CTerrain *ptrTerrain, const FLOAT3D &vHitBegin,
   } else {
     fIterator = fDeltaY;
   }
-  if(fIterator==0) {
-    fIterator = 0.01f;
-  }
+
+  fIterator = ClampDn(fIterator, ZeroThreshold<FLOAT>());
 
   const FLOAT fStepX = (fX1-fX0) / fIterator;
   const FLOAT fStepY = (fY1-fY0) / fIterator;

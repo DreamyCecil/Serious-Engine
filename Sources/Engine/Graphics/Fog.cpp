@@ -170,7 +170,7 @@ void StartFog( CFogParameters &fp, const FLOAT3D &vViewPosAbs, const FLOATmatrix
   const FogGraduationType fgt = _fog_fp.fp_fgtType;
   const FLOAT fHFogSize = fH2-fH1;
   const FLOAT fHV = -_fog_fViewerH;
-  const FLOAT fEpsilon = 0.001f;
+  constexpr FLOAT fEpsilon = 0.001f;
   ASSERT( fHFogSize>0);
 
   // for each row (height in fog)

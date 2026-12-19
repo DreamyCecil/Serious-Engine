@@ -93,7 +93,7 @@ functions:
           */
         }
 
-        if (ep.ep_vSpeed.Length() >= 0.001f) {
+        if (!ep.ep_vSpeed.IsEmpty()) {
           ep.ep_vSpeed = ep.ep_vSpeed.Normalized() * (4.0f + fSpeed);
         }
       }

@@ -202,7 +202,7 @@ inline void CClipMove::ClipMovingPointToSphere(
 
   // [Cecil] Avoid division by zero if vStartToEnd is perfectly (0,0,0)
   const FLOAT fSqLen = vStartToEnd % vStartToEnd;
-  if (fSqLen < 0.001f) return;
+  if (fSqLen < ZeroThreshold<FLOAT>()) return;
 
   // calculate discriminant for intersection parameters
   const FLOAT fP = (vStartToEnd % vSphereCenterToStart) / fSqLen;
@@ -252,16 +252,16 @@ inline void CClipMove::ClipMovingPointToCylinder(
   const FLOAT3D &vCylinderTopCenter,
   const FLOAT fCylinderRadius)
 {
-  const FLOAT3D vStartToEnd                = vEnd - vStart;
-  const FLOAT3D vCylinderBottomToStart     = vStart - vCylinderBottomCenter;
-
-  const FLOAT3D vCylinderBottomToTop       = vCylinderTopCenter - vCylinderBottomCenter;
-  const FLOAT   fCylinderBottomToTopLength = vCylinderBottomToTop.Length();
+  const FLOAT3D vCylinderBottomToTop = vCylinderTopCenter - vCylinderBottomCenter;
 
   // [Cecil] Avoid division by zero
-  if (fCylinderBottomToTopLength < 0.001f) return;
+  if (vCylinderBottomToTop.IsEmpty()) return;
 
+  const FLOAT fCylinderBottomToTopLength = vCylinderBottomToTop.Length();
   const FLOAT3D vCylinderDirection = vCylinderBottomToTop / fCylinderBottomToTopLength;
+
+  const FLOAT3D vStartToEnd = vEnd - vStart;
+  const FLOAT3D vCylinderBottomToStart = vStart - vCylinderBottomCenter;
 
   const FLOAT3D vB = vStartToEnd - vCylinderDirection*(vCylinderDirection%vStartToEnd);
   const FLOAT3D vC = vCylinderBottomToStart - vCylinderDirection*
@@ -269,7 +269,7 @@ inline void CClipMove::ClipMovingPointToCylinder(
 
   // [Cecil] Avoid division by zero if vB is perfectly (0,0,0)
   const FLOAT fSqLenB = vB % vB;
-  if (fSqLenB < 0.001f) return;
+  if (fSqLenB < ZeroThreshold<FLOAT>()) return;
 
   const FLOAT fP = (vB % vC) / fSqLenB;
   const FLOAT fQ = (vC % vC - fCylinderRadius * fCylinderRadius) / fSqLenB;

@@ -513,7 +513,7 @@ functions:
     // logic is bad that results in a division by zero instead of calculating an adequate
     // angle for throwing when the player is right above the enemy (e.g. a big elemental)
     FLOAT fDiv = fTime * Cos(aPitch);
-    if (fDiv < 0.001f) {
+    if (fDiv < ZeroThreshold<FLOAT>()) {
       fDiv = _pTimer->TickQuantum;
     }
 
@@ -3024,7 +3024,7 @@ procedures:
 
         // if confused
         m_fDamageConfused -= eDamage.fAmount;
-        if (m_fDamageConfused < 0.001f) {
+        if (m_fDamageConfused < ZeroThreshold<FLOAT>()) {
           m_fDamageConfused = m_fDamageWounded;
           // notify wounding to others
           WoundedNotify(eDamage);

@@ -87,7 +87,7 @@ procedures:
   Main()
   {
     // clamp parameters
-    m_fDeltaTime  = ClampDn( m_fDeltaTime, 0.001f);
+    m_fDeltaTime  = ClampDn(m_fDeltaTime, ZeroThreshold<FLOAT>());
     m_fBias       = Clamp( m_fBias,       -1.0f, +1.0f);
     m_fTension    = Clamp( m_fTension,    -1.0f, +1.0f);
     m_fContinuity = Clamp( m_fContinuity, -1.0f, +1.0f);

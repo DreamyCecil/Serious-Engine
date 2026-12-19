@@ -280,7 +280,7 @@ void CInput::GetMouseInput(BOOL bPreScan, INDEX iMouse) {
 
   CTimerValue tvNow = _pTimer->GetHighPrecisionTimer();
   SECOND tmNowDelta = (tvNow - mid.tvBefore).GetSeconds();
-  const SECOND tmReuseThreshold = 0.001;
+  constexpr SECOND tmReuseThreshold = 0.001;
 
   // Reuse last values if the mouse is being polled again on the exact same moment in time
   // (e.g. when using the same mouse for multiple players)

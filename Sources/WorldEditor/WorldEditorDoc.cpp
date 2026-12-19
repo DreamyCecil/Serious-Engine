@@ -1209,7 +1209,7 @@ void DisplaceVertex( DOUBLE3D &vVtx, CImageInfo *pII,
 }
 
 
-#define HEIGHT_EPSILON 0.001
+constexpr DOUBLE HEIGHT_EPSILON = 0.001;
 
 void AddPolygon(INDEX vtxCt, DOUBLE3D *avVtx, BOOL bInvert,
                 DOUBLE3D f3dMappingTranslation = DOUBLE3D(0.0f,0.0f,0.0f),

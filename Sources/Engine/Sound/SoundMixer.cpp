@@ -133,7 +133,7 @@ void NormalizeMixerBuffer(const FLOAT fNormStrength, const size_t ctBytes, FLOAT
   ASSERT(ctBytes % 4 == 0);
   if (ctBytes < 8) return;
 
-  if (fNormStrength < 0.01f) {
+  if (fNormStrength < ZeroThreshold<FLOAT>()) {
     ConvertMixerBuffer(ctBytes);
     return;
   }
@@ -422,8 +422,12 @@ void MixSound( CSoundObject *pso)
     fNewRightVolume *= snd_fSoundVolume;
   }
 
+  // [Cecil] NOTE: Don't use ZeroThreshold() here or it may introduce very loud clicks with lower thresholds (e.g. 0.0001 vs 0.001)
+  constexpr FLOAT fSilenceThreshold = 0.001f;
+
   // if both channel volumes are too low
-  if( fLeftVolume<0.001f && fRightVolume<0.001f && fNewLeftVolume<0.001f && fNewRightVolume<0.001f)
+  if (fLeftVolume    < fSilenceThreshold && fRightVolume    < fSilenceThreshold
+   && fNewLeftVolume < fSilenceThreshold && fNewRightVolume < fSilenceThreshold)
   {
     // [Cecil] The following block is responsible for completely skipping audio mixing if it becomes inaudible,
     // which is now controlled with a new sound flag instead of always doing it exclusively for non-encoded audio
@@ -478,8 +482,8 @@ void MixSound( CSoundObject *pso)
 
   // extrapolate back new volumes because of not enough precision in interpolation!
   // (otherwise we might hear occasional pucks)
-  if (fNewLeftVolume  > 0.001f) fNewLeftVolume  = (ulLeftVolume  + slLeftGain  * ctMixerBufferSize) / fVolumeMul;
-  if (fNewRightVolume > 0.001f) fNewRightVolume = (ulRightVolume + slRightGain * ctMixerBufferSize) / fVolumeMul;
+  if (fNewLeftVolume  >= fSilenceThreshold) fNewLeftVolume  = (ulLeftVolume  + slLeftGain  * ctMixerBufferSize) / fVolumeMul;
+  if (fNewRightVolume >= fSilenceThreshold) fNewRightVolume = (ulRightVolume + slRightGain * ctMixerBufferSize) / fVolumeMul;
   //ASSERT( fNewLeftVolume>=0 && fNewRightVolume>=0);
   //CPrintF( "NV: %.4f / %.4f, GV: %.4f / %.4f\n", fNewLeftVolume,fNewRightVolume, fLeftGainedVolume,fRightGainedVolume); 
 

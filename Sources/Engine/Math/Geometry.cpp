@@ -139,7 +139,7 @@ void DecomposeRotationMatrixNoSnap(ANGLE3D &a3dAngles, const FLOATmatrix3D &t3dR
   a = Sqrt(1.0f-f23*f23);
 
   // if pitch makes banking beeing the same as heading
-  if (a<0.001) {
+  if (a < ZeroThreshold<FLOAT>()) {
     // we choose to have banking of 0
     b = 0;
     // and calculate heading for that
@@ -298,7 +298,7 @@ void operator^=(ANGLE3D &a3dAngles, const DOUBLEmatrix3D &t3dRotation) {
   a = sqrt(1-t3dRotation(2,3)*t3dRotation(2,3));
 
   // if pitch makes banking beeing the same as heading
-  if (a<0.0001) {
+  if (a < ZeroThreshold<DOUBLE>()) {
     // we choose to have banking of 0
     b = 0;
     // and calculate heading for that

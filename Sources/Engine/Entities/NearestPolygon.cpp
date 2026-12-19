@@ -92,7 +92,7 @@ void SearchThroughSectors(void)
       FLOAT3D vOnPlane = plPolygon.ProjectPoint(_vHandle);
       // if it is not in the bounding box of polygon
       const FLOATaabbox3D &boxPolygon = bpo.bpo_boxBoundingBox;
-      const FLOAT EPSILON = 0.01f;
+      constexpr FLOAT EPSILON = 0.01f;
       if (
         (boxPolygon.Min()(1)-EPSILON>vOnPlane(1)) ||
         (boxPolygon.Max()(1)+EPSILON<vOnPlane(1)) ||

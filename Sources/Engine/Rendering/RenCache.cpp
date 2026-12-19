@@ -419,7 +419,7 @@ inline void CRenderer::MakeScreenEdge(
   } else {
     // [Cecil] Doing this here because any subsequent modifications of fDI and fDJ are ignored and this also prevents
     // occasional division by zero and by other weird values that trigger the assertion at the very end for no reason
-    const FLOAT fDIoDJ = (fDJ > 0.001f) ? fDI / fDJ : 0.0f;
+    const FLOAT fDIoDJ = (fDJ >= ZeroThreshold<FLOAT>()) ? fDI / fDJ : 0.0f;
 
     // calculate edge slope and convert it to fixed integer
     sed.sed_xIStep = fDIoDJ;

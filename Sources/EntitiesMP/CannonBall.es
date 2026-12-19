@@ -534,7 +534,7 @@ procedures:
     m_fCannonBallSize = eLaunch.fSize;
     m_tmInvisibility = 0.05f;
     m_bSelfExploded = FALSE;
-    m_tmExpandBox = 0.0001f;
+    m_tmExpandBox = ZeroThreshold<FLOAT>();
     // setup time for forced expolding
     m_tmForceExplode=_pTimer->CurrentTick()+30.0f;
 

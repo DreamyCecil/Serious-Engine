@@ -691,7 +691,7 @@ static FLOAT3D CalculateNormalFromPoint(FLOAT fPosX, FLOAT fPosZ, FLOAT3D *pvStr
   if (fHDeltaZ<0) {
     vNormal(3) = -vNormal(3);
   }
-  ASSERT(Abs(vNormal.Length()-1)<0.01);
+  ASSERT(vNormal.IsNormalized());
 
   if(pvStrPos!=NULL) {
     FLOAT fResX1 = Lerp(avVtx[0](2),avVtx[1](2),fLerpX);

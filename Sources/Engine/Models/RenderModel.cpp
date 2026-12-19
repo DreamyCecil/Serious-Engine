@@ -397,7 +397,7 @@ static void PrepareView( CRenderModel &rm)
     FLOAT fSinP = -rm.rm_mObjectRotation(2,3);
     FLOAT fCosP = Sqrt(1-fSinP*fSinP);
     FLOAT fSinB, fCosB;
-    if( fCosP>0.001f) {
+    if (fCosP >= ZeroThreshold<FLOAT>()) {
       const FLOAT f1oCosP = 1.0f/fCosP;
       fSinB = rm.rm_mObjectRotation(2,1)*f1oCosP;
       fCosB = rm.rm_mObjectRotation(2,2)*f1oCosP;
@@ -540,12 +540,7 @@ void CModelObject::SetupModelRendering( CRenderModel &rm)
 
   // calculate light vector as seen from model, so that vertex normals
   // do not need to be transformed for lighting calculations
-  FLOAT fLightDirection=(rm.rm_vLightDirection).Length();
-  if( fLightDirection>0.001f) {
-    rm.rm_vLightDirection /= fLightDirection;
-  } else {
-    rm.rm_vLightDirection = FLOAT3D(0,0,0);
-  }
+  rm.rm_vLightDirection.SafeNormalize(FLOAT3D(0, 0, 0)); // [Cecil] NOTE: Was simply reset to zero if it was too short
   rm.rm_vLightObj = rm.rm_vLightDirection * !rm.rm_mObjectRotation;
 
   // precalculate rendering data if needed

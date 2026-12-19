@@ -195,9 +195,9 @@ static inline void DrawArrow(CDrawPort &dp, PIX i0, PIX j0, PIX i1, PIX j1, COLO
   FLOAT2D vDelta      = vPoint1-vPoint0;
   FLOAT fDelta = vDelta.Length();
   FLOAT2D vArrowLen, vArrowWidth;
-  if (fDelta>0.01) {
-    vArrowLen   = vDelta/fDelta*FLOAT(10.0);
-    vArrowWidth = vDelta/fDelta*FLOAT(2.0);
+  if (fDelta >= ZeroThreshold<FLOAT>()) {
+    vArrowLen   = vDelta / fDelta * 10.0f;
+    vArrowWidth = vDelta / fDelta * 2.0f;
   } else {
     vArrowWidth = vArrowLen = FLOAT2D(0.0f, 0.0f);
   }

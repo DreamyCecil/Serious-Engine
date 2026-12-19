@@ -1309,7 +1309,7 @@ static void CheckPolygonForShadingInfo(CBrushPolygon &bpo)
   FLOAT3D vOnPlane = plPolygon.ProjectPoint(_vHandle);
   // if it is not in the bounding box of polygon
   const FLOATaabbox3D &boxPolygon = bpo.bpo_boxBoundingBox;
-  const FLOAT EPSILON = 0.01f;
+  constexpr FLOAT EPSILON = 0.01f;
   if (
     (boxPolygon.Min()(1)-EPSILON>vOnPlane(1)) ||
     (boxPolygon.Max()(1)+EPSILON<vOnPlane(1)) ||
@@ -1551,7 +1551,7 @@ void CCollisionInfo::FromModel(CEntity *penModel, INDEX iBox)
   FLOAT fSphereCentersSpan = vBoxSize(iAxisMain)-fSphereRadius*2;
   // calculate number of spheres to use
   INDEX ctSpheres = 0;
-  if (fSphereRadius>0.0001f) {
+  if (fSphereRadius >= ZeroThreshold<FLOAT>()) {
     ctSpheres = INDEX(ceil(fSphereCentersSpan/(fSphereRadius*MIN_SPHEREDENSITY)))+1;
   }
   if (ctSpheres==0) {

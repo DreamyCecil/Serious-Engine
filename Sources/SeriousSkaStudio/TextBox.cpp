@@ -270,8 +270,7 @@ void CTextBox::ValueChanged()
       NodeInfo &niParent = theApp.aNodeInfo[iParent];
       Animation *pan = (Animation*)niSelected.ni_pPtr;
       CAnimSet *pas = (CAnimSet*)niParent.ni_pPtr;
-      pan->an_fSecPerFrame = atof(strText);
-      if(pan->an_fSecPerFrame == 0) pan->an_fSecPerFrame = 0.00001f;
+      pan->an_fSecPerFrame = ClampDn(atof(strText), 0.00001);
       // update model instance
       theApp.UpdateRootModelInstance();
     }

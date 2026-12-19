@@ -2417,7 +2417,7 @@ functions:
       CCamera *pcm = (CCamera*)&*m_penCamera;
       prPerspectiveProjection.FOVL() = 
         Lerp(pcm->m_fLastFOV, pcm->m_fFOV, _pTimer->GetLerpFactor());
-      if (pcm->m_tmDelta>0.001f) {
+      if (pcm->m_tmDelta >= ZeroThreshold<FLOAT>()) {
         FLOAT fFactor = (_pTimer->GetLerpedCurrentTick()-pcm->m_tmAtMarker)/pcm->m_tmDelta;
         fFactor = Clamp( fFactor, 0.0f, 1.0f);
         colBlend = LerpColor( pcm->m_colFade0, pcm->m_colFade1, fFactor);
@@ -3009,13 +3009,13 @@ functions:
       break;
     default:
     {
-      if (fOldLen >= 0.001f) {
+      if (fOldLen >= ZeroThreshold<FLOAT>()) {
         // cancel last push
         GiveImpulseTranslationAbsolute(-vDamageOld / Sqrt(fOldLen) * fMassFactor);
       }
 
       // [Cecil] Only if not zero
-      if (fNewLen >= 0.001f) {
+      if (fNewLen >= ZeroThreshold<FLOAT>()) {
         // push it back
         GiveImpulseTranslationAbsolute(m_vDamage / Sqrt(fNewLen) * fMassFactor);
       }
@@ -4752,7 +4752,7 @@ functions:
         mDesired = en_mRotation*(mDesired*!en_mRotation);
         FLOATmatrix3D mForced = !mDesired*mCurr*!mLast; // = aCurr-aLast-aDesired;
         ANGLE3D aForced; DecomposeRotationMatrixNoSnap(aForced, mForced);
-        if (aForced.MaxNorm()<1E-2) {
+        if (aForced.IsEmpty()) {
           aForced = ANGLE3D(0,0,0);
         }
         FLOATquat3D qForced; qForced.FromEuler(aForced);
@@ -4906,7 +4906,7 @@ functions:
     FLOAT tmSinceWounding = _pTimer->CurrentTick() - pen->m_tmWoundedTime;
     if( tmSinceWounding<4.0f) {
       // decrease damage ammount
-      if( tmSinceWounding<0.001f) { ulA = (ulA+64)/2; }
+      if (tmSinceWounding < ZeroThreshold<FLOAT>()) { ulA = (ulA+64)/2; }
     }
 
     // add rest of blend ammount

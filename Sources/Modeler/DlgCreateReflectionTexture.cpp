@@ -101,7 +101,7 @@ BOOL PlaneRayIntersection(
   FLOAT vz = plPlane.pl_fVZ;
 
   FLOAT fDivisor = dx*(uy*vz-uz*vy)+dy*(uz*vx-ux*vz)+dz*(ux*vy-uy*vx);
-  if (fDivisor<0.0001) {
+  if (fDivisor < ZeroThreshold<FLOAT>()) {
     return FALSE;
   }
   fU = -(dx*(oy*vz-oz*vy)+dy*(oz*vx-ox*vz)+dz*(ox*vy-oy*vx))/fDivisor;

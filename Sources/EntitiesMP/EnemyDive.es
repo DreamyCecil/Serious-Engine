@@ -148,7 +148,7 @@ functions:
 
       // [Cecil] Sometimes vTranslation is zero, so there's no point to normalize and move
       const FLOAT fLength = vTranslation.Length();
-      if (fLength >= 0.001f) {
+      if (fLength >= ZeroThreshold<FLOAT>()) {
         vTranslation /= fLength;
         vTranslation *= m_fMoveSpeed;
         SetDesiredTranslation(vTranslation);

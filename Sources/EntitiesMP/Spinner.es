@@ -70,8 +70,7 @@ procedures:
     m_aSpinRotation = esi.vRotationAngle;
     m_bImpulse = esi.bImpulse;
     if (m_bImpulse) {
-      m_tmWaitAfterImpulse = esi.tmSpinTime - esi.tmImpulseDuration;
-      if (m_tmWaitAfterImpulse<=0.0f) { m_tmWaitAfterImpulse = 0.01f; }
+      m_tmWaitAfterImpulse = ClampDn(esi.tmSpinTime - esi.tmImpulseDuration, 0.01f);
     }
     
     m_vSpinSpeed = ((CMovableEntity&)*m_penParent).en_vCurrentTranslationAbsolute;

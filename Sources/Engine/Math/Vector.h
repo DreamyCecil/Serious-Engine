@@ -23,7 +23,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <Engine/Base/Assert.h>
 #include <Engine/Math/Functions.h>
 #include <Engine/Math/Matrix.h>
-           
+
 // Template class for vector of arbitrary dimensions and an arbitrary type
 template<class Type, int iDimensions>
 class [[nodiscard]] Vector
@@ -50,6 +50,15 @@ public:
 
   // Clear function
   __forceinline void Clear(void) {};
+
+  // [Cecil] Check if the vector is considered empty (all zeroes)
+  constexpr bool IsEmpty(void) const;
+
+  // [Cecil] Check if the vector is normalized (has an approximate length of 1)
+  constexpr bool IsNormalized(void) const;
+
+  // [Cecil] Squared length of the vector for fast calculations
+  constexpr Type LengthSquared(void) const;
 
   // Length (Euclidian distance) of the vector
   __forceinline Type Length(void) const;
@@ -154,23 +163,43 @@ static_assert(sizeof(FLOAT3D) == 12);
 static_assert(sizeof(DOUBLE2D) == 16);
 static_assert(sizeof(DOUBLE3D) == 24);
 
+// [Cecil] Check if the vector is considered empty (all zeroes)
+template<class Type, int iDimensions>
+constexpr bool Vector<Type, iDimensions>::IsEmpty(void) const {
+  return LengthSquared() < ZeroThreshold<Type>() * ZeroThreshold<Type>();
+};
+
+// [Cecil] Check if the vector is normalized (has an approximate length of 1)
+template<class Type, int iDimensions>
+constexpr bool Vector<Type, iDimensions>::IsNormalized(void) const {
+  const Type tLengthSq = LengthSquared();
+
+  // Specialized case for integral vectors
+  if constexpr (std::is_integral_v<Type>) {
+    return tLengthSq == 1;
+
+  } else {
+    // Faster than doing Abs(Length() - 1) < ZeroThreshold<Type>()
+    constexpr Type tEps = ZeroThreshold<Type>();
+    constexpr Type tDn = (Type{1} - tEps) * (Type{1} - tEps);
+    constexpr Type tUp = (Type{1} + tEps) * (Type{1} + tEps);
+
+    return tLengthSq >= tDn && tLengthSq <= tUp; // Must be closer to 1 than squared thresholds from each side of 1
+  }
+};
+
+// [Cecil] Squared length of the vector for fast calculations
+template<class Type, int iDimensions>
+constexpr Type Vector<Type, iDimensions>::LengthSquared(void) const {
+  // Squared vector length is equal to the dot product with itself
+  return *this % *this;
+};
+
 // Length (Euclidian distance) of the vector
 template<class Type, int iDimensions>
 __forceinline Type Vector<Type, iDimensions>::Length(void) const {
-  // [Cecil] Specialized length of 2D and 3D vectors
-  if constexpr (iDimensions == 2) {
-    return static_cast<Type>(std::sqrt(static_cast<DOUBLE>(vector[0] * vector[0] + vector[1] * vector[1])));
-
-  } else if constexpr (iDimensions == 3) {
-    return static_cast<Type>(std::sqrt(static_cast<DOUBLE>(vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2])));
-
-  } else {
-    Type result{0};
-    for (int i = 0; i < iDimensions; i++) {
-      result += vector[i] * vector[i];
-    }
-    return static_cast<Type>(std::sqrt(static_cast<DOUBLE>(result)));
-  }
+  const DOUBLE fLengthSq = static_cast<DOUBLE>(LengthSquared());
+  return static_cast<Type>(std::sqrt(fLengthSq));
 };
 
 // Manhattan/Taxicab/L1 distance of the vector
@@ -214,17 +243,17 @@ constexpr Type Vector<Type, iDimensions>::MaxNorm(void) const {
 // Normalize vector, i.e. make it a unit vector
 template<class Type, int iDimensions>
 __forceinline void Vector<Type, iDimensions>::Normalize(void) {
-  const Type fLength = Length();
-  ASSERT(fLength >= 0.001f);
-  *this /= fLength;
+  const Type tLength = Length();
+  //ASSERT(tLength >= ZeroThreshold<Type>());
+  *this /= tLength;
 };
 
 // [Cecil] Return normalized vector
 template<class Type, int iDimensions>
 __forceinline Vector<Type, iDimensions> Vector<Type, iDimensions>::Normalized(void) const {
-  const Type fLength = Length();
-  ASSERT(fLength >= 0.001f);
-  return *this / fLength;
+  const Type tLength = Length();
+  //ASSERT(tLength >= ZeroThreshold<Type>());
+  return *this / tLength;
 };
 
 // Normalize vector, i.e. make it a unit vector (returns forward-facing vector if it's too short)
@@ -233,7 +262,7 @@ __forceinline void Vector<Type, iDimensions>::SafeNormalize(void) {
   static_assert(iDimensions == 2 || iDimensions == 3); // [Cecil] Others are unsupported right now
   const Type tLen = Length();
 
-  if (tLen < 1E-6) {
+  if (tLen < ZeroThreshold<Type>()) {
     if constexpr (iDimensions == 2) {
       *this = {1, 0};
     } else {
@@ -257,7 +286,7 @@ template<class Type, int iDimensions>
 __forceinline void Vector<Type, iDimensions>::SafeNormalize(const Vector<Type, iDimensions> &vDefaultDir) {
   const Type tLen = Length();
 
-  if (tLen < 1E-6) {
+  if (tLen < ZeroThreshold<Type>()) {
     *this = vDefaultDir;
   } else {
     *this /= tLen;
