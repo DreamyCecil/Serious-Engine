@@ -994,10 +994,6 @@ static SQUAD mmCm;  // middle
 static SQUAD mmInvDiv;
 static SQUAD mmAdd = 0x0007000700070007;
 
-// temp rows for in-place filtering support
-static ULONG aulRows[2048];
-
-
 // FilterBitmap() INTERNAL: generates convolution filter matrix if needed
 static INDEX iLastFilter;
 static void GenerateConvolutionMatrix( INDEX iFilter)
@@ -1128,6 +1124,19 @@ void FilterBitmap( INDEX iFilter, ULONG *pulSrc, ULONG *pulDst, PIX pixWidth, PI
   GenerateConvolutionMatrix( iFilter);
   SLONG slModulo1 = (pixCanvasWidth-pixWidth+1) *BYTES_PER_TEXEL;
   SLONG slCanvasWidth = pixCanvasWidth *BYTES_PER_TEXEL;
+
+  // [Cecil] Temporary rows for in-place filtering support; reworked into a dynamic array instead of being
+  // fixed to only 2048, which made extremely thin polygons corrupt the heap from too many pixels per row
+  static ULONG *aulRows = NULL;
+  static size_t ctAllocatedRows = 0;
+
+  // [Cecil] Dynamic array reallocation to accomodate for enough pixels per row
+  if (ctAllocatedRows < pixWidth) {
+    ctAllocatedRows = pixWidth;
+
+    if (aulRows != NULL) delete[] aulRows;
+    aulRows = new ULONG[ctAllocatedRows];
+  }
 
   // lets roll ...
 #if SE1_USE_ASM
