@@ -200,9 +200,10 @@ inline void CClipMove::ClipMovingPointToSphere(
   const FLOAT3D vSphereCenterToStart = vStart - vSphereCenter;
   const FLOAT3D vStartToEnd          = vEnd - vStart;
 
-  // [Cecil] Avoid division by zero if vStartToEnd is perfectly (0,0,0)
-  const FLOAT fSqLen = vStartToEnd % vStartToEnd;
-  if (fSqLen < ZeroThreshold<FLOAT>()) return;
+  // [Cecil] Avoid division by zero if vStartToEnd is EXACTLY (0,0,0) because for some reason there may still be very tiny values
+  // below any epsilon that skip this clipping and allow entities to squeeze through thin gaps between brush polygons and such
+  const FLOAT fSqLen = vStartToEnd.LengthSquared();
+  if (fSqLen == 0.0f) return;
 
   // calculate discriminant for intersection parameters
   const FLOAT fP = (vStartToEnd % vSphereCenterToStart) / fSqLen;
@@ -267,9 +268,10 @@ inline void CClipMove::ClipMovingPointToCylinder(
   const FLOAT3D vC = vCylinderBottomToStart - vCylinderDirection*
     (vCylinderDirection%vCylinderBottomToStart);
 
-  // [Cecil] Avoid division by zero if vB is perfectly (0,0,0)
-  const FLOAT fSqLenB = vB % vB;
-  if (fSqLenB < ZeroThreshold<FLOAT>()) return;
+  // [Cecil] Avoid division by zero if vB is EXACTLY (0,0,0) because for some reason there may still be very tiny values
+  // below any epsilon that skip this clipping and allow entities to squeeze through thin gaps between brush polygons and such
+  const FLOAT fSqLenB = vB.LengthSquared();
+  if (fSqLenB == 0.0f) return;
 
   const FLOAT fP = (vB % vC) / fSqLenB;
   const FLOAT fQ = (vC % vC - fCylinderRadius * fCylinderRadius) / fSqLenB;
