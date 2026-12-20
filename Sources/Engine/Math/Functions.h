@@ -22,13 +22,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include <cmath>
 
-// asm shortcuts
-#define O offset
-#define Q qword ptr
-#define D dword ptr
-#define W  word ptr
-#define B  byte ptr
-
 /* 
  *  template implementations
  */
@@ -148,25 +141,11 @@ constexpr Type ConstExprRound(Type x) {
  */
 
 // convert float from 0.0f to 1.0f -> ulong form 0 to 255
-inline ULONG NormFloatToByte(FLOAT f)
-{
-#if SE1_USE_ASM
-  const FLOAT f255 = 255.0f;
-  ULONG ulRet;
-
-  __asm {
-    fld   D [f]
-    fmul  D [f255]
-    fistp D [ulRet]
-  }
-
-  return ulRet;
-
-#else
+inline ULONG NormFloatToByte(FLOAT f) {
   ASSERT(f >= 0.0f && f <= 1.0f);
-  return ULONG(f * 255.0f);
-#endif
-}
+  // [Cecil] Convert using round-to-nearest-even in extended precision, matching the original ASM
+  return static_cast<ULONG>(lrintl((long double)f * 255.0L));
+};
 
 // convert ulong from 0 to 255 -> float form 0.0f to 255.0f
 constexpr FLOAT NormByteToFloat(ULONG ul) {
@@ -174,32 +153,16 @@ constexpr FLOAT NormByteToFloat(ULONG ul) {
   return static_cast<FLOAT>(static_cast<DOUBLE>(ul) * fMul);
 };
 
-
 // fast float to int conversion
-constexpr SLONG FloatToInt(FLOAT f)
-{
-#if SE1_USE_ASM
-  SLONG slRet;
-
-  __asm {
-    fld    D [f]
-    fistp  D [slRet]
-  }
-
-  return slRet;
-
-#else
-  // Round to the nearest by adding/subtracting 0.5
-  FLOAT fAddToRound = (f < 0.0f ? -0.5f : 0.5f);
-  return SLONG(f + fAddToRound);
-#endif
-}
+inline SLONG FloatToInt(FLOAT f) {
+  // [Cecil] Convert using round-to-nearest-even in extended precision, matching the original ASM
+  return static_cast<SLONG>(lrintf(f));
+};
 
 // [Cecil] Double to integer conversion
-constexpr SLONG DoubleToInt(DOUBLE f) {
-  // Round to the nearest by adding/subtracting 0.5
-  DOUBLE fAddToRound = (f < 0.0 ? -0.5 : 0.5);
-  return SLONG(f + fAddToRound);
+inline SLONG DoubleToInt(DOUBLE f) {
+  // Convert using round-to-nearest-even in extended precision
+  return static_cast<SLONG>(lrint(f));
 };
 
 // log base 2 of any float numero
@@ -219,7 +182,7 @@ inline SLONG FastLog2(SLONG x) {
 #else
 
 // returns accurate values only for integers that are power of 2
-constexpr SLONG FastLog2(SLONG x) {
+inline SLONG FastLog2(SLONG x) { // [Cecil] May be 'constexpr' but is simply 'inline' for cross-platform consistency
   if (x == 0) return 0;
   return 31 - (SLONG)__builtin_clz(x);
 };
@@ -374,13 +337,4 @@ constexpr FLOAT CalculateRatio(FLOAT fCurr, FLOAT fMin, FLOAT fMax, FLOAT fFadeI
   return fRatio;
 }
 
-
-#undef O
-#undef Q
-#undef D
-#undef W
-#undef B
-
-
 #endif  /* include-once check. */
-

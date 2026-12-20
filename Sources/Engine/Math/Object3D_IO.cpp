@@ -36,6 +36,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <Engine/exploration3d/explor3d.h>
 #endif
 
+// [Cecil] NOTE: ???
 #undef W
 #undef NONE
 

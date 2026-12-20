@@ -36,14 +36,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include <Engine/Graphics/GfxLibrary.h>
 
-// asm shortcuts
-#define O offset
-#define Q qword ptr
-#define D dword ptr
-#define W  word ptr
-#define B  byte ptr
-
-
 static ULONG _ulAlphaMask = 0;
 static void (*pConvertMipmap)( ULONG *pulSrc, void *pulDst, PIX pixWidth, PIX pixHeight, SLONG slPitch);
 
@@ -82,29 +74,6 @@ static void ConvARGB8( ULONG *pulSrc, void *pulDst, PIX pixWidth, PIX pixHeight,
 {
   const ULONG slRowModulo = slPitch - (pixWidth<<2);
 
-#if SE1_USE_ASM
-  __asm {
-    mov     esi,D [pulSrc]
-    mov     edi,D [pulDst]
-    mov     ebx,D [pixHeight]
-rowLoop:
-    mov     ecx,D [pixWidth]
-pixLoop:
-    mov     eax,D [esi]
-    or      eax,D [_ulAlphaMask]
-    bswap   eax
-    ror     eax,8
-    mov     D [edi],eax
-    add     esi,4
-    add     edi,4
-    dec     ecx
-    jnz     pixLoop
-    add     edi,D [slRowModulo]
-    dec     ebx
-    jnz     rowLoop
-  }
-
-#else
   // [Cecil] C++ translation of inline ASM
   ULONG *pSrcIt = pulSrc; // Source iterator
   ULONG *pDstIt = (ULONG *)pulDst; // Destination iterator
@@ -119,7 +88,6 @@ pixLoop:
 
     ((UBYTE *&)pDstIt) += slRowModulo;
   }
-#endif
 }
 
 
@@ -127,46 +95,6 @@ static void ConvARGB5( ULONG *pulSrc, void *pulDst, PIX pixWidth, PIX pixHeight,
 {
   const ULONG slRowModulo = slPitch - (pixWidth<<1);
 
-#if SE1_USE_ASM
-  __asm {
-    mov     esi,D [pulSrc]
-    mov     edi,D [pulDst]
-    mov     ebx,D [pixHeight]
-rowLoop:
-    movd    mm0,ebx
-    mov     ecx,D [pixWidth]
-pixLoop:
-    movd    mm1,ecx
-    mov     eax,D [esi]
-    or      eax,D [_ulAlphaMask]
-    mov     ebx,eax
-    mov     ecx,eax
-    mov     edx,eax
-    and     eax,0x000000F8 // R
-    and     ebx,0x0000F800 // G
-    and     ecx,0x00F80000 // B
-    and     edx,0x80000000 // A
-    shl     eax,7
-    shr     ebx,6
-    shr     ecx,16+3
-    shr     edx,16
-    or      eax,ebx
-    or      ecx,edx
-    or      eax,ecx
-    mov     W [edi],ax
-    add     esi,4
-    add     edi,2
-    movd    ecx,mm1
-    dec     ecx
-    jnz     pixLoop
-    add     edi,D [slRowModulo]
-    movd    ebx,mm0
-    dec     ebx
-    jnz     rowLoop
-    emms
-  }
-
-#else
   // [Cecil] C++ translation of inline ASM
   ULONG *pSrcIt = pulSrc; // Source iterator
   UWORD *pDstIt = (UWORD *)pulDst; // Destination iterator
@@ -186,7 +114,6 @@ pixLoop:
 
     ((UBYTE *&)pDstIt) += slRowModulo;
   }
-#endif
 }
 
 
@@ -194,46 +121,6 @@ static void ConvARGB4( ULONG *pulSrc, void *pulDst, PIX pixWidth, PIX pixHeight,
 {
   const ULONG slRowModulo = slPitch - (pixWidth<<1);
 
-#if SE1_USE_ASM
-  __asm {
-    mov     esi,D [pulSrc]
-    mov     edi,D [pulDst]
-    mov     ebx,D [pixHeight]
-rowLoop:
-    movd    mm0,ebx
-    mov     ecx,D [pixWidth]
-pixLoop:
-    movd    mm1,ecx
-    mov     eax,D [esi]
-    or      eax,D [_ulAlphaMask]
-    mov     ebx,eax
-    mov     ecx,eax
-    mov     edx,eax
-    and     eax,0x000000F0 // R
-    and     ebx,0x0000F000 // G
-    and     ecx,0x00F00000 // B
-    and     edx,0xF0000000 // A
-    shl     eax,4
-    shr     ebx,8
-    shr     ecx,16+4
-    shr     edx,16
-    or      eax,ebx
-    or      ecx,edx
-    or      eax,ecx
-    mov     W [edi],ax
-    add     esi,4
-    add     edi,2
-    movd    ecx,mm1
-    dec     ecx
-    jnz     pixLoop
-    add     edi,D [slRowModulo]
-    movd    ebx,mm0
-    dec     ebx
-    jnz     rowLoop
-    emms
-  }
-
-#else
   // [Cecil] C++ translation of inline ASM
   ULONG *pSrcIt = pulSrc; // Source iterator
   UWORD *pDstIt = (UWORD *)pulDst; // Destination iterator
@@ -253,7 +140,6 @@ pixLoop:
 
     ((UBYTE *&)pDstIt) += slRowModulo;
   }
-#endif
 }
 
 
@@ -261,39 +147,6 @@ static void ConvRGB5( ULONG *pulSrc, void *pulDst, PIX pixWidth, PIX pixHeight, 
 {
   const ULONG slRowModulo = slPitch - (pixWidth<<1);
 
-#if SE1_USE_ASM
-  __asm {
-    mov     esi,D [pulSrc]
-    mov     edi,D [pulDst]
-    mov     ebx,D [pixHeight]
-rowLoop:
-    movd    mm0,ebx
-    mov     ecx,D [pixWidth]
-pixLoop:
-    mov     eax,D [esi]
-    mov     ebx,eax
-    mov     edx,eax
-    and     eax,0x000000F8 // R
-    and     ebx,0x0000FC00 // G
-    and     edx,0x00F80000 // B
-    shl     eax,8
-    shr     ebx,5
-    shr     edx,8+5+6
-    or      eax,ebx
-    or      eax,edx
-    mov     W [edi],ax
-    add     esi,4
-    add     edi,2
-    dec     ecx
-    jnz     pixLoop
-    add     edi,D [slRowModulo]
-    movd    ebx,mm0
-    dec     ebx
-    jnz     rowLoop
-    emms
-  }
-
-#else
   // [Cecil] C++ translation of inline ASM
   ULONG *pSrcIt = pulSrc; // Source iterator
   UWORD *pDstIt = (UWORD *)pulDst; // Destination iterator
@@ -312,7 +165,6 @@ pixLoop:
 
     ((UBYTE *&)pDstIt) += slRowModulo;
   }
-#endif
 }
 
 
@@ -320,35 +172,13 @@ static void ConvAL8( ULONG *pulSrc, void *pulDst, PIX pixWidth, PIX pixHeight, S
 {
   const ULONG slRowModulo = slPitch - (pixWidth<<1);
 
-#if SE1_USE_ASM
-  __asm {
-    mov     esi,D [pulSrc]
-    mov     edi,D [pulDst]
-    mov     ebx,D [pixHeight]
-rowLoop:
-    mov     ecx,D [pixWidth]
-pixLoop:
-    mov     eax,D [esi]
-    ror     eax,8
-    bswap   eax
-    mov     D [edi],eax
-    add     esi,4
-    add     edi,2
-    dec     ecx
-    jnz     pixLoop
-    add     edi,D [slRowModulo]
-    dec     ebx
-    jnz     rowLoop
-  }
-
-#else
   // [Cecil] C++ translation of inline ASM
   ULONG *pSrcIt = pulSrc; // Source iterator
   UWORD *pDstIt = (UWORD *)pulDst; // Destination iterator
 
   for (PIX y = pixHeight; y > 0; --y) {
     for (PIX x = pixWidth; x > 0; --x) {
-      ULONG val = ByteSwap32(rotr_inline(*pSrcIt, 8));
+      ULONG val = ByteSwap32(std::rotr(*pSrcIt, 8));
       (*pDstIt) = UWORD(val & 0xFFFF);
       ++pDstIt;
       ++pSrcIt;
@@ -356,7 +186,6 @@ pixLoop:
 
     ((UBYTE *&)pDstIt) += slRowModulo;
   }
-#endif
 }
 
 
@@ -365,26 +194,6 @@ static void ConvL8( ULONG *pulSrc, void *pulDst, PIX pixWidth, PIX pixHeight, SL
 {
   const ULONG slRowModulo = slPitch - (pixWidth<<0);
 
-#if SE1_USE_ASM
-  __asm {
-    mov     esi,D [pulSrc]
-    mov     edi,D [pulDst]
-    mov     ebx,D [pixHeight]
-rowLoop:
-    mov     ecx,D [pixWidth]
-pixLoop:
-    mov     eax,D [esi]
-    mov     B [edi],al
-    add     esi,4
-    add     edi,1
-    dec     ecx
-    jnz     pixLoop
-    add     edi,D [slRowModulo]
-    dec     ebx
-    jnz     rowLoop
-  }
-
-#else
   // [Cecil] C++ translation of inline ASM
   ULONG *pSrcIt = pulSrc; // Source iterator
   UBYTE *pDstIt = (UBYTE *)pulDst; // Destination iterator
@@ -398,7 +207,6 @@ pixLoop:
 
     pDstIt += slRowModulo;
   }
-#endif
 }
 
 

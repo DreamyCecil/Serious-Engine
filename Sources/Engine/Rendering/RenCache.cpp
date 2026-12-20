@@ -374,7 +374,8 @@ inline void CRenderer::MakeScreenEdge(
   FLOAT fDJ=fJ1-fJ0;
   FLOAT fDI=fI1-fI0;
 
-  // [Cecil] See the note below where this variable gets properly defined
+  // [Cecil] See the note below where this variable gets properly defined; also see the note in PIXCoord(FLOAT) function,
+  // which may actually invalidate the fixes here entirely as that function was presumably causing the issues all along
   //FLOAT fDIoDJ = fDI/fDJ;
 
   // mark edge as descending

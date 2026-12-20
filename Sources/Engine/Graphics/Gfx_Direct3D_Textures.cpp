@@ -39,15 +39,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include <Engine/Base/ListIterator.inl>
 
-
-// asm shortcuts
-#define O offset
-#define Q qword ptr
-#define D dword ptr
-#define W  word ptr
-#define B  byte ptr
-
-
 // we need array for Direct3D mipmaps that are lower than N*1 or 1*N
 static ULONG _aulLastMipmaps[(INDEX)(1024*1.334)];
 static CTexParams *_tpCurrent;
@@ -198,29 +189,6 @@ extern void UploadTexture_D3D( LPDIRECT3DTEXTURE8 *ppd3dTexture, ULONG *pulTextu
       if( pixSizeV==0) pixSizeV=1;
       pixSize = pixSizeU*pixSizeV;
 
-    #if SE1_USE_ASM
-      __asm {   
-        pxor    mm0,mm0
-        mov     esi,D [pulSrc]
-        mov     edi,D [pulDst]
-        mov     ecx,D [pixSize]
-  pixLoop:
-        movd    mm1,D [esi+0]
-        movd    mm2,D [esi+4]
-        punpcklbw mm1,mm0
-        punpcklbw mm2,mm0
-        paddw   mm1,mm2
-        psrlw   mm1,1
-        packuswb mm1,mm0
-        movd    D [edi],mm1
-        add     esi,4*2
-        add     edi,4
-        dec     ecx
-        jnz     pixLoop
-        emms
-      }
-
-    #else
       UBYTE *dptr = (UBYTE *)pulDst;
       UBYTE *sptr = (UBYTE *)pulSrc;
 
@@ -234,7 +202,6 @@ extern void UploadTexture_D3D( LPDIRECT3DTEXTURE8 *ppd3dTexture, ULONG *pulTextu
         }
         sptr += 4;
       }
-    #endif
 
       // upload mipmap and advance
       UploadMipmap_D3D( pulDst, pd3dTex, pixSizeU, pixSizeV, iMip);

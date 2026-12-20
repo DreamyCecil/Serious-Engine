@@ -115,20 +115,6 @@ static void DetectCPU(void)
   ULONG ulFeatures = 0;
 
   // test MMX presence and update flag
-#if SE1_USE_ASM
-  __asm {
-    xor     eax,eax           ;// request for basic id
-    cpuid
-    mov     dword ptr [strVendor+0], ebx
-    mov     dword ptr [strVendor+4], edx
-    mov     dword ptr [strVendor+8], ecx
-    mov     eax,1           ;// request for TFMS feature flags
-    cpuid
-    mov     dword ptr [ulTFMS], eax ;// remember type, family, model and stepping
-    mov     dword ptr [ulFeatures], edx
-  }
-
-#else
   union {
     int regs[4];
 
@@ -157,7 +143,6 @@ static void DetectCPU(void)
 
   memcpy(&ulTFMS, &procID.EAX, 4);
   memcpy(&ulFeatures, &procID.EDX, 4);
-#endif
 
   if (ulTFMS == 0) {
     CPrintF(TRANS("  (No CPU detection in this binary.)\n"));

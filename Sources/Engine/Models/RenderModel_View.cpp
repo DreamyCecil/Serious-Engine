@@ -686,72 +686,18 @@ static FLOAT   _fHazeAdd;
 // check vertex against fog
 static void GetFogMapInVertex( GFXVertex3 &vtx, GFXTexCoord &tex)
 {
-#if SE1_USE_ASM
-  __asm {
-    mov     esi,D [vtx]
-    mov     edi,D [tex]
-    fld     D [esi]GFXVertex3.x
-    fmul    D [_vFViewerObj+0]
-    fld     D [esi]GFXVertex3.y
-    fmul    D [_vFViewerObj+4]
-    fld     D [esi]GFXVertex3.z
-    fmul    D [_vFViewerObj+8]
-    fxch    st(2)
-    faddp   st(1),st(0)
-    faddp   st(1),st(0) // fD
-    fld     D [esi]GFXVertex3.x
-    fmul    D [_vHDirObj+0]
-    fld     D [esi]GFXVertex3.y
-    fmul    D [_vHDirObj+4]
-    fld     D [esi]GFXVertex3.z
-    fmul    D [_vHDirObj+8]
-    fxch    st(2)
-    faddp   st(1),st(0)
-    faddp   st(1),st(0) // fH, fD
-    fxch    st(1)
-    fadd    D [_fFogAddZ]
-    fmul    D [_fog_fMulZ]
-    fxch    st(1)
-    fadd    D [_fFogAddH]
-    fmul    D [_fog_fMulH]
-    fxch    st(1)
-    fstp    D [edi+0]
-    fstp    D [edi+4]
-  }
-#else
   const FLOAT fD = vtx.x*_vFViewerObj(1) + vtx.y*_vFViewerObj(2) + vtx.z*_vFViewerObj(3);
   const FLOAT fH = vtx.x*_vHDirObj(1)    + vtx.y*_vHDirObj(2)    + vtx.z*_vHDirObj(3);
   tex.s = (fD+_fFogAddZ) * _fog_fMulZ;
   tex.t = (fH+_fFogAddH) * _fog_fMulH;
-#endif
-
 }
 
 
 // check vertex against haze
 static void GetHazeMapInVertex( GFXVertex3 &vtx, FLOAT &tx1)
 {
-#if SE1_USE_ASM
-  __asm {
-    mov     esi,D [vtx]
-    mov     edi,D [tx1]
-    fld     D [esi]GFXVertex3.x
-    fmul    D [_vViewerObj+0]
-    fld     D [esi]GFXVertex3.y
-    fmul    D [_vViewerObj+4]
-    fld     D [esi]GFXVertex3.z
-    fmul    D [_vViewerObj+8]
-    fxch    st(2)
-    faddp   st(1),st(0)
-    faddp   st(1),st(0)
-    fadd    D [_fHazeAdd]
-    fmul    D [_haze_fMul]
-    fstp    D [edi]
-  }
-#else
   const FLOAT fD = vtx.x*_vViewerObj(1) + vtx.y*_vViewerObj(2) + vtx.z*_vViewerObj(3);
   tx1 = (fD+_fHazeAdd) * _haze_fMul;
-#endif
 }
 
 
@@ -2024,29 +1970,6 @@ void CModelObject::RenderModel_View( CRenderModel &rm)
     pvtxSrfBase = &_avtxSrfBase[iSrfVx0];
     INDEX iSrfVx;
 
-  #if SE1_USE_ASM
-    // [Cecil] NOTE: This code may cause problems if GFXVertex is switched from GFXVertex4 to GFXVertex3
-    __asm {
-      push    ebx
-      mov     ebx,D [puwSrfToMip]
-      mov     esi,D [pvtxMipBase]
-      mov     edi,D [pvtxSrfBase]
-      mov     ecx,D [ctSrfVx]
-srfVtxLoop:
-      movzx   eax,W [ebx]
-      lea     eax,[eax*2+eax]     // *3
-      mov     edx,D [esi+eax*4+0] 
-      movq    mm1,Q [esi+eax*4+4]
-      mov     D [edi+0],edx
-      movq    Q [edi+4],mm1
-      add     ebx,2
-      add     edi,4*4 // [Cecil] NOTE: If GFXVertex is GFXVertex3, it should be 4*3
-      dec     ecx
-      jnz     srfVtxLoop
-      emms
-      pop     ebx
-    }
-  #else
     // setup vetrex array
     for( iSrfVx=0; iSrfVx<ctSrfVx; iSrfVx++) {
       const INDEX iMipVx = puwSrfToMip[iSrfVx];
@@ -2054,7 +1977,6 @@ srfVtxLoop:
       pvtxSrfBase[iSrfVx].y = pvtxMipBase[iMipVx].y;
       pvtxSrfBase[iSrfVx].z = pvtxMipBase[iMipVx].z;
     }
-  #endif
 
   #if SE1_TRUFORM
     // setup normal array for truform (if enabled)
@@ -2244,54 +2166,11 @@ srfVtxLoop:
     const COLOR colD = AdjustColor( ms.ms_colDiffuse, _slTexHueShift, _slTexSaturation);
     colSrfDiff.MultiplyRGBA( colD, colMdlDiff);
 
-  #if SE1_USE_ASM
-    // setup texcoord array
-    __asm {
-      push    ebx
-      mov     esi,D [pvTexCoord]
-      mov     edi,D [ptexSrfBase]
-      mov     ecx,D [ctSrfVx]
-      shr     ecx,1
-      jz      vtxRest
-vtxLoop:
-      fld     D [esi+0]
-      fmul    D [fTexCorrU]
-      fld     D [esi+8]
-      fmul    D [fTexCorrU]
-      fld     D [esi+4]
-      fmul    D [fTexCorrV]
-      fld     D [esi+12]
-      fmul    D [fTexCorrV]
-      fxch    st(3)   // u1, v1, u2, v2
-      fstp    D [edi+0]
-      fstp    D [edi+4]
-      fstp    D [edi+8]
-      fstp    D [edi+12]
-      add     esi,2*2*4
-      add     edi,2*2*4
-      dec     ecx
-      jnz     vtxLoop
-vtxRest:
-      test    D [ctSrfVx],1
-      jz      vtxEnd
-      fld     D [esi+0]
-      fmul    D [fTexCorrU]
-      fld     D [esi+4]
-      fmul    D [fTexCorrV]
-      fxch    st(1)
-      fstp    D [edi+0]
-      fstp    D [edi+4]
-vtxEnd:
-      pop     ebx
-    }
-
-  #else
     // setup texcoord array
     for( INDEX iSrfVx=0; iSrfVx<ctSrfVx; iSrfVx++) {
       ptexSrfBase[iSrfVx].s = pvTexCoord[iSrfVx](1) *fTexCorrU;
       ptexSrfBase[iSrfVx].t = pvTexCoord[iSrfVx](2) *fTexCorrV;
     }
-  #endif
 
     // setup color array
     if( ms.ms_sstShadingType==SST_FULLBRIGHT) {
@@ -2305,43 +2184,11 @@ vtxEnd:
       for( INDEX iSrfVx=0; iSrfVx<ctSrfVx; iSrfVx++) pcolSrfBase[iSrfVx] = colSrfDiffAdj;
     }
     else {
-    #if SE1_USE_ASM
-      // setup color array
-      const COLOR colS = colSrfDiff.abgr;
-      __asm {
-        push    ebx
-        mov     ebx,D [puwSrfToMip]
-        mov     esi,D [pcolMipBase]
-        mov     edi,D [pcolSrfBase]
-        pxor    mm0,mm0
-        movd    mm4,D [colS]
-        punpcklbw mm4,mm0
-        psllw   mm4,7
-        paddw   mm4,Q [mmRounder]
-        xor     ecx,ecx
-diffColLoop:
-        movzx   eax,W [ebx+ecx*2]
-        movd    mm1,D [esi+eax*4]
-        punpcklbw mm1,mm0
-        por     mm1,Q [mmF000]
-        psllw   mm1,1
-        pmulhw  mm1,mm4
-        packuswb mm1,mm1
-        movd    D [edi+ecx*4],mm1
-        inc     ecx
-        cmp     ecx,D [ctSrfVx]
-        jl      diffColLoop
-        emms
-        pop     ebx
-      }
-
-    #else
       // setup diffuse color array
       for( INDEX iSrfVx=0; iSrfVx<ctSrfVx; iSrfVx++) {
         const INDEX iMipVx = puwSrfToMip[iSrfVx];
         pcolSrfBase[iSrfVx].MultiplyRGBCopyA1( colSrfDiff, pcolMipBase[iMipVx]);
       }
-    #endif
     }
 
     // eventually attenuate color in case of fog or haze

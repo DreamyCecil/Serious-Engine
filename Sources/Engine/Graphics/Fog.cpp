@@ -29,14 +29,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <Engine/Graphics/GfxProfile.h>
 #include <Engine/Graphics/ImageInfo.h>
 
-
-// asm shortcuts
-#define O offset
-#define Q qword ptr
-#define D dword ptr
-#define W  word ptr
-#define B  byte ptr
-
 // current fog parameters
 BOOL _fog_bActive = FALSE;
 CFogParameters _fog_fp;
@@ -70,25 +62,8 @@ ULONG PrepareTexture( UBYTE *pubTexture, PIX pixSizeI, PIX pixSizeJ)
 {
   // need to upload from RGBA format
   const PIX pixTextureSize = pixSizeI * pixSizeJ;
+  ASSERT(pixTextureSize > 0);
 
-#if SE1_USE_ASM
-  __asm {
-    mov     esi,D [pubTexture]
-    mov     edi,D [pubTexture]
-    mov     ecx,D [pixTextureSize]
-    lea     edi,[esi+ecx]
-pixLoop:
-    movzx   eax,B [esi]
-    or      eax,0xFFFFFF00
-    bswap   eax
-    mov     D [edi],eax
-    add     esi,1
-    add     edi,4
-    dec     ecx
-    jnz     pixLoop
-  }
-
-#else
   UBYTE *pSrc = pubTexture;
   // After 'pixTextureSize' bytes, RGBA data is stored
   ULONG *pDst = (ULONG *)(pSrc + pixTextureSize);
@@ -101,7 +76,6 @@ pixLoop:
 
     pDst[i] = ulPixel; // Write to destination
   }
-#endif
 
   // determine internal format
   extern INDEX gap_bAllowGrayTextures;

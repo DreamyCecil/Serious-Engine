@@ -102,32 +102,19 @@ CScreenPolygon::~CScreenPolygon(void) {
 static FLOAT fDiff;
 static SLONG slTmp;
 
-static inline PIX PIXCoord(FLOAT f) // (f+0.9999f) or (ceil(f))
-{
-#if SE1_USE_ASM
-  PIX pixRet;
+// [Cecil] There used to be a super rare issue that triggered the last assertion in CRenderer::MakeScreenEdge()
+// because of some microscopic miscalculation (see my comments there), which might have actually been caused by
+// this exact miscalculation that simply floored "f + 0.9999" instead of ceiling it properly, which resulted in
+// certain values being rounded the wrong way because they lied within the tiny gap between 0.9999 and 1.0
+static inline PIX PIXCoord(FLOAT f) {
+  // [Cecil] WRONG!!! Try setting it to 0.0 or even just 0.9 to see how aggressive the assertion spam becomes
+  //return static_cast<PIX>(f + 0.9999f);
+  return static_cast<PIX>(std::ceil(f));
+};
 
-  __asm {
-    fld     dword ptr [f]
-    fist    dword ptr [slTmp]
-    fisubr  dword ptr [slTmp]
-    fstp    dword ptr [fDiff]
-    mov     eax,dword ptr [slTmp]
-    mov     edx,dword ptr [fDiff]
-    add     edx,0x7FFFFFFF
-    adc     eax,0
-    mov     dword ptr [pixRet],eax
-  }
-
-  return pixRet;
-
-#else
-  return PIX(f + 0.9999f);
-#endif
-}
-
-
-static inline PIX PIXCoord(FIX16_16 x) { return (SLONG)x.Ceil(); };
+static inline PIX PIXCoord(FIX16_16 x) {
+  return static_cast<SLONG>(x.Ceil());
+};
 
 
 /*

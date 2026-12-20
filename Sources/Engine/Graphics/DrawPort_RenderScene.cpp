@@ -31,13 +31,6 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include <Engine/Templates/StaticStackArray.cpp>
 
-// asm shortcuts
-#define O offset
-#define Q qword ptr
-#define D dword ptr
-#define W  word ptr
-#define B  byte ptr
-
 #define MAXTEXUNITS   4
 #define SHADOWTEXTURE 3
 
@@ -138,44 +131,13 @@ static __forceinline void AddElements( ScenePolygon *pspo)
 {
   const INDEX ctElems = pspo->spo_ctElements;
   INDEX *piDst = _aiElements.Push(ctElems);
-#if SE1_USE_ASM
-  __asm {
-    mov     eax,D [pspo]
-    mov     ecx,D [ctElems]
-    mov     edi,D [piDst]
-    mov     esi,D [eax]ScenePolygon.spo_piElements
-    mov     ebx,D [eax]ScenePolygon.spo_iVtx0Pass
-    movd    mm1,ebx
-    movq    mm0,mm1
-    psllq   mm1,32
-    por     mm1,mm0
-    shr     ecx,1
-    jz      elemRest
-elemLoop:
-    movq    mm0,Q [esi]
-    paddd   mm0,mm1
-    movq    Q [edi],mm0
-    add     esi,8
-    add     edi,8
-    dec     ecx
-    jnz     elemLoop
-elemRest:
-    emms
-    test    [ctElems],1
-    jz      elemDone
-    mov     eax,D [esi]
-    add     eax,ebx
-    mov     D [edi],eax
-elemDone:
-  }
-#else
+
   const INDEX iVtx0Pass = pspo->spo_iVtx0Pass;
   const INDEX *piSrc = pspo->spo_piElements;
   for( INDEX iElem=0; iElem<ctElems; iElem++) {
     // make an element in per-pass arrays
     piDst[iElem] = piSrc[iElem]+iVtx0Pass;
   }
-#endif
 }
 
 
@@ -437,19 +399,8 @@ static void RSBinToGroups( ScenePolygon *pspoFirst)
   }
 
   // determine maximum used groups
-  ASSERT( _ctGroupsCount);
-
-#if SE1_USE_ASM
-  __asm {
-    mov     eax,2
-    bsr     ecx,D [_ctGroupsCount]
-    shl     eax,cl
-    mov     D [_ctGroupsCount],eax
-  }
-
-#else
+  ASSERT(_ctGroupsCount != 0);
   _ctGroupsCount = 2 << FastLog2(_ctGroupsCount);
-#endif
 
   // done with bining
   _pfGfxProfile.StopTimer( CGfxProfile::PTI_RS_BINTOGROUPS);
@@ -774,6 +725,7 @@ static void RSSetTextureCoords( ScenePolygon *pspoGroup, INDEX iLayer, INDEX iUn
     // diffuse mapping
   #if SE1_USE_ASM
     const FLOAT3D &vO = pspo->spo_amvMapping[iLayer].mv_vO;
+    #define D dword ptr
     __asm {
       mov     esi,D [pspo]
       mov     edi,D [iMappingOffset]

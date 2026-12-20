@@ -212,45 +212,12 @@ __forceinline ULONG abgr2argb(ULONG ul) {
   return ((ul << 24) | (ul >> 8));
 };
 
-
 // multiple conversion from OpenGL color to DirectX color
 extern void abgr2argb( ULONG *pulSrc, ULONG *pulDst, INDEX ct);
 
-
 // fast memory copy of ULONGs
-inline void CopyLongs( ULONG *pulSrc, ULONG *pulDst, INDEX ctLongs)
-{
-#if SE1_USE_ASM
-  __asm {
-    cld
-    mov   esi,dword ptr [pulSrc]
-    mov   edi,dword ptr [pulDst]
-    mov   ecx,dword ptr [ctLongs]
-    rep   movsd
-  }
-#else
+inline void CopyLongs(const ULONG *pulSrc, ULONG *pulDst, size_t ctLongs) {
   memcpy(pulDst, pulSrc, ctLongs * 4);
-#endif
-}
-
-
-// fast memory set of ULONGs
-inline void StoreLongs( ULONG ulVal, ULONG *pulDst, INDEX ctLongs)
-{
-#if SE1_USE_ASM
-  __asm {
-    cld
-    mov   eax,dword ptr [ulVal]
-    mov   edi,dword ptr [pulDst]
-    mov   ecx,dword ptr [ctLongs]
-    rep   stosd
-  }
-#else
-  for (INDEX i = 0; i < ctLongs; i++) {
-    pulDst[i] = ulVal;
-  }
-#endif
-}
-
+};
 
 #endif  /* include-once check. */
