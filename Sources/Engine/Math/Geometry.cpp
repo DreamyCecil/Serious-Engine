@@ -138,8 +138,13 @@ void DecomposeRotationMatrixNoSnap(ANGLE3D &a3dAngles, const FLOATmatrix3D &t3dR
   p = ASin(-f23);
   a = Sqrt(1.0f-f23*f23);
 
+  // [Cecil] NOTE: Don't use ZeroThreshold() here because it may calculate wrong angles in certain cases,
+  // most notably in the cutscene before Kukulkan in "The Pit" when the camera faces directly downwards
+  // as the platform ascends, which causes the camera to jitter by rotating 180 degrees on random ticks
+  // due to this function being used in Camera.es and in LerpPlacementsPrecise() that Camera.es also uses
+
   // if pitch makes banking beeing the same as heading
-  if (a < ZeroThreshold<FLOAT>()) {
+  if (a < 0.001f) {
     // we choose to have banking of 0
     b = 0;
     // and calculate heading for that
