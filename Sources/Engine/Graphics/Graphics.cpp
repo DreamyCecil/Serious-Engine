@@ -1134,12 +1134,14 @@ void FilterBitmap( INDEX iFilter, ULONG *pulSrc, ULONG *pulDst, PIX pixWidth, PI
   if (ctAllocatedRows < pixWidth) {
     ctAllocatedRows = pixWidth;
 
-    if (aulRows != NULL) delete[] aulRows;
-    aulRows = new ULONG[ctAllocatedRows];
+    if (aulRows != NULL) FreeMemory(aulRows);
+    aulRows = (ULONG *)AllocMemory(ctAllocatedRows * sizeof(ULONG));
   }
 
   // lets roll ...
 #if SE1_USE_ASM
+  // [Cecil] Modified the inline assembly to treat "aulRows" as a pointer to data instead of the beginning
+  // of static data itself (which it's not anymore) that's simply accessed and offset by its global address
   __asm {
     cld
     mov     eax,D [pixCanvasWidth] // EAX = positive row offset
@@ -1148,7 +1150,7 @@ void FilterBitmap( INDEX iFilter, ULONG *pulSrc, ULONG *pulDst, PIX pixWidth, PI
     pxor    mm0,mm0
     mov     esi,D [pulSrc]
     mov     edi,D [pulDst]
-    xor     ebx,ebx
+    mov     ebx,D [aulRows] // [Cecil] Changed from "xor ebx, ebx"
 
 // ----------------------- process upper left corner
 
@@ -1169,7 +1171,7 @@ void FilterBitmap( INDEX iFilter, ULONG *pulSrc, ULONG *pulDst, PIX pixWidth, PI
     paddsw  mm1,Q [mmAdd]
     pmulhw  mm1,Q [mmInvDiv]
     packuswb mm1,mm0
-    movd    D [ebx+ aulRows],mm1
+    movd    D [ebx],mm1 // [Cecil] Changed from "movd D [ebx + aulRows], mm1"
     add     esi,4
     add     ebx,4
 
@@ -1178,7 +1180,7 @@ void FilterBitmap( INDEX iFilter, ULONG *pulSrc, ULONG *pulDst, PIX pixWidth, PI
     mov     ecx,D [pixWidth]
     sub     ecx,2
     // for each pixel
-upperLoop:      
+upperLoop:
     movd    mm1,D [esi+       -4]
     movd    mm2,D [esi+       +0]
     movd    mm3,D [esi+       +4]
@@ -1203,7 +1205,7 @@ upperLoop:
     paddsw  mm1,Q [mmAdd]
     pmulhw  mm1,Q [mmInvDiv]
     packuswb mm1,mm0
-    movd    D [ebx+ aulRows],mm1
+    movd    D [ebx],mm1 // [Cecil] Changed from "movd D [ebx + aulRows], mm1"
     // advance to next pixel
     add     esi,4
     add     ebx,4
@@ -1229,7 +1231,7 @@ upperLoop:
     paddsw  mm1,Q [mmAdd]
     pmulhw  mm1,Q [mmInvDiv]
     packuswb mm1,mm0
-    movd    D [ebx+ aulRows],mm1
+    movd    D [ebx],mm1 // [Cecil] Changed from "movd D [ebx + aulRows], mm1"
 
 // ----------------------- process bitmap middle pixels
 
@@ -1238,9 +1240,9 @@ upperLoop:
     mov     ebx,D [pixHeight]
     sub     ebx,2
     // for each row
-rowLoop:      
+rowLoop:
     push    ebx
-    xor     ebx,ebx
+    mov     ebx,D [aulRows] // [Cecil] Changed from "xor ebx, ebx"
     // process left edge pixel
     movd    mm1,D [esi+ edx*4 +0]
     movd    mm2,D [esi+ edx*4 +4]
@@ -1266,8 +1268,8 @@ rowLoop:
     paddsw  mm1,Q [mmAdd]
     pmulhw  mm1,Q [mmInvDiv]
     packuswb mm1,mm0
-    movd    mm2,D [ebx+ aulRows]
-    movd    D [ebx+ aulRows],mm1
+    movd    mm2,D [ebx] // [Cecil] Changed from "movd mm2, D [ebx + aulRows]"
+    movd    D [ebx],mm1 // [Cecil] Changed from "movd D [ebx + aulRows], mm1"
     movd    D [edi+ edx*4],mm2
     add     esi,4
     add     edi,4
@@ -1315,8 +1317,8 @@ pixLoop:
     paddsw  mm1,Q [mmAdd]
     pmulhw  mm1,Q [mmInvDiv]
     packuswb mm1,mm0
-    movd    mm2,D [ebx+ aulRows]
-    movd    D [ebx+ aulRows],mm1
+    movd    mm2,D [ebx] // [Cecil] Changed from "movd mm2, D [ebx + aulRows]"
+    movd    D [ebx],mm1 // [Cecil] Changed from "movd D [ebx + aulRows], mm1"
     movd    D [edi+ edx*4],mm2
     // advance to next pixel
     add     esi,4
@@ -1350,8 +1352,8 @@ pixLoop:
     paddsw  mm1,Q [mmAdd]
     pmulhw  mm1,Q [mmInvDiv]
     packuswb mm1,mm0
-    movd    mm2,D [ebx+ aulRows]
-    movd    D [ebx+ aulRows],mm1
+    movd    mm2,D [ebx] // [Cecil] Changed from "movd mm2, D [ebx + aulRows]"
+    movd    D [ebx],mm1 // [Cecil] Changed from "movd D [ebx + aulRows], mm1"
     movd    D [edi+ edx*4],mm2
     // advance to next row
     add     esi,D [slModulo1]
@@ -1362,7 +1364,7 @@ pixLoop:
 
 // ----------------------- process lower left corner
 
-    xor     ebx,ebx
+    mov     ebx,D [aulRows] // [Cecil] Changed from "xor ebx, ebx"
     movd    mm1,D [esi+ edx*4 +0]
     movd    mm2,D [esi+ edx*4 +4]
     movd    mm3,D [esi+       +0]
@@ -1380,7 +1382,7 @@ pixLoop:
     paddsw  mm1,Q [mmAdd]
     pmulhw  mm1,Q [mmInvDiv]
     packuswb mm1,mm0
-    movd    mm2,D [ebx+ aulRows]
+    movd    mm2,D [ebx] // [Cecil] Changed from "movd mm2, D [ebx + aulRows]"
     movd    D [edi],mm1
     movd    D [edi+ edx*4],mm2
     add     esi,4
@@ -1392,7 +1394,7 @@ pixLoop:
     mov     ecx,D [pixWidth]
     sub     ecx,2
     // for each pixel
-lowerLoop:      
+lowerLoop:
     movd    mm1,D [esi+ edx*4 -4]
     movd    mm2,D [esi+ edx*4 +0]
     movd    mm3,D [esi+ edx*4 +4]
@@ -1417,7 +1419,7 @@ lowerLoop:
     paddsw  mm1,Q [mmAdd]
     pmulhw  mm1,Q [mmInvDiv]
     packuswb mm1,mm0
-    movd    mm2,D [ebx+ aulRows]
+    movd    mm2,D [ebx] // [Cecil] Changed from "movd mm2, D [ebx + aulRows]"
     movd    D [edi],mm1
     movd    D [edi+ edx*4],mm2
     // advance to next pixel
@@ -1446,7 +1448,7 @@ lowerLoop:
     paddsw  mm1,Q [mmAdd]
     pmulhw  mm1,Q [mmInvDiv]
     packuswb mm1,mm0
-    movd    mm2,D [ebx+ aulRows]
+    movd    mm2,D [ebx] // [Cecil] Changed from "movd mm2, D [ebx + aulRows]"
     movd    D [edi],mm1
     movd    D [edi+ edx*4],mm2
     emms
