@@ -1597,26 +1597,12 @@ void CLayerMixer::MixOneMipmap(CBrushShadowMap *pbsm, INDEX iMipmap)
   }
 
   // set initial color
-#if SE1_USE_ASM
-  __asm {
-    cld
-    mov     ebx, D [this]
-    mov     ecx, D [ebx].lm_pixCanvasSizeU
-    imul    ecx, D [ebx].lm_pixCanvasSizeV
-    mov     edi, D [ebx].lm_pulShadowMap
-    mov     eax, D [colAmbient]
-    bswap   eax
-    rep     stosd
-  }
-
-#else
   int c = lm_pixCanvasSizeU * lm_pixCanvasSizeV;
   ULONG a = ByteSwap32(colAmbient);
 
   for (int i = 0; i < c; i++) {
     lm_pulShadowMap[i] = a;
   }
-#endif
 
   _pfWorldEditingProfile.StopTimer(CWorldEditingProfile::PTI_AMBIENTFILL);
 
