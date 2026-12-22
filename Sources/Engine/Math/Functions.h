@@ -243,10 +243,46 @@ constexpr FLOAT RadAngle(ANGLE aAngle) {
   return FLOAT(aAngle * PI / ANGLE_180);
 };
 
-// [Cecil] Replaced old overcomplicated implementations with fast ones
-#define Sin(a) SinFast(a)
-#define Cos(a) CosFast(a)
-#define Tan(a) TanFast(a)
+// [Cecil] NOTE: Returned the original Sin/Cos/Tan functions for proper calculations instead of simply using the
+// fast functions because they *do* end up affecting certain things in a different way, for some reason.
+// The main purpose of these functions is to calculate sin/cos of just the first quadrant to avoid any potential
+// precision loss with larger angles (especially the ones that go below 0 or above 360, which is redundant) and
+// then add the remaining difference to shift them to the right quadrant.
+// One clear difference that I could observe when replacing them with direct calls of sin/cos is weird shading on
+// the spikes models in "Valley Of The Jaguar" inside the windy spike room, where some of the spikes looked like
+// they were straight up full bright, compared to vanilla classics that had them shaded more properly. I have no
+// idea what the exact cause of this is but it seems to disappear specifically upon returning these functions.
+inline FLOAT Sin(ANGLE a) {
+  const DOUBLE aWrapped = WrapAngle(a);
+  const DOUBLE aIn90 = std::fmod(aWrapped, 90.0);
+
+  constexpr DOUBLE adSinQuadrants[4][2] = {
+    {1.0, 0.0}, {-1.0, -90.0}, {-1.0, 0.0}, {1.0, -90.0},
+  };
+
+  // [Cecil] Wrapping around by 4 in case WrapAngle() results in 360.0 for whatever reason:
+  // https://github.com/Croteam-official/Serious-Engine/pull/49
+  const DOUBLE *aQuad = adSinQuadrants[int(aWrapped / 90.0) % 4];
+  const DOUBLE fSin = aQuad[0] * std::sin((aIn90 + aQuad[1]) * PI / ANGLE_180);
+  return static_cast<FLOAT>(fSin);
+};
+
+inline FLOAT Cos(ANGLE a) {
+  const DOUBLE aWrapped = WrapAngle(a);
+  const DOUBLE aIn90 = std::fmod(aWrapped, 90.0);
+
+  constexpr DOUBLE adCosQuadrants[4][2] = {
+    {-1.0, -90.0}, {-1.0, 0.0}, {1.0, -90.0}, {1.0, 0.0},
+  };
+
+  // [Cecil] Wrapping around by 4 in case WrapAngle() results in 360.0 for whatever reason:
+  // https://github.com/Croteam-official/Serious-Engine/pull/49
+  const DOUBLE *aQuad = adCosQuadrants[int(aWrapped / 90.0) % 4];
+  const DOUBLE fCos = aQuad[0] * std::sin((aIn90 + aQuad[1]) * PI / ANGLE_180);
+  return static_cast<FLOAT>(fCos);
+};
+
+inline FLOAT Tan(ANGLE a) { return Sin(a) / Cos(a); };
 
 inline FLOAT SinFast(ANGLE a) {
   return (FLOAT)std::sin(a * (PI / ANGLE_180));
