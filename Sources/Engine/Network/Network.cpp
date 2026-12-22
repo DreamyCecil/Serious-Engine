@@ -986,6 +986,24 @@ void CNetworkLibrary::AutoAdjustSettings(void)
 }
 */
 
+// [Cecil] TEMP: Class for disabling input polling for the duration of a function
+class CDisableInput {
+  public:
+    BOOL bState;
+
+    CDisableInput() {
+      bState = _pInput->IsInputEnabled();
+
+      extern OS::Window _hwndCurrent;
+      if (bState) _pInput->DisableInput(_hwndCurrent);
+    };
+
+    ~CDisableInput() {
+      extern OS::Window _hwndCurrent;
+      if (bState) _pInput->EnableInput(_hwndCurrent);
+    };
+};
+
 /*
  * Start a peer-to-peer game session.
  *
@@ -1007,6 +1025,9 @@ void CNetworkLibrary::StartPeerToPeer_t(const CTString &strSessionName,
   CPrintF( TRANS("  waiting: %d\n"), bWaitAllPlayers);
 
   CGatherCRC gc;
+
+  // [Cecil] Disable input to free mouse capture during level loading
+  CDisableInput dinp;
 
   // if starting in network
   if (_cmiComm.IsNetworkEnabled()) {
@@ -1647,6 +1668,9 @@ void CNetworkLibrary::ChangeLevel_internal(void)
   }
 
   CGatherCRC gc;
+
+  // [Cecil] Disable input to free mouse capture during level loading
+  CDisableInput dinp;
 
   // if starting in network
   if (_cmiComm.IsNetworkEnabled()) {
