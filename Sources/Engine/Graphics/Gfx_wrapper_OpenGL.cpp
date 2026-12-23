@@ -1006,8 +1006,9 @@ void IGfxOpenGL::SetColorArray( GFXColor *pcol)
   EnableColorArray();
   _sfStats.StartTimer(CStatForm::STI_GFXAPI);
 
-  // [Cecil] NOTE: Not sure if sizeof(GFXColor) instead of 0 produces different results
-  pglColorPointer(4, GL_UNSIGNED_BYTE, sizeof(GFXColor), pcol);
+  // [Cecil] NOTE: Reverted stride back to 0 from sizeof(GFXColor), like in the original 1.10;
+  // see the note before the pglTexCoordPointer() call below to find out why
+  pglColorPointer(4, GL_UNSIGNED_BYTE, 0, pcol);
   OGL_CHECKERROR;
 
   _sfStats.StopTimer(CStatForm::STI_GFXAPI);
@@ -1024,8 +1025,14 @@ void IGfxOpenGL::SetTexCoordArray( GFXTexCoord *ptex, BOOL b4/*=FALSE*/)
   pglEnableClientState(GL_TEXTURE_COORD_ARRAY);
   ASSERT( pglIsEnabled(GL_TEXTURE_COORD_ARRAY));
 
-  // [Cecil] NOTE: Not sure if sizeof(GFXTexCoord) instead of 0 produces different results
-  pglTexCoordPointer(b4 ? 4 : 2, GL_FLOAT, sizeof(GFXTexCoord), ptex);
+  // [Cecil] NOTE: It turns out that setting stride to sizeof(GFXTexCoord) *does* produce different results and one
+  // of them that I managed to notice almost 3 years later is that "Complex" shadows from models look messed up if
+  // they're cast from models that have any transluscent/transparent polygons in them.
+  // I don't know why it happens, neither why the strides have been set to sizeof(GFXTexCoord) in icculus's original
+  // Linux port but I have noticed it from various enemy models in NETRICSA (Marsh Hopper, Reptiloid, Mordekai etc.),
+  // as well as in-world from Kleer Kurt and Stainless Stan player skins.
+  // This has now been reverted back to 0, like in the original 1.10, including the pglColorPointer() call above.
+  pglTexCoordPointer(b4 ? 4 : 2, GL_FLOAT, 0, ptex);
   OGL_CHECKERROR;
 
   _sfStats.StopTimer(CStatForm::STI_GFXAPI);
