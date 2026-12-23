@@ -48,6 +48,7 @@ See the list of the most notable fork features here: https://github.com/DreamyCe
 - `miniaudio` - Third party library for decoding common audio formats with support for custom decoders
 - `LWSkaExporter` - Exporter of SKA models in ASCII format for use in LightWave
 - `SDL3` - Third party library that helps with porting the engine to other platforms
+- `xxHash` - Third party library with non-cryptographic hash functions
 - `zlib` - Third party static library for working with ZIP archives
 
 # Building
@@ -56,6 +57,8 @@ Before building, make sure that you have all the necessary submodules in the rep
 ```
 git submodule update --init --recursive
 ```
+
+Minimum requirements: C++20, C17
 
 ## Windows
 
@@ -66,7 +69,7 @@ git clone --recurse-submodules -j8 https://github.com/DreamyCecil/Serious-Engine
 ```
 
 ### Instructions
-1. Install **Visual Studio 2010** or later.
+1. Install **Visual Studio 2022** or later (older versions aren't supported anymore).
 2. Open `Sources/All.sln` solution.
 3. Press F7 or **Build** -> **Build solution** to build the entire project.
 
@@ -119,7 +122,7 @@ git submodule update --init --recursive
 
 ### Instructions
 1. Navigate to the `Sources/` directory and open the terminal from there.
-2. Run `build-linux32.sh` or `build-linux64.sh` script to build the project under the `x86` or `x64` platform respectively.
+2. Run `build-linux64.sh` script to build the project under the `x64` platform.
 
 You can modify the build scripts to suit your needs, e.g. select a different build configuration or toggle specific behavior flags.
 
@@ -170,9 +173,14 @@ These features can only be built and used on Windows systems. Some of the featur
 <details>
 <summary>DirectX</summary>
 
-Download DirectX8 SDK (headers & libraries) ( https://www.microsoft.com/en-us/download/details.aspx?id=6812 ) and then switch the `SE1_DIRECT3D` macro to `1` (or define it as such for all projects). You will also need to make sure the DirectX8 headers and libraries are located in the following folders (make the folder structure if it doesn't exist):
-- `Tools.Win32/Libraries/DX8SDK/Include/`
-- `Tools.Win32/Libraries/DX8SDK/Lib/`
+1. Download [DirectX 8.0 SDK](https://archive.org/details/dx8sdk) or [DirectX 8.1 SDK](https://archive.org/details/dx81sdk_full) (either one works)
+2. Simply unpack the setup without installing it and copy `include` and `lib` folders to `Sources/ThirdParty/DX8SDK/`:
+  - `Sources/ThirdParty/DX8SDK/include/`
+  - `Sources/ThirdParty/DX8SDK/lib/`
+3. Switch the `SE1_DIRECT3D` macro to `1` (or define it as such for all projects)
+
+> [!WARNING]
+> DirectX 8 has never been released for 64-bit versions of Windows, therefore it's impossible to build the game with it exclusively under 64-bit platforms.
 
 </details>
 
@@ -223,8 +231,6 @@ When running a selected project, make sure that its project settings under **Deb
 - Currently, only levels from **Serious Sam Classic: The Second Encounter** are compatible with the game.
   - Levels from other games require extra adjustments in the Serious Editor to work as intended.
 - `SeriousSkaStudio` has some issues with MFC windows that can prevent the main window from being displayed properly.
-- Even though **Visual Studio 2010** can be used for building, the code for its support is filled with many awkward workarounds and it generally hasn't been tested very well. Such an old IDE should only be used in very specific cases where a newer Visual Studio won't cut it.
-  - **SDL3** seemingly cannot be built using earlier VS versions (like 2010 or 2013), requiring a newer VS IDE or prebuilt binaries in the respective build directory.
 
 # License
 
@@ -248,4 +254,5 @@ Some of the code included with the engine sources under `Sources/ThirdParty/` is
 - **LightWave SDK** (`LWSkaExporter/SDK/`) by NewTek Inc.
 - **OpenAL Soft** (`OpenAL-Soft/`) by Chris Robinson ( https://github.com/kcat/openal-soft )
 - **SDL** (`SDL/`) from https://libsdl.org/
+- **xxHash** (`xxHash/`) by Yann Collet ( https://xxhash.com/ )
 - **zlib** (`zlib/`) by Jean-loup Gailly and Mark Adler ( https://zlib.net/ )
